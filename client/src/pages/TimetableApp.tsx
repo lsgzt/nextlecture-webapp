@@ -260,6 +260,29 @@ function ScheduleCard({ lecture, now }: { lecture: Lecture; now: Date }) {
   );
 }
 
+
+/** Compact row for full-week view — Android parity: time, type edge, subject, teacher only. */
+function WeekLectureRow({ lecture }: { lecture: Lecture }) {
+  const typeStyle = getLectureTypeStyle(lecture.lectureType);
+  return (
+    <div className="relative flex gap-3 border-b border-border/70 py-3 last:border-b-0 last:pb-0 first:pt-0">
+      <div className="w-[4.35rem] shrink-0">
+        <p className="text-[0.8rem] font-bold tabular-nums tracking-[-0.02em] text-teal-700 dark:text-teal-300">
+          <CompactTime time={lecture.startTime} />
+        </p>
+        <p className="mt-0.5 text-[0.7rem] tabular-nums text-muted-foreground">
+          <CompactTime time={lecture.endTime} />
+        </p>
+      </div>
+      <span className={`mt-1.5 h-9 w-[3px] shrink-0 rounded-full ${typeStyle.edge}`} aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[0.9rem] font-semibold leading-5 tracking-[-0.01em] text-foreground">{lecture.subject}</p>
+        {lecture.teacher ? <p className="mt-0.5 truncate text-sm text-muted-foreground">{lecture.teacher}</p> : null}
+      </div>
+    </div>
+  );
+}
+
 function TypeLegend({ lectures }: { lectures: Lecture[] }) {
   const present = new Set(lectures.flatMap(lecture => (lecture.lectureType ? [getLectureTypeStyle(lecture.lectureType).key] : [])));
   if (present.size === 0) return null;
@@ -799,24 +822,56 @@ export default function TimetableApp() {
                   )}
                 </div>
               ) : (
-                <div className="mt-5 space-y-4">
+                <div className="mt-4 space-y-3">
+                  {(() => {
+                    const weekLectures = DAY_ORDER.flatMap(day => getLecturesForDay(displayTimetable, day));
+                    const weekCount = weekLectures.length;
+                    return (
+                      <>
+                        <div className="flex items-center gap-3 rounded-2xl border border-border bg-muted/35 px-4 py-3">
+                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal-100 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300">
+                            <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-[0.65rem] font-bold tracking-[0.14em] text-teal-700 dark:text-teal-300">FULL WEEK</p>
+                            <p className="font-display text-lg font-semibold tracking-[-0.03em]">{weekCount} lecture{weekCount === 1 ? "" : "s"}</p>
+                            <p className="text-xs text-muted-foreground">Monday to Friday</p>
+                          </div>
+                        </div>
+                        <div className="px-1">
+                          <TypeLegend lectures={weekLectures} />
+                        </div>
+                      </>
+                    );
+                  })()}
                   {DAY_ORDER.map(day => {
                     const lectures = getLecturesForDay(displayTimetable, day);
+                    // Date label for this weekday in the current week (Mon-based).
+                    const jsDay = DAY_ORDER.indexOf(day) + 1; // Mon=1
+                    const cursor = new Date(now);
+                    const currentJs = cursor.getDay() || 7; // Sun=7
+                    const monday = new Date(cursor);
+                    monday.setDate(cursor.getDate() - (currentJs - 1));
+                    const dayDate = new Date(monday);
+                    dayDate.setDate(monday.getDate() + (jsDay - 1));
+                    const dateLabel = dayDate.toLocaleDateString(undefined, { day: "numeric", month: "long" });
                     return (
-                      <section key={day} id={`week-day-${day}`} className="scroll-mt-24 rounded-2xl border border-border bg-background p-4">
-                        <div className="flex items-center justify-between gap-3">
-                          <h3 className="font-display text-base font-semibold tracking-[-0.035em]">{day}</h3>
-                          <span className="text-xs font-bold text-muted-foreground">{lectures.length} {lectures.length === 1 ? "class" : "classes"}</span>
+                      <section key={day} id={`week-day-${day}`} className="scroll-mt-24 rounded-2xl border border-border bg-card/80 p-4 shadow-sm">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <h3 className="font-display text-[1.05rem] font-semibold tracking-[-0.03em]">{day}</h3>
+                            <p className="text-xs text-muted-foreground">{dateLabel}</p>
+                          </div>
+                          <span className="text-xs font-bold text-teal-700 dark:text-teal-300">{lectures.length} lecture{lectures.length === 1 ? "" : "s"}</span>
                         </div>
                         {lectures.length ? (
-                          <div className="mt-3 space-y-2">
-                            {lectures.map(lecture => <ScheduleCard key={`${day}-${lecture.startTime}-${lecture.subject}`} lecture={lecture} now={now} />)}
+                          <div className="mt-3 border-t border-border/80 pt-1">
+                            {lectures.map(lecture => (
+                              <WeekLectureRow key={`${day}-${lecture.startTime}-${lecture.subject}`} lecture={lecture} />
+                            ))}
                           </div>
                         ) : (
-                          <p className="mt-3 inline-flex items-center gap-2 rounded-xl bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
-                            <Sun className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-                            Free day — no scheduled classes.
-                          </p>
+                          <p className="mt-3 text-sm text-muted-foreground">No classes scheduled</p>
                         )}
                       </section>
                     );

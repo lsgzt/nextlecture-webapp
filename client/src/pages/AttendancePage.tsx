@@ -409,28 +409,14 @@ export default function AttendancePage() {
                 </div>
               </div>
             </section>
-
             {/* Subject-wise */}
             <div className="mb-5">
               <SubjectWiseAttendance records={visibleHistory?.records ?? []} target={target} />
             </div>
+            </div>
 
-            {/* Leaderboard */}
-            <AttendanceLeaderboard
-              scope={leaderboardScope}
-              onScopeChange={scope => {
-                if (scope !== leaderboardScope) setLeaderboardScope(scope);
-              }}
-              leaderboard={leaderboard}
-              loading={isLoadingLeaderboard}
-              error={leaderboardError}
-              retryBlocked={Boolean(leaderboardRetryAt)}
-              online={isOnline}
-              onRetry={() => void loadLeaderboard()}
-            />
-
-            {/* Mark / backfill — compact */}
-            <section className="mt-5 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
+            {/* Mark lectures */}
+            <section className="mb-5 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="eyebrow">
@@ -545,6 +531,20 @@ export default function AttendancePage() {
                 void loadHistory({ force: true });
                 void loadLeaderboard({ force: true });
               }}
+            />
+
+            {/* Leaderboard last */}
+            <AttendanceLeaderboard
+              scope={leaderboardScope}
+              onScopeChange={scope => {
+                if (scope !== leaderboardScope) setLeaderboardScope(scope);
+              }}
+              leaderboard={leaderboard}
+              loading={isLoadingLeaderboard}
+              error={leaderboardError}
+              retryBlocked={Boolean(leaderboardRetryAt)}
+              online={isOnline}
+              onRetry={() => void loadLeaderboard()}
             />
           </>
         )}
