@@ -21,6 +21,7 @@ import AboutDeveloperPage from "./pages/AboutDeveloperPage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TermsPage from "./pages/TermsPage";
 import MorePage from "./pages/MorePage";
+import FriendsPage from "./pages/FriendsPage";
 import { FacultyLogin } from "./pages/faculty/login";
 import { FacultyDashboard } from "./pages/faculty/dashboard";
 import { FacultyTimetable } from "./pages/faculty/timetable";
@@ -37,6 +38,7 @@ function Router() {
       <Route path="/privacy" component={PrivacyPolicyPage} />
       <Route path="/terms" component={TermsPage} />
       <Route path="/more" component={MorePage} />
+      <Route path="/friends" component={FriendsPage} />
       <Route path="/faculty" component={FacultyMembersPage} />
       <Route path="/faculty/login" component={FacultyLogin} />
       <Route path="/faculty/dashboard" component={FacultyDashboard} />

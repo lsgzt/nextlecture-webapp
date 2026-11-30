@@ -1,4 +1,4 @@
-import { BookOpenText, ChevronRight, FileText, UsersRound } from "lucide-react";
+import { BookOpenText, ChevronRight, FileText, UserPlus, UsersRound } from "lucide-react";
 import { Link } from "wouter";
 import { AppBottomNav } from "@/components/AppBottomNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -17,6 +17,12 @@ const MORE_ITEMS = [
     title: "Previous year papers",
     description: "Past exam papers for practice",
     Icon: FileText,
+  },
+  {
+    href: "/friends",
+    title: "Friends",
+    description: "See when classmates in other sections are free",
+    Icon: UserPlus,
   },
   {
     href: "/faculty",

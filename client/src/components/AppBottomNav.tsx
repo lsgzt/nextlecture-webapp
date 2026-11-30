@@ -15,7 +15,7 @@ const DOCK_ITEMS: DockItem[] = [
   { href: "/campus", label: "Notices", Icon: Megaphone, match: ["/campus"] },
   { href: "/vacant-rooms", label: "Rooms", Icon: DoorOpen, match: ["/vacant-rooms"] },
   { href: "/attendance", label: "Attendance", Icon: ClipboardCheck, match: ["/attendance", "/mark-attendance"] },
-  { href: "/more", label: "More", Icon: Ellipsis, match: ["/more", "/syllabus", "/papers", "/faculty"] },
+  { href: "/more", label: "More", Icon: Ellipsis, match: ["/more", "/syllabus", "/papers", "/faculty", "/friends"] },
 ];
 
 /**

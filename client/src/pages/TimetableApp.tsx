@@ -1,4 +1,4 @@
-import type { Lecture, TimetableResponse } from "@shared/timetable";
+import type { Lecture, TimetableResponse, Weekday } from "@shared/timetable";
 import { AlertCircle, Award, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, ClipboardCheck, Clock3, CloudOff, Info, LoaderCircle, MapPin, PencilLine, RefreshCw, Search, Sun, UserRound } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
@@ -17,6 +17,8 @@ import { getPreferredTimetableGroup } from "@/lib/timetable-selection";
 import { DAY_ORDER, enrichTimetableWithMentorProfile, formatLectureType, getTimeParts, getDayLabel, getLecturesForDay, getNextLecture, getTodayLectures, getTomorrowLectures, humanizeDuration, lectureStatus, timeToMinutes } from "@/lib/timetable-ui";
 import { readStoredStudentProfile, saveStudentProfile as persistStudentProfile } from "@/lib/student-profile-storage";
 import { getLectureTypeStyle } from "@/lib/lecture-type-style";
+import { friendAvailabilitySentences, friendsFreeWithin, minutesToDisplayTime, type FriendDay } from "@/lib/friends";
+import { readFriends } from "@/lib/friends-storage";
 import { BRAND_LOGO_URL } from "@shared/config";
 import type { CampusHoliday } from "@shared/campus";
 import type { StudentProfile } from "@shared/student-profile";
@@ -206,15 +208,32 @@ function HolidayBanner({ holiday, whenLabel }: { holiday: CampusHoliday; whenLab
   );
 }
 
-/** One quiet block for a run of consecutive free slots. */
-function FreeBlock({ start, end }: { start: string; end: string | null }) {
+function FriendNote({ sentences }: { sentences: string[] }) {
+  if (sentences.length === 0) return null;
   return (
-    <article className="nl-enter flex items-center gap-3 rounded-2xl border border-dashed border-border bg-muted/30 px-4 py-3">
-      <p className="w-14 shrink-0 text-sm font-bold text-muted-foreground"><CompactTime time={start} /></p>
-      <div className="min-w-0">
-        <p className="text-sm font-semibold text-muted-foreground">Free period</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">{end ? <>Until <CompactTime time={end} /></> : "Rest of the timetable"}</p>
+    <div className="mt-2.5 space-y-1 border-t border-border/60 pt-2.5">
+      {sentences.map(sentence => (
+        <p key={sentence} className="text-xs leading-5 text-teal-800 dark:text-teal-200">
+          <span className="font-semibold">Friends · </span>
+          {sentence}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/** One quiet block for a run of consecutive free slots. */
+function FreeBlock({ start, end, friendSentences = [] }: { start: string; end: string | null; friendSentences?: string[] }) {
+  return (
+    <article className="nl-enter rounded-2xl border border-dashed border-border bg-muted/30 px-4 py-3">
+      <div className="flex items-center gap-3">
+        <p className="w-14 shrink-0 text-sm font-bold text-muted-foreground"><CompactTime time={start} /></p>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-muted-foreground">Free period</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{end ? <>Until <CompactTime time={end} /></> : "Rest of the timetable"}</p>
+        </div>
       </div>
+      <FriendNote sentences={friendSentences} />
     </article>
   );
 }
@@ -232,7 +251,7 @@ function FreeDayCard({ whenLabel }: { whenLabel: string }) {
   );
 }
 
-function ScheduleCard({ lecture, now }: { lecture: Lecture; now: Date }) {
+function ScheduleCard({ lecture, now, friendSentences = [] }: { lecture: Lecture; now: Date; friendSentences?: string[] }) {
   const status = lectureStatus(lecture, now);
   const typeStyle = getLectureTypeStyle(lecture.lectureType);
   const stateCopy = status === "current" ? "HAPPENING NOW" : status === "past" ? "COMPLETED" : "UP NEXT";
@@ -254,6 +273,7 @@ function ScheduleCard({ lecture, now }: { lecture: Lecture; now: Date }) {
             {lecture.venue && <span className="inline-flex min-w-0 items-center gap-1.5"><MapPin className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" /><span className="truncate">{lecture.venue}</span></span>}
             {lecture.teacher && <span className="inline-flex min-w-0 items-center gap-1.5"><UserRound className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" /><span className="truncate">{lecture.teacher}</span></span>}
           </div>
+          <FriendNote sentences={friendSentences} />
         </div>
       </div>
     </article>
@@ -314,6 +334,18 @@ export default function TimetableApp() {
   const [showProfileSetup, setShowProfileSetup] = useState(() => !safelyReadStudentProfile());
   const [isProfileExpanded, setIsProfileExpanded] = useState(false);
   const [scheduleView, setScheduleView] = useState<ScheduleView>("today");
+  const [friends, setFriends] = useState(() => readFriends());
+  useEffect(() => {
+    function refreshFriends() {
+      setFriends(readFriends());
+    }
+    window.addEventListener("focus", refreshFriends);
+    window.addEventListener("storage", refreshFriends);
+    return () => {
+      window.removeEventListener("focus", refreshFriends);
+      window.removeEventListener("storage", refreshFriends);
+    };
+  }, []);
   const [now, setNow] = useState(() => new Date());
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
   const [showPicker, setShowPicker] = useState(() => !getInitialSelectedGroup());
@@ -321,6 +353,20 @@ export default function TimetableApp() {
   const [examGroupTick, setExamGroupTick] = useState(0);
   const groupsQuery = trpc.timetable.groups.useQuery(undefined, { staleTime: 15 * 60 * 1000, refetchOnMount: true, retry: 1 });
   const dashboardQuery = trpc.timetable.dashboard.useQuery({ group: selectedGroup ?? "ITB2" }, { enabled: Boolean(selectedGroup), staleTime: 10 * 60 * 1000, refetchOnMount: true, retry: 1 });
+
+  const uniqueFriendGroups = useMemo(
+    () => Array.from(new Set(friends.map(friend => friend.group.trim().toUpperCase()).filter(Boolean))),
+    [friends]
+  );
+  const friendTimetableQueries = trpc.useQueries(t =>
+    uniqueFriendGroups.map(group =>
+      t.timetable.dashboard(
+        { group },
+        { enabled: uniqueFriendGroups.length > 0, staleTime: 10 * 60 * 1000, retry: 1 }
+      )
+    )
+  );
+
   const noticesQuery = trpc.campus.notices.useQuery(undefined, { staleTime: 15 * 60 * 1000, refetchOnMount: true, retry: 1 });
   const holidaysQuery = trpc.campus.holidays.useQuery(undefined, { staleTime: 30 * 60 * 1000, refetchOnMount: true, retry: 1 });
   const refreshMutation = trpc.timetable.refresh.useMutation();
@@ -478,6 +524,50 @@ export default function TimetableApp() {
   const activeTimeline = scheduleView === "today" ? dayTimeline : tomorrowTimeline;
   const hasLectureItems = activeTimeline.some(item => item.kind === "lecture");
   const collapsedItems = useMemo(() => collapseTimeline(activeTimeline), [activeTimeline]);
+
+  const activeWeekday: Weekday | null = useMemo(() => {
+    if (scheduleView === "week") return null;
+    const base = scheduleView === "tomorrow" ? new Date(now.getTime() + 24 * 60 * 60 * 1000) : now;
+    const js = base.getDay();
+    return js >= 1 && js <= 5 ? DAY_ORDER[js - 1] : null;
+  }, [now, scheduleView]);
+
+  const friendDays: FriendDay[] = useMemo(() => {
+    if (!activeWeekday || friends.length === 0) return [];
+    const byGroup = new Map<string, { lectures: FriendDay["lectures"]; hasData: boolean }>();
+    uniqueFriendGroups.forEach((group, index) => {
+      const query = friendTimetableQueries[index];
+      const timetable = query?.data?.timetable ?? null;
+      if (!timetable) {
+        byGroup.set(group, { lectures: [], hasData: false });
+        return;
+      }
+      const dayLectures = getLecturesForDay(timetable, activeWeekday);
+      byGroup.set(group, {
+        // Group is known if the official timetable returned any lectures for it
+        // (even if this weekday is empty — then they are free all day).
+        hasData: (timetable.lectures?.length ?? 0) > 0,
+        lectures: dayLectures.map(lecture => ({
+          startMinutes: timeToMinutes(lecture.startTime),
+          endMinutes: timeToMinutes(lecture.endTime),
+        })),
+      });
+    });
+    return friends.map(friend => {
+      const group = friend.group.trim().toUpperCase();
+      const resolved = byGroup.get(group) ?? { lectures: [], hasData: false };
+      return { friend, lectures: resolved.lectures, hasData: resolved.hasData };
+    });
+  }, [activeWeekday, friendTimetableQueries, friends, uniqueFriendGroups]);
+
+  function friendSentencesForWindow(start: string, end: string | null): string[] {
+    if (!end) return [];
+    const startMinutes = timeToMinutes(start);
+    const endMinutes = timeToMinutes(end);
+    const windows = friendsFreeWithin(friendDays, startMinutes, endMinutes);
+    return friendAvailabilitySentences(windows, startMinutes, endMinutes, minutesToDisplayTime);
+  }
+
   const holidayToday = useMemo(() => (holidaysQuery.data?.holidays ?? []).find(holiday => holiday.date === localIsoDate(now)) ?? null, [holidaysQuery.data, now]);
   const holidayTomorrow = useMemo(() => (holidaysQuery.data?.holidays ?? []).find(holiday => holiday.date === localIsoDate(tomorrow)) ?? null, [holidaysQuery.data, tomorrow]);
   const dateLabel = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(now);
@@ -814,9 +904,19 @@ export default function TimetableApp() {
                   ) : (
                     <div className="grid grid-cols-1 gap-2.5">
                       {collapsedItems.map(item => item.kind === "lecture" ? (
-                        <ScheduleCard key={`${item.lecture.day}-${item.lecture.startTime}-${item.lecture.subject}`} lecture={item.lecture} now={now} />
+                        <ScheduleCard
+                          key={`${item.lecture.day}-${item.lecture.startTime}-${item.lecture.subject}`}
+                          lecture={item.lecture}
+                          now={now}
+                          friendSentences={friendSentencesForWindow(item.lecture.startTime, item.lecture.endTime)}
+                        />
                       ) : (
-                        <FreeBlock key={`free-${item.start}`} start={item.start} end={item.end} />
+                        <FreeBlock
+                          key={`free-${item.start}`}
+                          start={item.start}
+                          end={item.end}
+                          friendSentences={item.end ? friendSentencesForWindow(item.start, item.end) : []}
+                        />
                       ))}
                     </div>
                   )}
