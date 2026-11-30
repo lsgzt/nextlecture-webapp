@@ -413,7 +413,6 @@ export default function AttendancePage() {
             <div className="mb-5">
               <SubjectWiseAttendance records={visibleHistory?.records ?? []} target={target} />
             </div>
-            </div>
 
             {/* Mark lectures */}
             <section className="mb-5 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
