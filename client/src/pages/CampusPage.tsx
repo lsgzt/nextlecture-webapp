@@ -312,8 +312,8 @@ function HolidaysPanel({ rows, nextId, refreshing }: { rows: HolidayRow[]; nextI
 
 export default function CampusPage() {
   const [location] = useLocation();
-  const holidaysQuery = trpc.campus.holidays.useQuery(undefined, { staleTime: 10 * 60 * 1000, retry: 1 });
-  const noticesQuery = trpc.campus.notices.useQuery({ forceRefresh: true }, { staleTime: 0, refetchOnMount: "always", retry: 1 });
+  const holidaysQuery = trpc.campus.holidays.useQuery(undefined, { staleTime: 30 * 60 * 1000, retry: 1 });
+  const noticesQuery = trpc.campus.notices.useQuery(undefined, { staleTime: 15 * 60 * 1000, refetchOnMount: true, retry: 1 });
   const utils = trpc.useUtils();
   const [selectedNotice, setSelectedNotice] = useState<CampusNotice | null>(null);
 

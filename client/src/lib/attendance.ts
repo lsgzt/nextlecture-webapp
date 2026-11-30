@@ -8,7 +8,7 @@ export const ATTENDANCE_PROFILE_SCOPE_KEY = "nextlecture:attendance:profile-scop
 export const ATTENDANCE_TARGET_KEY = "nextlecture:attendance:target:v1";
 export const DEFAULT_LEADERBOARD_SCOPE: AttendanceLeaderboardScope = "subsection";
 
-type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem"> & Partial<Pick<Storage, "key" | "length">>;
 type FetchLike = typeof fetch;
 
 type StoredAttendanceSession = AttendanceSession & { profileFingerprint: string };
@@ -96,6 +96,96 @@ export function getInstallationId(storage: StorageLike) {
   const created = crypto.randomUUID();
   storage.setItem(ATTENDANCE_INSTALLATION_KEY, created);
   return created;
+}
+
+
+const ATTENDANCE_HISTORY_CACHE_PREFIX = "nextlecture:attendance-history:";
+const ATTENDANCE_HISTORY_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const ATTENDANCE_LEADERBOARD_CACHE_PREFIX = "nextlecture:attendance-leaderboard:";
+const ATTENDANCE_LEADERBOARD_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
+type HistoryCacheEnvelope = {
+  fetchedAt: number;
+  from: string;
+  to: string;
+  scope: string;
+  history: AttendanceHistory;
+};
+
+type LeaderboardCacheEnvelope = {
+  fetchedAt: number;
+  scope: string;
+  leaderboardScope: string;
+  leaderboard: AttendanceLeaderboard;
+};
+
+export function minutesToAttendanceTime(totalMinutes: number) {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+}
+
+export function readCachedAttendanceHistory(storage: StorageLike, profileScope: string, from: string, to: string): AttendanceHistory | null {
+  try {
+    const raw = storage.getItem(`${ATTENDANCE_HISTORY_CACHE_PREFIX}${profileScope}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as HistoryCacheEnvelope;
+    if (!parsed?.history || parsed.from !== from || parsed.to !== to || parsed.scope !== profileScope) return null;
+    if (Date.now() - parsed.fetchedAt > ATTENDANCE_HISTORY_CACHE_TTL_MS) return null;
+    return parsed.history;
+  } catch {
+    return null;
+  }
+}
+
+export function writeCachedAttendanceHistory(storage: StorageLike, profileScope: string, from: string, to: string, history: AttendanceHistory) {
+  try {
+    const envelope: HistoryCacheEnvelope = { fetchedAt: Date.now(), from, to, scope: profileScope, history };
+    storage.setItem(`${ATTENDANCE_HISTORY_CACHE_PREFIX}${profileScope}`, JSON.stringify(envelope));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+export function invalidateCachedAttendanceHistory(storage: StorageLike, profileScope?: string) {
+  try {
+    if (profileScope) {
+      storage.removeItem(`${ATTENDANCE_HISTORY_CACHE_PREFIX}${profileScope}`);
+      return;
+    }
+    const length = storage.length ?? 0;
+    if (!storage.key || !length) return;
+    for (let i = length - 1; i >= 0; i -= 1) {
+      const key = storage.key(i);
+      if (key?.startsWith(ATTENDANCE_HISTORY_CACHE_PREFIX) || key?.startsWith(ATTENDANCE_LEADERBOARD_CACHE_PREFIX)) {
+        storage.removeItem(key);
+      }
+    }
+  } catch {
+    // ignore
+  }
+}
+
+export function readCachedAttendanceLeaderboard(storage: StorageLike, profileScope: string, leaderboardScope: string): AttendanceLeaderboard | null {
+  try {
+    const raw = storage.getItem(`${ATTENDANCE_LEADERBOARD_CACHE_PREFIX}${profileScope}:${leaderboardScope}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as LeaderboardCacheEnvelope;
+    if (!parsed?.leaderboard || parsed.scope !== profileScope || parsed.leaderboardScope !== leaderboardScope) return null;
+    if (Date.now() - parsed.fetchedAt > ATTENDANCE_LEADERBOARD_CACHE_TTL_MS) return null;
+    return parsed.leaderboard;
+  } catch {
+    return null;
+  }
+}
+
+export function writeCachedAttendanceLeaderboard(storage: StorageLike, profileScope: string, leaderboardScope: string, leaderboard: AttendanceLeaderboard) {
+  try {
+    const envelope: LeaderboardCacheEnvelope = { fetchedAt: Date.now(), scope: profileScope, leaderboardScope, leaderboard };
+    storage.setItem(`${ATTENDANCE_LEADERBOARD_CACHE_PREFIX}${profileScope}:${leaderboardScope}`, JSON.stringify(envelope));
+  } catch {
+    // ignore
+  }
 }
 
 export function clampAttendanceTarget(value: number) {
@@ -307,10 +397,13 @@ export function createAttendanceClient({ storage, fetcher = fetch }: { storage: 
     },
     async saveRecord(profile: StudentProfile, record: AttendanceRecordInput) {
       const response = await authenticatedRequest<AttendanceRecord | { record?: AttendanceRecord }>(profile, "/records", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(record) });
+      invalidateCachedAttendanceHistory(storage, getAttendanceProfileScope(profile));
       return response && typeof response === "object" && "record" in response && response.record ? response.record : response as AttendanceRecord;
     },
     async clearRecord(profile: StudentProfile, attendanceDate: string, lectureKey: string) {
-      return authenticatedRequest<{ ok?: boolean }>(profile, `/records?date=${encodeURIComponent(attendanceDate)}&lectureKey=${encodeURIComponent(lectureKey)}`, { method: "DELETE" });
+      const result = await authenticatedRequest<{ ok?: boolean }>(profile, `/records?date=${encodeURIComponent(attendanceDate)}&lectureKey=${encodeURIComponent(lectureKey)}`, { method: "DELETE" });
+      invalidateCachedAttendanceHistory(storage, getAttendanceProfileScope(profile));
+      return result;
     },
     clearStoredSession() { storage.removeItem(ATTENDANCE_SESSION_KEY); },
     resetStoredIdentity() {

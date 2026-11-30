@@ -20,7 +20,7 @@ import { getDb } from "./db";
 
 const REQUEST_TIMEOUT_MS = 20_000;
 /** Debounce background revalidation on user traffic (Hobby has no frequent cron). */
-const REVALIDATE_AFTER_MS = 2 * 60 * 1000;
+const REVALIDATE_AFTER_MS = 30 * 60 * 1000;
 const USER_AGENT = "NextLecture/1.0 (GNDEC campus feeds)";
 const HOLIDAY_CACHE_KEY = "campus-holidays-v1";
 const NOTICE_CACHE_KEY = "campus-notices-v1";

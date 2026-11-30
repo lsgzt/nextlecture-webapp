@@ -1,4 +1,5 @@
 import { AlertCircle, CalendarDays, CheckCircle2, ClipboardCheck, LoaderCircle, MapPin, UserRound } from "lucide-react";
+import { ManualAttendanceDialog, ManualAttendancePromptCard } from "@/components/ManualAttendanceDialog";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import type { AttendanceHistory, AttendanceLeaderboard as AttendanceLeaderboardData, AttendanceLeaderboardScope, AttendanceRecord, AttendanceRecordInput, AttendanceStatus } from "@shared/attendance";
@@ -12,7 +13,7 @@ import { AttendanceControls } from "@/components/AttendanceControls";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UniversalSearch } from "@/components/UniversalSearch";
 import { Slider } from "@/components/ui/slider";
-import { AttendanceApiError, DEFAULT_LEADERBOARD_SCOPE, calculateAttendanceSummary, createAttendanceClient, formatLocalAttendanceDate, getAttendanceProfileScope, readAttendanceTarget, saveAttendanceTarget, shouldApplyLeaderboardResponse } from "@/lib/attendance";
+import { AttendanceApiError, DEFAULT_LEADERBOARD_SCOPE, calculateAttendanceSummary, createAttendanceClient, formatLocalAttendanceDate, getAttendanceProfileScope, readAttendanceTarget, readCachedAttendanceHistory, readCachedAttendanceLeaderboard, saveAttendanceTarget, shouldApplyLeaderboardResponse, writeCachedAttendanceHistory, writeCachedAttendanceLeaderboard } from "@/lib/attendance";
 import { readStoredStudentProfile, saveStudentProfile } from "@/lib/student-profile-storage";
 import { DAY_ORDER, formatRange } from "@/lib/timetable-ui";
 import { trpc } from "@/lib/trpc";
@@ -59,6 +60,7 @@ export default function AttendancePage() {
   const [leaderboardError, setLeaderboardError] = useState<string | null>(null);
   const [isLoadingLeaderboard, setIsLoadingLeaderboard] = useState(false);
   const [leaderboardRetryAt, setLeaderboardRetryAt] = useState(0);
+  const [manualSheetOpen, setManualSheetOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
   const targetRef = useRef(target);
   const activeProfileScopeRef = useRef("");
@@ -148,17 +150,29 @@ export default function AttendancePage() {
     setIdentityMessage("Your CRN was matched to the verified student directory. Loading your shared Android attendance history now.");
   }, [androidIdentityQuery.data?.registrationNumber, client, profile]);
 
-  const loadHistory = useCallback(async () => {
+  const loadHistory = useCallback(async (opts?: { force?: boolean }) => {
     if (!profile || !attendanceIdentityReady) return;
     const requestScope = profileScope;
     const requestId = ++historyRequestRef.current;
+    if (!opts?.force) {
+      const cached = readCachedAttendanceHistory(localStorage, requestScope, bounds.from, bounds.to);
+      if (cached) {
+        setHistory({ ...cached, from: cached.from || bounds.from, to: cached.to || bounds.to, records: Array.isArray(cached.records) ? cached.records : [] });
+        setHistoryScope(requestScope);
+        setHistoryError(null);
+        setIsLoadingHistory(false);
+        return;
+      }
+    }
     setIsLoadingHistory(true);
     setHistoryError(null);
     try {
       const response = await client.getHistory(profile, bounds.from, bounds.to, targetRef.current);
       if (historyRequestRef.current !== requestId || activeProfileScopeRef.current !== requestScope) return;
-      setHistory({ ...response, from: response.from || bounds.from, to: response.to || bounds.to, records: Array.isArray(response.records) ? response.records : [] });
+      const next = { ...response, from: response.from || bounds.from, to: response.to || bounds.to, records: Array.isArray(response.records) ? response.records : [] };
+      setHistory(next);
       setHistoryScope(requestScope);
+      writeCachedAttendanceHistory(localStorage, requestScope, bounds.from, bounds.to, next);
     } catch (reason) {
       if (historyRequestRef.current !== requestId || activeProfileScopeRef.current !== requestScope) return;
       setHistoryError(reason instanceof Error ? reason.message : "Attendance history could not be loaded.");
@@ -169,10 +183,19 @@ export default function AttendancePage() {
 
   useEffect(() => { void loadHistory(); }, [loadHistory]);
 
-  const loadLeaderboard = useCallback(async () => {
+  const loadLeaderboard = useCallback(async (opts?: { force?: boolean }) => {
     if (!profile || !attendanceIdentityReady || !isOnline) return;
     const requestScope = profileScope;
     const requestId = ++leaderboardRequestRef.current;
+    if (!opts?.force) {
+      const cached = readCachedAttendanceLeaderboard(localStorage, requestScope, leaderboardScope);
+      if (cached) {
+        setLeaderboard(cached);
+        setLeaderboardError(null);
+        setIsLoadingLeaderboard(false);
+        return;
+      }
+    }
     setIsLoadingLeaderboard(true);
     setLeaderboard(null);
     setLeaderboardError(null);
@@ -180,6 +203,7 @@ export default function AttendancePage() {
       const response = await client.getLeaderboard(profile, leaderboardScope);
       if (!shouldApplyLeaderboardResponse(requestId, leaderboardRequestRef.current, requestScope, activeProfileScopeRef.current)) return;
       setLeaderboard(response);
+      writeCachedAttendanceLeaderboard(localStorage, requestScope, leaderboardScope, response);
     } catch (reason) {
       if (!shouldApplyLeaderboardResponse(requestId, leaderboardRequestRef.current, requestScope, activeProfileScopeRef.current)) return;
       if (reason instanceof AttendanceApiError && reason.status === 400 && leaderboardScope !== DEFAULT_LEADERBOARD_SCOPE) {
@@ -217,6 +241,11 @@ export default function AttendancePage() {
   const selectedDateKey = formatLocalAttendanceDate(selectedDate);
   const selectedDay = weekdayFor(selectedDate);
   const selectedLectures = useMemo(() => selectedDay && timetable ? timetable.lectures.filter(lecture => lecture.day === selectedDay) : [], [selectedDay, timetable]);
+  const knownSubjects = useMemo(() => {
+    if (!timetable) return [] as string[];
+    return Array.from(new Set(timetable.lectures.map(lecture => lecture.subject.trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+  }, [timetable]);
+
   const dateStrip = useMemo(() => Array.from({ length: 7 }, (_, index) => {
     const date = new Date(`${today}T12:00:00`);
     date.setDate(date.getDate() - (6 - index));
@@ -282,7 +311,7 @@ export default function AttendancePage() {
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
                   <strong>Sync issue.</strong> {historyError}{" "}
-                  <button type="button" onClick={() => void loadHistory()} className="ml-1 font-bold underline underline-offset-4">Try again</button>
+                  <button type="button" onClick={() => void loadHistory({ force: true })} className="ml-1 font-bold underline underline-offset-4">Try again</button>
                 </span>
               </div>
             )}
@@ -498,7 +527,25 @@ export default function AttendancePage() {
                   ))}
                 </div>
               )}
+
+              <div className="mt-5">
+                <ManualAttendancePromptCard onClick={() => setManualSheetOpen(true)} />
+              </div>
             </section>
+
+            <ManualAttendanceDialog
+              open={manualSheetOpen}
+              onClose={() => setManualSheetOpen(false)}
+              profile={profile}
+              groupName={profileGroup}
+              subjects={knownSubjects}
+              defaultDate={selectedDate}
+              onSaved={(record, status) => {
+                applySynchronizedRecord(record, status);
+                void loadHistory({ force: true });
+                void loadLeaderboard({ force: true });
+              }}
+            />
           </>
         )}
       </main>

@@ -296,10 +296,10 @@ export default function TimetableApp() {
   const [showPicker, setShowPicker] = useState(() => !getInitialSelectedGroup());
   const [examState, setExamState] = useState<ExamState | null>(null);
   const [examGroupTick, setExamGroupTick] = useState(0);
-  const groupsQuery = trpc.timetable.groups.useQuery(undefined, { staleTime: 60 * 1000, refetchOnMount: "always", retry: 1 });
-  const dashboardQuery = trpc.timetable.dashboard.useQuery({ group: selectedGroup ?? "ITB2" }, { enabled: Boolean(selectedGroup), staleTime: 60 * 1000, refetchOnMount: "always", retry: 1 });
-  const noticesQuery = trpc.campus.notices.useQuery({ forceRefresh: true }, { staleTime: 0, refetchOnMount: "always", retry: 1 });
-  const holidaysQuery = trpc.campus.holidays.useQuery(undefined, { staleTime: 10 * 60 * 1000, refetchOnMount: "always", retry: 1 });
+  const groupsQuery = trpc.timetable.groups.useQuery(undefined, { staleTime: 15 * 60 * 1000, refetchOnMount: true, retry: 1 });
+  const dashboardQuery = trpc.timetable.dashboard.useQuery({ group: selectedGroup ?? "ITB2" }, { enabled: Boolean(selectedGroup), staleTime: 10 * 60 * 1000, refetchOnMount: true, retry: 1 });
+  const noticesQuery = trpc.campus.notices.useQuery(undefined, { staleTime: 15 * 60 * 1000, refetchOnMount: true, retry: 1 });
+  const holidaysQuery = trpc.campus.holidays.useQuery(undefined, { staleTime: 30 * 60 * 1000, refetchOnMount: true, retry: 1 });
   const refreshMutation = trpc.timetable.refresh.useMutation();
   const utils = trpc.useUtils();
 
