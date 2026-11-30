@@ -1,5 +1,5 @@
 import type { Lecture, TimetableResponse } from "@shared/timetable";
-import { AlertCircle, Award, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, ClipboardCheck, Clock3, CloudOff, Info, LoaderCircle, MapPin, PencilLine, RefreshCw, Search, Sun, UserRound, UserSearch } from "lucide-react";
+import { AlertCircle, Award, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, ClipboardCheck, Clock3, CloudOff, Info, LoaderCircle, MapPin, PencilLine, RefreshCw, Search, Sun, UserRound } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
@@ -825,17 +825,6 @@ export default function TimetableApp() {
               )}
             </section>
 
-            {/* College faculty directory — every teacher, Android parity. */}
-            <Link href="/faculty" className="nl-enter group mb-4 flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition hover:border-teal-700/25 hover:shadow-md sm:p-5">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/45 dark:text-teal-300">
-                <UserSearch className="h-4.5 w-4.5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-foreground">Faculty members</span>
-                <span className="mt-0.5 block truncate text-sm text-muted-foreground">Teacher profiles, contacts and live timetables</span>
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
 
             {/* Faculty: mentor and class coordinator from the official record. */}
             {studentProfile && profileMatchesSelectedBranch && !showProfileSetup && (

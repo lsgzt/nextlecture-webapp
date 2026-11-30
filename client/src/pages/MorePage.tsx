@@ -1,0 +1,85 @@
+import { BookOpenText, ChevronRight, FileText, UsersRound } from "lucide-react";
+import { Link } from "wouter";
+import { AppBottomNav } from "@/components/AppBottomNav";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { UniversalSearch } from "@/components/UniversalSearch";
+import { BRAND_LOGO_URL } from "@shared/config";
+
+const MORE_ITEMS = [
+  {
+    href: "/syllabus",
+    title: "Syllabus",
+    description: "Subject-wise syllabus with AI help",
+    Icon: BookOpenText,
+  },
+  {
+    href: "/papers",
+    title: "Previous year papers",
+    description: "Past exam papers for practice",
+    Icon: FileText,
+  },
+  {
+    href: "/faculty",
+    title: "Faculty members",
+    description: "Teacher profiles, contacts and live timetables",
+    Icon: UsersRound,
+  },
+] as const;
+
+export default function MorePage() {
+  return (
+    <div className="min-h-screen bg-[#f7f8f6] text-foreground dark:bg-[#101917]">
+      <header className="app-topbar">
+        <div className="container flex h-16 items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link href="/" aria-label="NextLecture home">
+              <img
+                src={BRAND_LOGO_URL}
+                alt="NextLecture timetable logo"
+                width={32}
+                height={32}
+                className="h-8 w-8 shrink-0 rounded-xl object-cover shadow-sm shadow-teal-950/25"
+              />
+            </Link>
+            <div className="min-w-0">
+              <p className="truncate font-display text-lg font-semibold tracking-[-0.04em]">More</p>
+              <p className="text-[0.65rem] font-semibold tracking-[0.13em] text-teal-700 dark:text-teal-300">
+                RESOURCES
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <UniversalSearch />
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+
+      <main className="container max-w-xl py-6 app-bottom-clearance sm:py-9">
+        <section className="nl-enter space-y-3">
+          {MORE_ITEMS.map(({ href, title, description, Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition hover:border-teal-700/25 hover:shadow-md sm:p-5"
+            >
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/45 dark:text-teal-300">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-foreground">{title}</span>
+                <span className="mt-0.5 block truncate text-sm text-muted-foreground">{description}</span>
+              </span>
+              <ChevronRight
+                className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          ))}
+        </section>
+      </main>
+
+      <AppBottomNav />
+    </div>
+  );
+}

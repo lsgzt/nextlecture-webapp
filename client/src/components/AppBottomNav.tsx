@@ -1,4 +1,4 @@
-import { BookOpenText, ClipboardCheck, DoorOpen, House, Megaphone } from "lucide-react";
+import { ClipboardCheck, DoorOpen, Ellipsis, House, Megaphone } from "lucide-react";
 import type { ComponentType } from "react";
 import { Link, useLocation } from "wouter";
 
@@ -15,7 +15,7 @@ const DOCK_ITEMS: DockItem[] = [
   { href: "/campus", label: "Notices", Icon: Megaphone, match: ["/campus"] },
   { href: "/vacant-rooms", label: "Rooms", Icon: DoorOpen, match: ["/vacant-rooms"] },
   { href: "/attendance", label: "Attendance", Icon: ClipboardCheck, match: ["/attendance", "/mark-attendance"] },
-  { href: "/syllabus", label: "Syllabus", Icon: BookOpenText, match: ["/syllabus", "/papers"] },
+  { href: "/more", label: "More", Icon: Ellipsis, match: ["/more", "/syllabus", "/papers", "/faculty"] },
 ];
 
 /**
