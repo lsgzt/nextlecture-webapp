@@ -12,6 +12,8 @@ export type Friend = {
 export type FriendBusySlot = {
   startMinutes: number;
   endMinutes: number;
+  /** Raw lecture type from timetable (L / P / T / PRACTICAL / …). */
+  lectureType?: string | null;
 };
 
 export type FriendDay = {
@@ -26,11 +28,37 @@ export type FriendFreeWindow = {
   endMinutes: number;
 };
 
+export type FriendEarlySlot = {
+  name: string;
+  /** Canonical type label: lecture / tutorial / lab. */
+  typeLabel: string;
+  startMinutes: number;
+};
+
+export type FriendLateSlot = {
+  name: string;
+  typeLabel: string;
+  endMinutes: number;
+};
+
+/** Styled fragment for friend notes (names/types rendered bold in UI). */
+export type FriendTextPart = {
+  text: string;
+  bold?: boolean;
+};
+
 /** Free slivers shorter than this are not worth reporting. */
 export const MIN_USEFUL_FREE_MINUTES = 10;
 
 export function isUsableFriend(friend: Friend): boolean {
   return friend.name.trim().length > 0 && friend.group.trim().length > 0;
+}
+
+export function lectureTypeLabel(raw?: string | null): "lecture" | "tutorial" | "lab" {
+  const value = (raw ?? "").trim().toUpperCase();
+  if (value === "T" || value === "TUTORIAL") return "tutorial";
+  if (value === "P" || value === "PRACTICAL" || value === "LAB") return "lab";
+  return "lecture";
 }
 
 export function isFreeDuring(day: FriendDay, startMinutes: number, endMinutes: number): boolean {
@@ -82,24 +110,36 @@ export function friendVerb(names: string[]): string {
   return names.length === 1 ? "is" : "are";
 }
 
+function pushNames(parts: FriendTextPart[], names: string[]) {
+  names.forEach((name, index) => {
+    if (index > 0) {
+      parts.push({ text: index === names.length - 1 ? " and " : ", " });
+    }
+    parts.push({ text: name, bold: true });
+  });
+}
+
 /**
- * Sentences under a student's class or free block.
- * Whole-slot free friends: "Aarav is free at this time slot".
- * Partial: "Aarav is free at 12:30 PM - 1:30 PM".
+ * Rich lines under a student's class (no "Friends ·" prefix).
+ * Whole-slot: "Aarav is free at this time slot"
+ * Partial: "Aarav is free at 12:30 PM - 1:30 PM"
  */
-export function friendAvailabilitySentences(
+export function friendAvailabilityLines(
   windows: FriendFreeWindow[],
   startMinutes: number,
   endMinutes: number,
   timeLabel: (minutes: number) => string
-): string[] {
+): FriendTextPart[][] {
   const fullNames = windows
     .filter(w => w.startMinutes <= startMinutes && w.endMinutes >= endMinutes)
     .map(w => w.name)
     .filter((name, index, all) => all.indexOf(name) === index);
-  const sentences: string[] = [];
+  const lines: FriendTextPart[][] = [];
   if (fullNames.length > 0) {
-    sentences.push(`${friendNameList(fullNames)} ${friendVerb(fullNames)} free at this time slot`);
+    const parts: FriendTextPart[] = [];
+    pushNames(parts, fullNames);
+    parts.push({ text: ` ${friendVerb(fullNames)} free at this time slot` });
+    lines.push(parts);
   }
   const partial = windows.filter(w => !fullNames.includes(w.name));
   const grouped = new Map<string, FriendFreeWindow[]>();
@@ -115,11 +155,142 @@ export function friendAvailabilitySentences(
       const names = same.map(w => w.name).filter((name, index, all) => all.indexOf(name) === index);
       const start = same[0].startMinutes;
       const end = same[0].endMinutes;
-      sentences.push(
-        `${friendNameList(names)} ${friendVerb(names)} free at ${timeLabel(start)} - ${timeLabel(end)}`
-      );
+      const parts: FriendTextPart[] = [];
+      pushNames(parts, names);
+      parts.push({ text: ` ${friendVerb(names)} free at ${timeLabel(start)} - ${timeLabel(end)}` });
+      lines.push(parts);
     });
-  return sentences;
+  return lines;
+}
+
+/** Free-period line: "Also free · Vikram, Vishal, Prince" (full-window only names). */
+export function alsoFreeLine(
+  windows: FriendFreeWindow[],
+  startMinutes: number,
+  endMinutes: number
+): FriendTextPart[] | null {
+  const fullNames = windows
+    .filter(w => w.startMinutes <= startMinutes && w.endMinutes >= endMinutes)
+    .map(w => w.name)
+    .filter((name, index, all) => all.indexOf(name) === index);
+  if (fullNames.length === 0) return null;
+  const parts: FriendTextPart[] = [{ text: "Also free · " }];
+  pushNames(parts, fullNames);
+  return parts;
+}
+
+/**
+ * For each friend with data, earliest lecture starting strictly before the student's first class.
+ */
+export function earlySlotsBefore(days: FriendDay[], beforeMinutes: number): FriendEarlySlot[] {
+  return days
+    .filter(day => day.hasData)
+    .map(day => {
+      const first = day.lectures
+        .filter(slot => slot.startMinutes < beforeMinutes)
+        .sort((a, b) => a.startMinutes - b.startMinutes)[0];
+      if (!first) return null;
+      return {
+        name: day.friend.name,
+        typeLabel: lectureTypeLabel(first.lectureType),
+        startMinutes: first.startMinutes,
+      } satisfies FriendEarlySlot;
+    })
+    .filter((slot): slot is FriendEarlySlot => Boolean(slot))
+    .sort((a, b) => a.startMinutes - b.startMinutes || a.name.localeCompare(b.name));
+}
+
+/**
+ * For each friend with data, latest-ending lecture ending strictly after the student's last class.
+ */
+export function lateSlotsAfter(days: FriendDay[], afterMinutes: number): FriendLateSlot[] {
+  return days
+    .filter(day => day.hasData)
+    .map(day => {
+      const last = day.lectures
+        .filter(slot => slot.endMinutes > afterMinutes)
+        .sort((a, b) => b.endMinutes - a.endMinutes)[0];
+      if (!last) return null;
+      return {
+        name: day.friend.name,
+        typeLabel: lectureTypeLabel(last.lectureType),
+        endMinutes: last.endMinutes,
+      } satisfies FriendLateSlot;
+    })
+    .filter((slot): slot is FriendLateSlot => Boolean(slot))
+    .sort((a, b) => a.endMinutes - b.endMinutes || a.name.localeCompare(b.name));
+}
+
+/** "Vishal has a lecture at 8:30 AM" / mixed-type groups. */
+export function friendsBeforeDayParts(
+  slots: FriendEarlySlot[],
+  timeLabel: (minutes: number) => string
+): FriendTextPart[] {
+  if (slots.length === 0) return [];
+  const byTime = new Map<number, FriendEarlySlot[]>();
+  for (const slot of slots) {
+    const list = byTime.get(slot.startMinutes) ?? [];
+    list.push(slot);
+    byTime.set(slot.startMinutes, list);
+  }
+  const parts: FriendTextPart[] = [];
+  [...byTime.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .forEach(([startMinutes, group], timeIndex) => {
+      if (timeIndex > 0) parts.push({ text: " · " });
+      const types = [...new Set(group.map(item => item.typeLabel))];
+      if (types.length === 1) {
+        pushNames(parts, group.map(item => item.name));
+        parts.push({ text: group.length === 1 ? " has a " : " have a " });
+        parts.push({ text: types[0], bold: true });
+        parts.push({ text: ` at ${timeLabel(startMinutes)}` });
+      } else {
+        group.forEach((slot, index) => {
+          if (index > 0) parts.push({ text: " and " });
+          parts.push({ text: slot.name, bold: true });
+          parts.push({ text: " has a " });
+          parts.push({ text: slot.typeLabel, bold: true });
+        });
+        parts.push({ text: ` at ${timeLabel(startMinutes)}` });
+      }
+    });
+  return parts;
+}
+
+/** "Prince has a lab and Vikram has a tutorial until 4:30 PM". */
+export function friendsAfterDayParts(
+  slots: FriendLateSlot[],
+  timeLabel: (minutes: number) => string
+): FriendTextPart[] {
+  if (slots.length === 0) return [];
+  const byEnd = new Map<number, FriendLateSlot[]>();
+  for (const slot of slots) {
+    const list = byEnd.get(slot.endMinutes) ?? [];
+    list.push(slot);
+    byEnd.set(slot.endMinutes, list);
+  }
+  const parts: FriendTextPart[] = [];
+  [...byEnd.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .forEach(([endMinutes, group], timeIndex) => {
+      if (timeIndex > 0) parts.push({ text: " · " });
+      const types = [...new Set(group.map(item => item.typeLabel))];
+      if (types.length === 1) {
+        pushNames(parts, group.map(item => item.name));
+        parts.push({ text: group.length === 1 ? " has a " : " have a " });
+        parts.push({ text: types[0], bold: true });
+        parts.push({ text: ` until ${timeLabel(endMinutes)}` });
+      } else {
+        group.forEach((slot, index) => {
+          if (index > 0) parts.push({ text: " and " });
+          parts.push({ text: slot.name, bold: true });
+          parts.push({ text: " has a " });
+          parts.push({ text: slot.typeLabel, bold: true });
+        });
+        parts.push({ text: ` until ${timeLabel(endMinutes)}` });
+      }
+    });
+  return parts;
 }
 
 export function minutesToDisplayTime(totalMinutes: number): string {

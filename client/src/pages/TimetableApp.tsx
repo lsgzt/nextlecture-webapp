@@ -17,7 +17,18 @@ import { getPreferredTimetableGroup } from "@/lib/timetable-selection";
 import { DAY_ORDER, enrichTimetableWithMentorProfile, formatLectureType, getTimeParts, getDayLabel, getLecturesForDay, getNextLecture, getTodayLectures, getTomorrowLectures, humanizeDuration, lectureStatus, timeToMinutes } from "@/lib/timetable-ui";
 import { readStoredStudentProfile, saveStudentProfile as persistStudentProfile } from "@/lib/student-profile-storage";
 import { getLectureTypeStyle } from "@/lib/lecture-type-style";
-import { friendAvailabilitySentences, friendsFreeWithin, minutesToDisplayTime, type FriendDay } from "@/lib/friends";
+import {
+  alsoFreeLine,
+  earlySlotsBefore,
+  friendAvailabilityLines,
+  friendsAfterDayParts,
+  friendsBeforeDayParts,
+  friendsFreeWithin,
+  lateSlotsAfter,
+  minutesToDisplayTime,
+  type FriendDay,
+  type FriendTextPart,
+} from "@/lib/friends";
 import { readFriends } from "@/lib/friends-storage";
 import { BRAND_LOGO_URL } from "@shared/config";
 import type { CampusHoliday } from "@shared/campus";
@@ -208,22 +219,40 @@ function HolidayBanner({ holiday, whenLabel }: { holiday: CampusHoliday; whenLab
   );
 }
 
-function FriendNote({ sentences }: { sentences: string[] }) {
-  if (sentences.length === 0) return null;
+function FriendRichText({ parts, className = "" }: { parts: FriendTextPart[]; className?: string }) {
+  if (parts.length === 0) return null;
+  return (
+    <p className={className}>
+      {parts.map((part, index) =>
+        part.bold ? (
+          <span key={`${part.text}-${index}`} className="font-bold text-teal-700 dark:text-teal-300">
+            {part.text}
+          </span>
+        ) : (
+          <span key={`${part.text}-${index}`}>{part.text}</span>
+        )
+      )}
+    </p>
+  );
+}
+
+function FriendNote({ lines }: { lines: FriendTextPart[][] }) {
+  if (lines.length === 0) return null;
   return (
     <div className="mt-2.5 space-y-1 border-t border-border/60 pt-2.5">
-      {sentences.map(sentence => (
-        <p key={sentence} className="text-xs leading-5 text-teal-800 dark:text-teal-200">
-          <span className="font-semibold">Friends · </span>
-          {sentence}
-        </p>
+      {lines.map((parts, index) => (
+        <FriendRichText
+          key={index}
+          parts={parts}
+          className="text-xs leading-5 text-muted-foreground"
+        />
       ))}
     </div>
   );
 }
 
 /** One quiet block for a run of consecutive free slots. */
-function FreeBlock({ start, end, friendSentences = [] }: { start: string; end: string | null; friendSentences?: string[] }) {
+function FreeBlock({ start, end, friendLines = [], alsoFree = null }: { start: string; end: string | null; friendLines?: FriendTextPart[][]; alsoFree?: FriendTextPart[] | null }) {
   return (
     <article className="nl-enter rounded-2xl border border-dashed border-border bg-muted/30 px-4 py-3">
       <div className="flex items-center gap-3">
@@ -231,9 +260,12 @@ function FreeBlock({ start, end, friendSentences = [] }: { start: string; end: s
         <div className="min-w-0">
           <p className="text-sm font-semibold text-muted-foreground">Free period</p>
           <p className="mt-0.5 text-xs text-muted-foreground">{end ? <>Until <CompactTime time={end} /></> : "Rest of the timetable"}</p>
+          {alsoFree ? (
+            <FriendRichText parts={alsoFree} className="mt-1 text-xs leading-5 text-teal-700 dark:text-teal-300" />
+          ) : null}
         </div>
       </div>
-      <FriendNote sentences={friendSentences} />
+      <FriendNote lines={friendLines} />
     </article>
   );
 }
@@ -251,7 +283,7 @@ function FreeDayCard({ whenLabel }: { whenLabel: string }) {
   );
 }
 
-function ScheduleCard({ lecture, now, friendSentences = [] }: { lecture: Lecture; now: Date; friendSentences?: string[] }) {
+function ScheduleCard({ lecture, now, friendLines = [] }: { lecture: Lecture; now: Date; friendLines?: FriendTextPart[][] }) {
   const status = lectureStatus(lecture, now);
   const typeStyle = getLectureTypeStyle(lecture.lectureType);
   const stateCopy = status === "current" ? "HAPPENING NOW" : status === "past" ? "COMPLETED" : "UP NEXT";
@@ -273,7 +305,7 @@ function ScheduleCard({ lecture, now, friendSentences = [] }: { lecture: Lecture
             {lecture.venue && <span className="inline-flex min-w-0 items-center gap-1.5"><MapPin className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" /><span className="truncate">{lecture.venue}</span></span>}
             {lecture.teacher && <span className="inline-flex min-w-0 items-center gap-1.5"><UserRound className="h-3.5 w-3.5 shrink-0 text-teal-600 dark:text-teal-400" /><span className="truncate">{lecture.teacher}</span></span>}
           </div>
-          <FriendNote sentences={friendSentences} />
+          <FriendNote lines={friendLines} />
         </div>
       </div>
     </article>
@@ -550,6 +582,7 @@ export default function TimetableApp() {
         lectures: dayLectures.map(lecture => ({
           startMinutes: timeToMinutes(lecture.startTime),
           endMinutes: timeToMinutes(lecture.endTime),
+          lectureType: lecture.lectureType,
         })),
       });
     });
@@ -560,13 +593,43 @@ export default function TimetableApp() {
     });
   }, [activeWeekday, friendTimetableQueries, friends, uniqueFriendGroups]);
 
-  function friendSentencesForWindow(start: string, end: string | null): string[] {
+  function friendLinesForWindow(start: string, end: string | null): FriendTextPart[][] {
     if (!end) return [];
     const startMinutes = timeToMinutes(start);
     const endMinutes = timeToMinutes(end);
     const windows = friendsFreeWithin(friendDays, startMinutes, endMinutes);
-    return friendAvailabilitySentences(windows, startMinutes, endMinutes, minutesToDisplayTime);
+    return friendAvailabilityLines(windows, startMinutes, endMinutes, minutesToDisplayTime);
   }
+
+  function alsoFreeForWindow(start: string, end: string | null): FriendTextPart[] | null {
+    if (!end) return null;
+    const startMinutes = timeToMinutes(start);
+    const endMinutes = timeToMinutes(end);
+    const windows = friendsFreeWithin(friendDays, startMinutes, endMinutes);
+    return alsoFreeLine(windows, startMinutes, endMinutes);
+  }
+
+  const myFirstStart = useMemo(() => {
+    const lectures = scheduleView === "today" ? todayLectures : tomorrowLectures;
+    if (!lectures.length) return null;
+    return Math.min(...lectures.map(lecture => timeToMinutes(lecture.startTime)));
+  }, [scheduleView, todayLectures, tomorrowLectures]);
+
+  const myLastEnd = useMemo(() => {
+    const lectures = scheduleView === "today" ? todayLectures : tomorrowLectures;
+    if (!lectures.length) return null;
+    return Math.max(...lectures.map(lecture => timeToMinutes(lecture.endTime)));
+  }, [scheduleView, todayLectures, tomorrowLectures]);
+
+  const earlyFriendParts = useMemo(() => {
+    if (myFirstStart == null || scheduleView === "week") return [] as FriendTextPart[];
+    return friendsBeforeDayParts(earlySlotsBefore(friendDays, myFirstStart), minutesToDisplayTime);
+  }, [friendDays, myFirstStart, scheduleView]);
+
+  const lateFriendParts = useMemo(() => {
+    if (myLastEnd == null || scheduleView === "week") return [] as FriendTextPart[];
+    return friendsAfterDayParts(lateSlotsAfter(friendDays, myLastEnd), minutesToDisplayTime);
+  }, [friendDays, myLastEnd, scheduleView]);
 
   const holidayToday = useMemo(() => (holidaysQuery.data?.holidays ?? []).find(holiday => holiday.date === localIsoDate(now)) ?? null, [holidaysQuery.data, now]);
   const holidayTomorrow = useMemo(() => (holidaysQuery.data?.holidays ?? []).find(holiday => holiday.date === localIsoDate(tomorrow)) ?? null, [holidaysQuery.data, tomorrow]);
@@ -903,21 +966,42 @@ export default function TimetableApp() {
                     <FreeDayCard whenLabel={scheduleView === "today" ? "today" : "tomorrow"} />
                   ) : (
                     <div className="grid grid-cols-1 gap-2.5">
+                      {earlyFriendParts.length > 0 ? (
+                        <FriendRichText
+                          parts={earlyFriendParts}
+                          className="px-1 text-center text-xs leading-5 text-muted-foreground"
+                        />
+                      ) : null}
                       {collapsedItems.map(item => item.kind === "lecture" ? (
                         <ScheduleCard
                           key={`${item.lecture.day}-${item.lecture.startTime}-${item.lecture.subject}`}
                           lecture={item.lecture}
                           now={now}
-                          friendSentences={friendSentencesForWindow(item.lecture.startTime, item.lecture.endTime)}
+                          friendLines={friendLinesForWindow(item.lecture.startTime, item.lecture.endTime)}
                         />
                       ) : (
                         <FreeBlock
                           key={`free-${item.start}`}
                           start={item.start}
                           end={item.end}
-                          friendSentences={item.end ? friendSentencesForWindow(item.start, item.end) : []}
+                          alsoFree={item.end ? alsoFreeForWindow(item.start, item.end) : null}
+                          friendLines={
+                            item.end
+                              ? friendLinesForWindow(item.start, item.end).filter(line => {
+                                  // Avoid duplicating the full-window names already shown as "Also free ·"
+                                  const text = line.map(p => p.text).join("");
+                                  return !text.includes("free at this time slot");
+                                })
+                              : []
+                          }
                         />
                       ))}
+                      {lateFriendParts.length > 0 ? (
+                        <FriendRichText
+                          parts={lateFriendParts}
+                          className="px-1 pt-1 text-center text-xs leading-5 text-muted-foreground"
+                        />
+                      ) : null}
                     </div>
                   )}
                 </div>
