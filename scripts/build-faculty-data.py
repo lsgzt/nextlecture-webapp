@@ -22,7 +22,7 @@ records = json.loads(SRC.read_text(encoding="utf-8"))
 KEEP = [
     "name", "designation", "email", "profile_id", "department", "dept_id",
     "profile_url", "image_url", "phone_office", "phone_mobile",
-    "admin_roles", "phone_source", "also_published_as",
+    "admin_roles", "phone_source", "also_published_as", "date_of_birth", "date_of_birth_raw",
 ]
 
 trimmed = []

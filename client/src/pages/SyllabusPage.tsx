@@ -209,7 +209,7 @@ export default function SyllabusPage() {
         </div>
       </header>
 
-      <main className="container max-w-7xl py-6 app-bottom-clearance sm:py-9">
+      <main className="container max-w-7xl pt-6 app-bottom-clearance sm:pt-9">
         <div className="mb-6 grid gap-5 rounded-[1.6rem] border border-teal-200 bg-gradient-to-br from-teal-50 via-card to-card p-5 shadow-sm dark:border-teal-950/80 dark:from-teal-950/30 sm:p-7 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
             <p className="eyebrow"><Sparkles className="h-3.5 w-3.5" /> SOURCE-GROUNDED STUDY HELP</p>

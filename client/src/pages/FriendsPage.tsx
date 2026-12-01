@@ -82,7 +82,7 @@ export default function FriendsPage() {
         </div>
       </header>
 
-      <main className="container max-w-xl space-y-5 py-6 app-bottom-clearance sm:py-9">
+      <main className="container max-w-xl space-y-5 pt-6 app-bottom-clearance sm:pt-9">
         <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/45 dark:text-teal-300">

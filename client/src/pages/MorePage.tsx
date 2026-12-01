@@ -1,4 +1,4 @@
-import { BookOpenText, ChevronRight, FileText, UserPlus, UsersRound } from "lucide-react";
+import { BookOpenText, Cake, ChevronRight, FileDown, FileText, UserPlus, UsersRound } from "lucide-react";
 import { Link } from "wouter";
 import { AppBottomNav } from "@/components/AppBottomNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -17,6 +17,18 @@ const MORE_ITEMS = [
     title: "Previous year papers",
     description: "Past exam papers for practice",
     Icon: FileText,
+  },
+  {
+    href: "/downloads",
+    title: "Downloads",
+    description: "Bus pass, ID card, bonafide and other college forms",
+    Icon: FileDown,
+  },
+  {
+    href: "/faculty-birthdays",
+    title: "Faculty Birthday",
+    description: "Whose special day is next — wish them well",
+    Icon: Cake,
   },
   {
     href: "/friends",
@@ -61,7 +73,7 @@ export default function MorePage() {
         </div>
       </header>
 
-      <main className="container max-w-xl py-6 app-bottom-clearance sm:py-9">
+      <main className="container max-w-xl pt-6 app-bottom-clearance sm:pt-9">
         <section className="nl-enter space-y-3">
           {MORE_ITEMS.map(({ href, title, description, Icon }) => (
             <Link

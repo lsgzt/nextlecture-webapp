@@ -296,7 +296,7 @@ export default function AttendancePage() {
         </div>
       </header>
 
-      <main className="container max-w-2xl py-5 app-bottom-clearance sm:py-8">
+      <main className="container max-w-2xl pt-5 app-bottom-clearance sm:pt-8">
         {!profile ? (
           <section className="mx-auto max-w-xl rounded-3xl border border-border bg-card p-7 text-center shadow-sm">
             <ClipboardCheck className="mx-auto h-7 w-7 text-teal-700 dark:text-teal-300" />

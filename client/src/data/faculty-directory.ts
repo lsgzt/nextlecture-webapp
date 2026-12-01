@@ -1,13 +1,9 @@
 /**
- * The bundled college faculty directory — 319 teachers with their public
- * contact details (name, photo, designation, e-mail, phone numbers),
- * exactly the dataset the NextLecture Android app ships inside its APK.
+ * The bundled college faculty directory — teachers with public contact details
+ * (name, photo, designation, e-mail, phone, date of birth when published),
+ * matching the NextLecture Android app dataset.
  *
- * Static client data by design: the college publishes no faculty API, so
- * the directory is bundled rather than fetched. Profile photos load
- * straight from gndec.ac.in; weekly schedules are derived client-side
- * from the room-occupancy data the vacant-rooms feature already fetches.
- *
+ * Static client data by design: the college publishes no faculty API.
  * DO NOT hand-edit: regenerate with scripts/build-faculty-data.py.
  */
 
@@ -26,9 +22,13 @@ export type FacultyMember = {
   admin_roles?: string;
   phone_source?: string;
   also_published_as?: string[];
+  /** ISO date YYYY-MM-DD when the college publishes DOB. */
+  date_of_birth?: string;
+  date_of_birth_raw?: string;
 };
 
-export const FACULTY_DIRECTORY: FacultyMember[] = [
+export const FACULTY_DIRECTORY: FacultyMember[] = 
+[
   {
     "name": "AASTIK SHARMA",
     "designation": "Assistant Professor",
@@ -42,7 +42,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "User-provided faculty contact list (2026-10-19)",
     "also_published_as": [
       "PF. AASTIK"
-    ]
+    ],
+    "date_of_birth": "2001-02-13",
+    "date_of_birth_raw": "13/02/2001"
   },
   {
     "name": "DR AMANPREET KAUR SODHI",
@@ -59,7 +61,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "DR APK SODHI"
-    ]
+    ],
+    "date_of_birth": "1972-01-01",
+    "date_of_birth_raw": "01/01/1972"
   },
   {
     "name": "DR. AMANDEEP KAUR",
@@ -70,7 +74,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "dept_id": 1,
     "profile_url": "https://gndec.ac.in/faculty/?id=494",
     "image_url": "https://gndec.ac.in/images/IMG_4526.jpeg",
-    "phone_mobile": "7986546380"
+    "phone_mobile": "7986546380",
+    "date_of_birth": "1984-10-28",
+    "date_of_birth_raw": "28/10/1984"
   },
   {
     "name": "DR. AMARJOT KAUR RANDHAWA",
@@ -83,7 +89,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/AMARJOTPIC.jpeg",
     "phone_office": "ext 4531",
     "phone_mobile": "6280615940",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1990-03-24",
+    "date_of_birth_raw": "24-3-1990"
   },
   {
     "name": "DR. DEVINDER SINGH PATHANIA",
@@ -96,7 +104,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/dsp%20photo.jpg",
     "phone_office": "ext 4531",
     "phone_mobile": "9878634245",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1967-01-14",
+    "date_of_birth_raw": "14/01/1967"
   },
   {
     "name": "DR. GAGANDEEP KAUR LOTEY",
@@ -109,7 +119,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/Screenshot_20250606_215034_WhatsApp.jpg",
     "phone_office": "ext 4531",
     "phone_mobile": "7508627520",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1987-07-15",
+    "date_of_birth_raw": "15/07/1987"
   },
   {
     "name": "DR. HARPREET KAUR GREWAL",
@@ -123,7 +135,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064529",
     "phone_mobile": "98156-57551",
     "admin_roles": "HOD - Applied Sciences; Indian Knowledge System Cell",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1974-07-16",
+    "date_of_birth_raw": "16/07/1974"
   },
   {
     "name": "DR. ISHA DUDEJA",
@@ -133,7 +147,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Applied Science",
     "dept_id": 1,
     "profile_url": "https://gndec.ac.in/faculty/?id=495",
-    "image_url": "https://gndec.ac.in/images/Isha%20ap.jpg"
+    "image_url": "https://gndec.ac.in/images/Isha%20ap.jpg",
+    "date_of_birth": "1998-12-30",
+    "date_of_birth_raw": "30/12/1998"
   },
   {
     "name": "DR. JASMEET KAUR DAYAL",
@@ -143,7 +159,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Applied Science",
     "dept_id": 1,
     "profile_url": "https://gndec.ac.in/faculty/?id=469",
-    "image_url": "https://gndec.ac.in/images/as_jasmeet.png"
+    "image_url": "https://gndec.ac.in/images/as_jasmeet.png",
+    "date_of_birth": "1987-07-24",
+    "date_of_birth_raw": "24/07/1987"
   },
   {
     "name": "DR. JASPREET SINGH",
@@ -156,7 +174,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/profile_pic.png",
     "phone_office": "ext 4531",
     "phone_mobile": "9914797422",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1994-02-11",
+    "date_of_birth_raw": "11/02/1994"
   },
   {
     "name": "DR. MOHD TAUHEED ILYAS",
@@ -175,7 +195,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=388",
     "image_url": "https://gndec.ac.in/images/pstarsikka.jpg",
     "phone_mobile": "9888020728",
-    "phone_source": "User-provided faculty contact list (2026-10-19)"
+    "phone_source": "User-provided faculty contact list (2026-10-19)",
+    "date_of_birth": "1961-11-13",
+    "date_of_birth_raw": "13/11/1961"
   },
   {
     "name": "DR. PURAN SINGH",
@@ -185,7 +207,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Applied Science",
     "dept_id": 1,
     "profile_url": "https://gndec.ac.in/faculty/?id=440",
-    "image_url": "https://gndec.ac.in/images/Puran%20S%20Pic.jpg"
+    "image_url": "https://gndec.ac.in/images/Puran%20S%20Pic.jpg",
+    "date_of_birth": "1961-03-10",
+    "date_of_birth_raw": "10/03/1961"
   },
   {
     "name": "DR. RAJBIR KAUR",
@@ -198,7 +222,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/F26BE1F5-BDE5-432B-ACCF-0CD1F352B195.png",
     "phone_office": "ext 4531",
     "phone_mobile": "9814482728",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1976-08-19",
+    "date_of_birth_raw": "19/08/1976"
   },
   {
     "name": "DR. RAJVIR KAUR SRAW",
@@ -214,7 +240,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "PF. RAJVIR KAUR"
-    ]
+    ],
+    "date_of_birth": "1987-01-31",
+    "date_of_birth_raw": "31/01/1987"
   },
   {
     "name": "DR. RANDHIR SINGH",
@@ -228,7 +256,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-2502700",
     "phone_mobile": "98761-91987",
     "admin_roles": "Deputy Controller (Examination)",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1975-02-01",
+    "date_of_birth_raw": "01/02/1975"
   },
   {
     "name": "DR. SANDEEP KAUR GILL",
@@ -241,7 +271,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/20220209_214129.jpg",
     "phone_office": "ext 4531",
     "phone_mobile": "9781302813",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1990-07-24",
+    "date_of_birth_raw": "24/07/1990"
   },
   {
     "name": "DR.PUNEET NARANG",
@@ -255,7 +287,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064551",
     "phone_mobile": "94174-88017",
     "admin_roles": "Assistant Controller (Examination)",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1975-12-26",
+    "date_of_birth_raw": "26/12/1975"
   },
   {
     "name": "HITIKA DHAWAN",
@@ -265,7 +299,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Applied Science",
     "dept_id": 1,
     "profile_url": "https://gndec.ac.in/faculty/?id=452",
-    "image_url": "https://gndec.ac.in/images/Screenshot_20260829_170901.jpg"
+    "image_url": "https://gndec.ac.in/images/Screenshot_20260829_170901.jpg",
+    "date_of_birth": "2001-01-06",
+    "date_of_birth_raw": "06/01/2001"
   },
   {
     "name": "JASMINE KAUR MAKKAR",
@@ -278,7 +314,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG-20220324-WA0008.jpg",
     "phone_office": "ext 4531",
     "phone_mobile": "8360527183",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1998-07-17",
+    "date_of_birth_raw": "17/07/1998"
   },
   {
     "name": "KARAN BHALLA",
@@ -291,7 +329,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/karanbhalla.jpg",
     "phone_office": "ext 4531",
     "phone_mobile": "8146955800",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1988-06-17",
+    "date_of_birth_raw": "17-06-1988"
   },
   {
     "name": "KIRAN KUMARI",
@@ -304,7 +344,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_20261001_170330.jpg",
     "also_published_as": [
       "PF. KIRAN"
-    ]
+    ],
+    "date_of_birth": "2004-01-06",
+    "date_of_birth_raw": "06-01-2004"
   },
   {
     "name": "KOMALPREET KAUR",
@@ -316,7 +358,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=509",
     "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202026-09-22%20at%209.22.37%20AM.jpeg",
     "phone_mobile": "7814242450",
-    "phone_source": "User-provided faculty contact list (2026-10-19)"
+    "phone_source": "User-provided faculty contact list (2026-10-19)",
+    "date_of_birth": "2002-02-03",
+    "date_of_birth_raw": "03/02/2002"
   },
   {
     "name": "MANDEEP KAUR",
@@ -328,7 +372,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=319",
     "image_url": "https://gndec.ac.in/images/mandeep%20photo.jpg",
     "phone_mobile": "9988015346",
-    "phone_source": "User-provided faculty contact list (2026-10-19)"
+    "phone_source": "User-provided faculty contact list (2026-10-19)",
+    "date_of_birth": "1988-03-21",
+    "date_of_birth_raw": "21/03/1988"
   },
   {
     "name": "MANJOT KAUR",
@@ -341,7 +387,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG-20230704-WA0013.jpg",
     "phone_office": "ext 4531",
     "phone_mobile": "8847055224",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1999-09-21",
+    "date_of_birth_raw": "21.09.1999"
   },
   {
     "name": "MANPREET KAUR",
@@ -353,7 +401,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=472",
     "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202026-10-06%20at%203.03.40%20PM.jpeg",
     "phone_mobile": "9878587778",
-    "phone_source": "User-provided faculty contact list (2026-10-19)"
+    "phone_source": "User-provided faculty contact list (2026-10-19)",
+    "date_of_birth": "1983-08-07",
+    "date_of_birth_raw": "August 7, 1983"
   },
   {
     "name": "MR. RISHI KAPOOR",
@@ -399,7 +449,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/jkkj.jpg.jpeg",
     "phone_office": "ext 4531",
     "phone_mobile": "6283447889",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1999-11-30",
+    "date_of_birth_raw": "30/11/1999"
   },
   {
     "name": "NISHA MASSON",
@@ -412,7 +464,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_20230220_111724.jpg",
     "phone_office": "ext 4531",
     "phone_mobile": "8360624692",
-    "phone_source": "User-provided faculty contact list (2026-10-19)"
+    "phone_source": "User-provided faculty contact list (2026-10-19)",
+    "date_of_birth": "1993-06-06",
+    "date_of_birth_raw": "6/6/1993"
   },
   {
     "name": "PARAMJIT KAUR",
@@ -424,7 +478,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=508",
     "image_url": "https://gndec.ac.in/images/IMG_3372.jpeg",
     "phone_mobile": "6239718672",
-    "phone_source": "User-provided faculty contact list (2026-10-19)"
+    "phone_source": "User-provided faculty contact list (2026-10-19)",
+    "date_of_birth": "1997-09-25",
+    "date_of_birth_raw": "25 September 1997"
   },
   {
     "name": "PARNEET KAUR",
@@ -436,7 +492,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=473",
     "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202026-01-03%20at%209.38.18%20PM.jpeg",
     "phone_mobile": "7347359006",
-    "phone_source": "User-provided faculty contact list (2026-10-19)"
+    "phone_source": "User-provided faculty contact list (2026-10-19)",
+    "date_of_birth": "1996-10-15",
+    "date_of_birth_raw": "15/10/1996"
   },
   {
     "name": "PRAGYA GOYAL",
@@ -452,7 +510,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "PF. PRAGYA"
-    ]
+    ],
+    "date_of_birth": "1980-01-06",
+    "date_of_birth_raw": "06/01/1980"
   },
   {
     "name": "SAHIL",
@@ -462,7 +522,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Applied Science",
     "dept_id": 1,
     "profile_url": "https://gndec.ac.in/faculty/?id=510",
-    "image_url": "https://gndec.ac.in/images/Sahil5901.jpg"
+    "image_url": "https://gndec.ac.in/images/Sahil5901.jpg",
+    "date_of_birth": "2001-09-05",
+    "date_of_birth_raw": "05/09/2001"
   },
   {
     "name": "SANJAM KAUR SIDHU",
@@ -474,7 +536,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=470",
     "image_url": "https://gndec.ac.in/images/IMG_9104.JPG",
     "phone_mobile": "8264711515",
-    "phone_source": "User-provided"
+    "phone_source": "User-provided",
+    "date_of_birth": "2000-07-13",
+    "date_of_birth_raw": "13 JULY 2000"
   },
   {
     "name": "SATWINDER JIT KAUR",
@@ -487,7 +551,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/sjk.jpg",
     "phone_office": "ext 4531",
     "phone_mobile": "9463005275",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1968-02-19",
+    "date_of_birth_raw": "19/02/1968"
   },
   {
     "name": "SHREYA",
@@ -497,7 +563,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Applied Science",
     "dept_id": 1,
     "profile_url": "https://gndec.ac.in/faculty/?id=467",
-    "image_url": "https://gndec.ac.in/images/Snapchat-705250158.jpg"
+    "image_url": "https://gndec.ac.in/images/Snapchat-705250158.jpg",
+    "date_of_birth": "2002-02-09",
+    "date_of_birth_raw": "09/02/2002"
   },
   {
     "name": "SUKHMINDER SINGH",
@@ -510,7 +578,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202025-06-06%20at%2009.38.18_82ddcd68.jpg",
     "phone_office": "ext 4531",
     "phone_mobile": "9417154930",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1984-04-15",
+    "date_of_birth_raw": "15/04/1984"
   },
   {
     "name": "SUMANPREET KAUR",
@@ -522,7 +592,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=466",
     "image_url": "https://gndec.ac.in/images/Suman10432%20gndec.jpg",
     "phone_mobile": "8360468366",
-    "phone_source": "User-provided"
+    "phone_source": "User-provided",
+    "date_of_birth": "2004-10-18",
+    "date_of_birth_raw": "18/10/2004"
   },
   {
     "name": "SUNIL KUMAR",
@@ -532,7 +604,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Applied Science",
     "dept_id": 1,
     "profile_url": "https://gndec.ac.in/faculty/?id=471",
-    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202026-06-09%20at%209.53.43%20AM.jpeg"
+    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202026-06-09%20at%209.53.43%20AM.jpeg",
+    "date_of_birth": "1999-05-15",
+    "date_of_birth_raw": "15/05/1999"
   },
   {
     "name": "UPKARJEET KAUR",
@@ -546,7 +620,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "also_published_as": [
       "MS. UPKARJIT KAUR",
       "PF. UPKARJIT KAUR"
-    ]
+    ],
+    "date_of_birth": "1994-08-03",
+    "date_of_birth_raw": "August 3,1994"
   },
   {
     "name": "AMANPREET SINGH BRAR",
@@ -559,7 +635,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/brar.jpg",
     "phone_office": "ext 4551",
     "phone_mobile": "9814282749",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1974-02-28",
+    "date_of_birth_raw": "28/2/74"
   },
   {
     "name": "DR. AMANDEEP KAUR SOHAL",
@@ -573,7 +651,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064547",
     "phone_mobile": "95011-99815",
     "admin_roles": "Officer I/C M.Tech - Computer Science & Engg.",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1978-03-23",
+    "date_of_birth_raw": "23/03/1978"
   },
   {
     "name": "DR. AMIT JAIN",
@@ -585,7 +665,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=332",
     "image_url": "https://gndec.ac.in/images/PRE04261.JPG",
     "phone_office": "ext 4551",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1987-12-17",
+    "date_of_birth_raw": "17/12/1987"
   },
   {
     "name": "DR. DALJEET SINGH",
@@ -600,7 +682,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "DR. DALJIT SINGH"
-    ]
+    ],
+    "date_of_birth": "1985-11-27",
+    "date_of_birth_raw": "27/11/1985"
   },
   {
     "name": "DR. DIANA NAGPAL",
@@ -613,7 +697,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/photo.png",
     "phone_office": "ext 4551",
     "phone_mobile": "9888893018",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1988-09-25",
+    "date_of_birth_raw": "25/09/1988"
   },
   {
     "name": "DR. HARDEEP SINGH KANG",
@@ -626,7 +712,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/Hardeep%20singh.jpg",
     "phone_office": "ext 4551",
     "phone_mobile": "9781404142",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1984-11-12",
+    "date_of_birth_raw": "12/11/1984"
   },
   {
     "name": "DR. INDERJIT SINGH DHANOA",
@@ -642,7 +730,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "DR. INDERJIT SINGH"
-    ]
+    ],
+    "date_of_birth": "1980-10-26",
+    "date_of_birth_raw": "26/10/1980"
   },
   {
     "name": "DR. JASBIR SINGH SAINI",
@@ -656,7 +746,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5061314",
     "phone_mobile": "98767-00810",
     "admin_roles": "HOD - Computer Applications; Head of Department, Computer Applications",
-    "phone_source": "Information Brochure 2026, Statutory Committees (conflicts with IB26)"
+    "phone_source": "Information Brochure 2026, Statutory Committees (conflicts with IB26)",
+    "date_of_birth": "1974-05-20",
+    "date_of_birth_raw": "20-05-1974"
   },
   {
     "name": "DR. KAMALDEEP KAUR",
@@ -669,7 +761,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/passport%20pic.jpg",
     "phone_office": "ext 4551",
     "phone_mobile": "9815452427",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1986-05-20",
+    "date_of_birth_raw": "20/05/1986"
   },
   {
     "name": "DR. KAPIL SHARMA",
@@ -681,7 +775,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=209",
     "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202026-10-02%20at%203.37.22%20PM.jpeg",
     "phone_office": "ext 4551",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1986-11-20",
+    "date_of_birth_raw": "20/11/1986"
   },
   {
     "name": "DR. KIRAN JYOTI",
@@ -695,7 +791,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064547",
     "phone_mobile": "98722-24422",
     "admin_roles": "HOD - Computer Science & Engg.",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1977-08-14",
+    "date_of_birth_raw": "14-08-1977"
   },
   {
     "name": "DR. LOVEJIT SINGH",
@@ -711,7 +809,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "also_published_as": [
       "PF. LOVEJEET SINGH",
       "ER. LOVEJEET SINGH"
-    ]
+    ],
+    "date_of_birth": "1989-09-30",
+    "date_of_birth_raw": "30/09/1989"
   },
   {
     "name": "DR. MANPREET KAUR MAND",
@@ -724,7 +824,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/photo_my.jpg",
     "phone_office": "ext 4551",
     "phone_mobile": "9464368209",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1986-01-01",
+    "date_of_birth_raw": "01/01/1986"
   },
   {
     "name": "DR. PARMINDER SINGH",
@@ -737,7 +839,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/Parminder%20Singh.jpg",
     "phone_office": "ext 4550",
     "phone_mobile": "9855576176",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1978-07-12",
+    "date_of_birth_raw": "12/07/1978"
   },
   {
     "name": "DR. PRIYANKA ARORA",
@@ -750,7 +854,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/priyanka%20arora.jpg",
     "phone_office": "ext 4551",
     "phone_mobile": "9888899029",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1986-10-29",
+    "date_of_birth_raw": "29/10/86"
   },
   {
     "name": "DR. SATINDERPAL SINGH",
@@ -762,7 +868,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=338",
     "image_url": "https://gndec.ac.in/images/satinderpal_singh.jpeg",
     "phone_office": "ext 4551",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1991-07-06",
+    "date_of_birth_raw": "06/07/1991"
   },
   {
     "name": "DR. SITA RANI",
@@ -774,7 +882,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=383",
     "image_url": "https://gndec.ac.in/images/Dr.%20Sita%20Rani_Photo.jpg",
     "phone_mobile": "7508008004",
-    "phone_source": "GNDEC permanent section list 2026"
+    "phone_source": "GNDEC permanent section list 2026",
+    "date_of_birth": "1980-07-08",
+    "date_of_birth_raw": "08/07/1980"
   },
   {
     "name": "DR. VIVEK THAPAR",
@@ -786,7 +896,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=11",
     "image_url": "https://gndec.ac.in/images/vivek.jpg",
     "phone_office": "ext 4551",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1979-03-11",
+    "date_of_birth_raw": "11/03/1979"
   },
   {
     "name": "ER. AASHISH MIGLANI",
@@ -803,7 +915,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Computer Science & Engg.",
     "dept_id": 15,
     "profile_url": "https://gndec.ac.in/faculty/?id=501",
-    "image_url": "https://gndec.ac.in/images/IMG_0066.JPG.jpeg"
+    "image_url": "https://gndec.ac.in/images/IMG_0066.JPG.jpeg",
+    "date_of_birth": "2003-02-05",
+    "date_of_birth_raw": "05-02-2003"
   },
   {
     "name": "ER. GOLDENDEEP KAUR",
@@ -815,7 +929,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=206",
     "image_url": "https://gndec.ac.in/images/2604.JPG",
     "phone_mobile": "8727063634",
-    "phone_source": "GNDEC permanent section list 2026"
+    "phone_source": "GNDEC permanent section list 2026",
+    "date_of_birth": "1991-09-01",
+    "date_of_birth_raw": "01/09/1991"
   },
   {
     "name": "ER. JASDEEP KAUR JOIA",
@@ -831,7 +947,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "ER. JASDEEP KAUR"
-    ]
+    ],
+    "date_of_birth": "1986-12-22",
+    "date_of_birth_raw": "22/12/1986"
   },
   {
     "name": "ER. JASMINE KAUR",
@@ -843,7 +961,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=76",
     "image_url": "https://gndec.ac.in/images/jasmine%20photo.JPG",
     "phone_mobile": "9988033488",
-    "phone_source": "GNDEC permanent section list 2026"
+    "phone_source": "GNDEC permanent section list 2026",
+    "date_of_birth": "1988-06-07",
+    "date_of_birth_raw": "07/06/1988"
   },
   {
     "name": "ER. JASWANT SINGH",
@@ -858,7 +978,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC permanent section list 2026",
     "also_published_as": [
       "ER. JASWANT SINGH TAUR"
-    ]
+    ],
+    "date_of_birth": "1992-08-25",
+    "date_of_birth_raw": "25/08/1992"
   },
   {
     "name": "ER. KAJAL CHUGH",
@@ -870,7 +992,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=507",
     "image_url": "https://gndec.ac.in/images/kajal.JPG",
     "phone_mobile": "9876956479",
-    "phone_source": "GNDEC permanent section list 2026"
+    "phone_source": "GNDEC permanent section list 2026",
+    "date_of_birth": "1999-10-30",
+    "date_of_birth_raw": "30/10/1999"
   },
   {
     "name": "ER. KAMALJEET KAUR",
@@ -880,7 +1004,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Computer Science & Engg.",
     "dept_id": 15,
     "profile_url": "https://gndec.ac.in/faculty/?id=425",
-    "image_url": "https://gndec.ac.in/images/IMG_20211212_202135_829.JPG"
+    "image_url": "https://gndec.ac.in/images/IMG_20211212_202135_829.JPG",
+    "date_of_birth": "1989-10-13",
+    "date_of_birth_raw": "13/10/1989"
   },
   {
     "name": "ER. KAWALJEET KAUR",
@@ -901,7 +1027,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=445",
     "image_url": "https://gndec.ac.in/images/Screenshot%202025-04-20%20at%203.15.55%20PM.png",
     "phone_mobile": "7973564254",
-    "phone_source": "GNDEC permanent section list 2026"
+    "phone_source": "GNDEC permanent section list 2026",
+    "date_of_birth": "1998-11-24",
+    "date_of_birth_raw": "24/11/1998"
   },
   {
     "name": "ER. KHUSHKARAN",
@@ -924,7 +1052,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/91855451-D4C8-4C06-8661-31B8A8632A0C.jpeg",
     "phone_office": "ext 4551",
     "phone_mobile": "9464318881",
-    "phone_source": "User-provided faculty contact list (2026-10-19)"
+    "phone_source": "User-provided faculty contact list (2026-10-19)",
+    "date_of_birth": "1992-08-30",
+    "date_of_birth_raw": "30/08/1992"
   },
   {
     "name": "ER. LAKHVIR KAUR GREWAL",
@@ -939,7 +1069,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "ER. LAKHVIR KAUR"
-    ]
+    ],
+    "date_of_birth": "1991-11-16",
+    "date_of_birth_raw": "16 November,1991"
   },
   {
     "name": "ER. MANINDER KAUR",
@@ -951,7 +1083,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=447",
     "image_url": "https://gndec.ac.in/images/csefaculty.jpeg",
     "phone_office": "ext 4551",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1988-12-08",
+    "date_of_birth_raw": "08/12/1988"
   },
   {
     "name": "ER. MANJOT KAUR GILL",
@@ -964,7 +1098,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/CamScanner%2008-14-2020%2011.20.48_1.jpg",
     "phone_office": "ext 4551",
     "phone_mobile": "9463058915",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1984-09-05",
+    "date_of_birth_raw": "05/09/1984"
   },
   {
     "name": "ER. MEETALI",
@@ -976,7 +1112,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=382",
     "image_url": "https://gndec.ac.in/images/r.jpg",
     "phone_mobile": "6283041751",
-    "phone_source": "GNDEC permanent section list 2026"
+    "phone_source": "GNDEC permanent section list 2026",
+    "date_of_birth": "1995-06-17",
+    "date_of_birth_raw": "17/06/1995"
   },
   {
     "name": "ER. NANCY",
@@ -995,7 +1133,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Computer Science & Engg.",
     "dept_id": 15,
     "profile_url": "https://gndec.ac.in/faculty/?id=427",
-    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202024-08-08%20at%2010.07.32%20AM.jpeg"
+    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202024-08-08%20at%2010.07.32%20AM.jpeg",
+    "date_of_birth": "1993-01-30",
+    "date_of_birth_raw": "30/Jan/1993"
   },
   {
     "name": "ER. PARAMVEER KAUR",
@@ -1028,7 +1168,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG-20210211-WA0029.jpg",
     "phone_office": "ext 4551",
     "phone_mobile": "9501421234",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1984-02-15",
+    "date_of_birth_raw": "15/02/1984"
   },
   {
     "name": "ER. SUPREET KAUR",
@@ -1050,7 +1192,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=228",
     "image_url": "https://gndec.ac.in/images/CCF06012018.jpg",
     "phone_office": "ext 4551",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1986-02-05",
+    "date_of_birth_raw": "05/02/1986"
   },
   {
     "name": "ER.HARMAN PREET KAUR",
@@ -1060,7 +1204,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Computer Science & Engg.",
     "dept_id": 15,
     "profile_url": "https://gndec.ac.in/faculty/?id=500",
-    "image_url": "https://gndec.ac.in/images/Screenshot_20260825_142157_One%20UI%20Home.jpg"
+    "image_url": "https://gndec.ac.in/images/Screenshot_20260825_142157_One%20UI%20Home.jpg",
+    "date_of_birth": "2002-08-23",
+    "date_of_birth_raw": "23/08/2002"
   },
   {
     "name": "GAGNEET KAUR",
@@ -1077,7 +1223,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "also_published_as": [
       "ER. GAGNEET KAUR",
       "ER. GAGNEEET KAUR"
-    ]
+    ],
+    "date_of_birth": "1993-07-21",
+    "date_of_birth_raw": "21-July-1993"
   },
   {
     "name": "HARMINDER KAUR",
@@ -1093,7 +1241,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "ER. HARMINDER KAUR"
-    ]
+    ],
+    "date_of_birth": "1991-05-25",
+    "date_of_birth_raw": "25/05/1991"
   },
   {
     "name": "HONEY RAWAT",
@@ -1103,7 +1253,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Computer Science & Engg.",
     "dept_id": 15,
     "profile_url": "https://gndec.ac.in/faculty/?id=499",
-    "image_url": "https://gndec.ac.in/images/pss_photo.jpg"
+    "image_url": "https://gndec.ac.in/images/pss_photo.jpg",
+    "date_of_birth": "1990-11-10",
+    "date_of_birth_raw": "10/11/1990"
   },
   {
     "name": "JAGDEEP KAUR",
@@ -1115,7 +1267,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=446",
     "image_url": "https://gndec.ac.in/images/pic1.jpeg",
     "phone_mobile": "9592007098",
-    "phone_source": "GNDEC permanent section list 2026"
+    "phone_source": "GNDEC permanent section list 2026",
+    "date_of_birth": "1989-08-12",
+    "date_of_birth_raw": "12/08/1989"
   },
   {
     "name": "JASJIT KAUR",
@@ -1125,7 +1279,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Computer Science & Engg.",
     "dept_id": 15,
     "profile_url": "https://gndec.ac.in/faculty/?id=505",
-    "image_url": "https://gndec.ac.in/images/image.png"
+    "image_url": "https://gndec.ac.in/images/image.png",
+    "date_of_birth": "2002-02-18",
+    "date_of_birth_raw": "18-02-2002"
   },
   {
     "name": "DR. AKSHAY GIRDHAR",
@@ -1139,7 +1295,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064704",
     "phone_mobile": "98559-61620",
     "admin_roles": "Dean - Academics",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1976-06-23",
+    "date_of_birth_raw": "23/06/1976"
   },
   {
     "name": "DR. AMIT KAMRA",
@@ -1153,7 +1311,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064549",
     "phone_mobile": "98142-29753",
     "admin_roles": "Officer I/C M.Tech - Information Technology",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1978-07-05",
+    "date_of_birth_raw": "05/07/1978"
   },
   {
     "name": "DR. JAGDEEP SINGH",
@@ -1166,7 +1326,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/jagdeep.jpg",
     "phone_office": "ext 4549",
     "admin_roles": "Industrial Relation Cell",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1989-06-01",
+    "date_of_birth_raw": "01/06/1989"
   },
   {
     "name": "DR. KAMALJIT KAUR DHILLON",
@@ -1179,7 +1341,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_8850.JPG.jpeg",
     "phone_office": "ext 4549",
     "phone_mobile": "9888829422",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1977-06-26",
+    "date_of_birth_raw": "26/06/1977"
   },
   {
     "name": "DR. KULVINDER SINGH MANN",
@@ -1193,7 +1357,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064510",
     "phone_mobile": "99155-07920",
     "admin_roles": "HOD - Information Technology",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1973-08-07",
+    "date_of_birth_raw": "07/08/1973"
   },
   {
     "name": "DR. PALWINDER KAUR BHANGU",
@@ -1203,7 +1369,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Information Technology",
     "dept_id": 21,
     "profile_url": "https://gndec.ac.in/faculty/?id=442",
-    "image_url": "https://gndec.ac.in/images/mypic.jpeg"
+    "image_url": "https://gndec.ac.in/images/mypic.jpeg",
+    "date_of_birth": "1981-11-19",
+    "date_of_birth_raw": "19/11/1981"
   },
   {
     "name": "DR. PANKAJ BHAMBRI",
@@ -1216,7 +1384,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/Photo-17.png",
     "phone_office": "ext 4549",
     "phone_mobile": "9814828414",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1979-10-03",
+    "date_of_birth_raw": "03/10/1979"
   },
   {
     "name": "DR. PRADEEP JASWAL",
@@ -1232,7 +1402,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "DR. PRADEEP KUMAR JASWAL"
-    ]
+    ],
+    "date_of_birth": "1977-02-16",
+    "date_of_birth_raw": "16/02/1977"
   },
   {
     "name": "DR. PREET KAMAL SINGH",
@@ -1244,7 +1416,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=444",
     "image_url": "https://gndec.ac.in/images/6f023565-cb16-4371-9cef-85e6fc6caaf2.jpg",
     "phone_mobile": "9872769887",
-    "phone_source": "GNDEC permanent section list 2026"
+    "phone_source": "GNDEC permanent section list 2026",
+    "date_of_birth": "1989-12-04",
+    "date_of_birth_raw": "04/12/1989"
   },
   {
     "name": "DR. RANDEEP KAUR",
@@ -1257,7 +1431,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/randeep.jpeg",
     "phone_office": "ext 4549",
     "phone_mobile": "9855766656",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1984-12-06",
+    "date_of_birth_raw": "06/12/1984"
   },
   {
     "name": "DR. SANDEEP KUMAR SINGLA",
@@ -1272,7 +1448,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "DR. SANDEEP SINGLA"
-    ]
+    ],
+    "date_of_birth": "1978-09-13",
+    "date_of_birth_raw": "13/09/1978"
   },
   {
     "name": "DR. SIDHARATH JAIN",
@@ -1285,7 +1463,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/Sidharath%20Pic.jpg",
     "phone_office": "ext 4549",
     "phone_mobile": "9501011768",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1987-08-07",
+    "date_of_birth_raw": "07/08/1987"
   },
   {
     "name": "DR.MOHANJIT KAUR KANG",
@@ -1298,7 +1478,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202022-12-02%20at%207.27.14%20PM.jpeg",
     "phone_office": "ext 4549",
     "phone_mobile": "9872046435",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1983-12-06",
+    "date_of_birth_raw": "06/12/1983"
   },
   {
     "name": "DR.SACHIN BAGGA",
@@ -1311,7 +1493,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/SB.jpg",
     "phone_office": "ext 4549",
     "phone_mobile": "9779903785",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1988-01-10",
+    "date_of_birth_raw": "10/01/1988"
   },
   {
     "name": "ER. HARDEEPAK SINGH",
@@ -1333,7 +1517,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/himani.jpeg",
     "phone_office": "ext 4549",
     "phone_mobile": "7009737083",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1995-11-23",
+    "date_of_birth_raw": "23/11/95"
   },
   {
     "name": "ER. JASKIRAN KAUR",
@@ -1364,7 +1550,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_20250216_085112.jpg",
     "phone_office": "ext 4549",
     "phone_mobile": "6284162034",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1988-06-15",
+    "date_of_birth_raw": "15/06/1988"
   },
   {
     "name": "GITANJALI",
@@ -1377,7 +1565,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/Snapchat-1506621369.jpg",
     "phone_office": "ext 4549",
     "phone_mobile": "7508018440",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1994-05-02",
+    "date_of_birth_raw": "02-05-1994"
   },
   {
     "name": "HARJOT KAUR GILL",
@@ -1393,7 +1583,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "ER. HARJOT KAUR"
-    ]
+    ],
+    "date_of_birth": "1991-01-11",
+    "date_of_birth_raw": "11/01/1991"
   },
   {
     "name": "HARPREET KAUR",
@@ -1403,7 +1595,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Information Technology",
     "dept_id": 21,
     "profile_url": "https://gndec.ac.in/faculty/?id=463",
-    "image_url": "https://gndec.ac.in/images/IMG_8808.JPG.jpeg"
+    "image_url": "https://gndec.ac.in/images/IMG_8808.JPG.jpeg",
+    "date_of_birth": "1995-06-18",
+    "date_of_birth_raw": "18-06-1995"
   },
   {
     "name": "HARSHIM",
@@ -1415,7 +1609,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=430",
     "image_url": "https://gndec.ac.in/images/268284D3-A8C9-4C6E-86D7-8E71A1A55798.jpeg",
     "phone_mobile": "8196000983",
-    "phone_source": "GNDEC permanent section list 2026"
+    "phone_source": "GNDEC permanent section list 2026",
+    "date_of_birth": "1997-04-06",
+    "date_of_birth_raw": "06/04/1997"
   },
   {
     "name": "JASLEEN KAUR",
@@ -1425,7 +1621,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Information Technology",
     "dept_id": 21,
     "profile_url": "https://gndec.ac.in/faculty/?id=443",
-    "image_url": "https://gndec.ac.in/images/Screenshot_20260806_101527_Gallery.jpg"
+    "image_url": "https://gndec.ac.in/images/Screenshot_20260806_101527_Gallery.jpg",
+    "date_of_birth": "1991-04-18",
+    "date_of_birth_raw": "18/04/1991"
   },
   {
     "name": "JASPREET KAUR",
@@ -1437,7 +1635,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=454",
     "image_url": "https://gndec.ac.in/images/Snapchat-438796799.jpg",
     "phone_mobile": "8968801937",
-    "phone_source": "User-provided faculty contact list (2026-10-19)"
+    "phone_source": "User-provided faculty contact list (2026-10-19)",
+    "date_of_birth": "1999-11-06",
+    "date_of_birth_raw": "06/11/1999"
   },
   {
     "name": "PARMINDER KAUR WADHWA",
@@ -1450,7 +1650,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG-7273.jpg",
     "phone_office": "ext 4549",
     "phone_mobile": "9814611273",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1983-04-02",
+    "date_of_birth_raw": "02/04/1983"
   },
   {
     "name": "RANJODH KAUR",
@@ -1463,7 +1665,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_20210618_152129.jpg",
     "phone_office": "ext 4549",
     "phone_mobile": "9855107246",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1987-11-03",
+    "date_of_birth_raw": "03/11/1987"
   },
   {
     "name": "SARABMEET SINGH MASSON",
@@ -1485,7 +1689,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/aks.png",
     "phone_office": "ext 4767",
     "phone_mobile": "9872139597",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1964-12-11",
+    "date_of_birth_raw": "11/12/1964"
   },
   {
     "name": "BALJEET KAUR WADHWA",
@@ -1498,7 +1704,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/baljeet%20pic.jpg",
     "phone_office": "ext 4766",
     "phone_mobile": "9872544399",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1978-11-12",
+    "date_of_birth_raw": "12/11/1978"
   },
   {
     "name": "DALJIT SINGH DEOSI",
@@ -1511,7 +1719,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/PP_Photo_DS.jpg",
     "phone_office": "ext 4769",
     "phone_mobile": "9855578987",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1989-06-12",
+    "date_of_birth_raw": "12/06/1989"
   },
   {
     "name": "DR PREETI PANNU",
@@ -1525,7 +1735,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064501",
     "phone_mobile": "98189-47360",
     "admin_roles": "Assistant Public Relation Officer",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1989-04-18",
+    "date_of_birth_raw": "18-04-1989"
   },
   {
     "name": "DR. CHAHAT JAIN",
@@ -1538,7 +1750,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/photo.jpg",
     "phone_office": "ext 4576",
     "phone_mobile": "7837005620",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1987-12-26",
+    "date_of_birth_raw": "26.12.1987"
   },
   {
     "name": "DR. GURJOT KAUR WALIA",
@@ -1551,7 +1765,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/Screenshot_20250828_112443_Gallery.jpg",
     "phone_office": "ext 4768",
     "phone_mobile": "9888182283",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1988-02-10",
+    "date_of_birth_raw": "10/02/1988"
   },
   {
     "name": "DR. GURPURNEET KAUR",
@@ -1565,7 +1781,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064570",
     "phone_mobile": "99888-25855",
     "admin_roles": "Officer I/C M.Tech - Electronics & Comm. Engg.",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1985-09-24",
+    "date_of_birth_raw": "24/09/1985"
   },
   {
     "name": "DR. MUNISH RATTAN",
@@ -1579,7 +1797,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064570",
     "phone_mobile": "98550-04325",
     "admin_roles": "HOD - Electronics & Comm. Engg.",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1980-07-01",
+    "date_of_birth_raw": "01-07-1980"
   },
   {
     "name": "DR. NAVNEET KAUR",
@@ -1593,7 +1813,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064549",
     "phone_mobile": "82838-44114, 98142-29753",
     "admin_roles": "Assistant Registrar; National Education Policy Cell; AP (ECE), Academic Council member",
-    "phone_source": "Information Brochure 2026, Statutory Committees"
+    "phone_source": "Information Brochure 2026, Statutory Committees",
+    "date_of_birth": "1988-10-15",
+    "date_of_birth_raw": "15/10/1988"
   },
   {
     "name": "DR. SHIVMANMEET SINGH",
@@ -1606,7 +1828,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/shiv.jpg",
     "phone_office": "ext 4571",
     "phone_mobile": "9888887314",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1993-01-14",
+    "date_of_birth_raw": "14/01/1993"
   },
   {
     "name": "GURLEEN KAUR",
@@ -1621,7 +1845,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC permanent section list 2026",
     "also_published_as": [
       "PF. GURLEEN KAUR"
-    ]
+    ],
+    "date_of_birth": "1999-09-20",
+    "date_of_birth_raw": "20/09/1999"
   },
   {
     "name": "HARLEEN KAUR",
@@ -1634,7 +1860,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/PHOTO.jpeg",
     "phone_office": "ext 4572",
     "phone_mobile": "9842800003",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1986-03-20",
+    "date_of_birth_raw": "20/03/1986"
   },
   {
     "name": "HARMINDER KAUR",
@@ -1650,7 +1878,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "ER. HARMINDER KAUR AULAKH"
-    ]
+    ],
+    "date_of_birth": "1987-05-01",
+    "date_of_birth_raw": "01/05/1987"
   },
   {
     "name": "HARMINDER KAUR",
@@ -1660,7 +1890,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Electronics & Communication Engineering",
     "dept_id": 17,
     "profile_url": "https://gndec.ac.in/faculty/?id=116",
-    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202026-02-10%20at%209.17.50%20PM.jpeg"
+    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202026-02-10%20at%209.17.50%20PM.jpeg",
+    "date_of_birth": "1989-08-04",
+    "date_of_birth_raw": "04/08/1989"
   },
   {
     "name": "KAMALPREET KAUR",
@@ -1675,7 +1907,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC permanent section list 2026",
     "also_published_as": [
       "PF. KAMALPREET KAUR"
-    ]
+    ],
+    "date_of_birth": "1989-12-23",
+    "date_of_birth_raw": "23/12/1989"
   },
   {
     "name": "KULDEEPAK SINGH",
@@ -1685,7 +1919,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Electronics & Communication Engineering",
     "dept_id": 17,
     "profile_url": "https://gndec.ac.in/faculty/?id=115",
-    "image_url": "https://gndec.ac.in/images/Kuldeepak%20Singh-%20old.jpg"
+    "image_url": "https://gndec.ac.in/images/Kuldeepak%20Singh-%20old.jpg",
+    "date_of_birth": "1988-10-25",
+    "date_of_birth_raw": "25/10/1988"
   },
   {
     "name": "KUNWAR PARTAP SINGH",
@@ -1695,7 +1931,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Electronics & Communication Engineering",
     "dept_id": 17,
     "profile_url": "https://gndec.ac.in/faculty/?id=368",
-    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202021-12-29%20at%204.23.55%20PM.jpeg"
+    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202021-12-29%20at%204.23.55%20PM.jpeg",
+    "date_of_birth": "1994-03-15",
+    "date_of_birth_raw": "15/03/1994"
   },
   {
     "name": "NARWANT SINGH GREWAL",
@@ -1708,7 +1946,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/narwant_3.jpg",
     "phone_office": "ext 4570",
     "phone_mobile": "9855018703",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1972-05-09",
+    "date_of_birth_raw": "09/05/1972"
   },
   {
     "name": "NAVJOT SINGH",
@@ -1720,7 +1960,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=468",
     "image_url": "https://gndec.ac.in/images/1.JPG",
     "phone_mobile": "9501724761",
-    "phone_source": "Section List 2026"
+    "phone_source": "Section List 2026",
+    "date_of_birth": "1989-11-29",
+    "date_of_birth_raw": "29/11/1989"
   },
   {
     "name": "SIMRANJIT KAUR",
@@ -1733,7 +1975,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/1sim_%20compressed.jpg",
     "phone_office": "ext 4572",
     "phone_mobile": "9814338830",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1985-07-01",
+    "date_of_birth_raw": "01/07/1985"
   },
   {
     "name": "ARSHDEEP KAUR",
@@ -1746,7 +1990,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_4210.jpg",
     "phone_office": "ext 4560",
     "phone_mobile": "8872489340",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1990-12-12",
+    "date_of_birth_raw": "12/12/1990"
   },
   {
     "name": "ARVIND DHINGRA",
@@ -1760,7 +2006,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064560",
     "phone_mobile": "98141-63429",
     "admin_roles": "Officer I/C M.Tech - Electrical Engg.; Executive Director, STEP; Institution Innovation Council",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1972-02-20",
+    "date_of_birth_raw": "20/02/1972"
   },
   {
     "name": "BALJEET SINGH",
@@ -1773,7 +2021,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/20260201_133418.jpg",
     "phone_office": "ext 4560",
     "phone_mobile": "8437130007",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1989-01-20",
+    "date_of_birth_raw": "20/01/1989"
   },
   {
     "name": "BALWINDER SINGH",
@@ -1786,7 +2036,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_4219.jpg",
     "phone_office": "ext 4560",
     "phone_mobile": "9501395714",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1990-05-21",
+    "date_of_birth_raw": "21/05/1990"
   },
   {
     "name": "BHAWNA",
@@ -1799,7 +2051,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_4214.jpg",
     "phone_office": "ext 4560",
     "phone_mobile": "9988826611",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1988-10-23",
+    "date_of_birth_raw": "23/10/1988"
   },
   {
     "name": "GAGANDEEP SINGH SODHI",
@@ -1813,7 +2067,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064507",
     "phone_mobile": "9872219178",
     "admin_roles": "Training & Placement Officer",
-    "phone_source": "User-provided faculty contact list (2026-10-19)"
+    "phone_source": "User-provided faculty contact list (2026-10-19)",
+    "date_of_birth": "1976-05-06",
+    "date_of_birth_raw": "06/05/1976"
   },
   {
     "name": "HARMEET SINGH GILL",
@@ -1827,7 +2083,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064756",
     "phone_mobile": "95010-95000",
     "admin_roles": "Deputy Registrar",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1980-01-02",
+    "date_of_birth_raw": "02/01/1980"
   },
   {
     "name": "KANWARDEEP SINGH",
@@ -1841,7 +2099,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064559",
     "phone_mobile": "95014-11533",
     "admin_roles": "HOD - Electrical Engg.",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1974-12-06",
+    "date_of_birth_raw": "06/12/1974"
   },
   {
     "name": "KARANBIR SINGH",
@@ -1854,7 +2114,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_1901.JPG",
     "phone_office": "ext 4560",
     "phone_mobile": "8872713231",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1995-09-13",
+    "date_of_birth_raw": "13/09/1995"
   },
   {
     "name": "KULDEEP SINGH KOONER",
@@ -1867,7 +2129,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_2607.jpeg",
     "phone_office": "ext 4560",
     "phone_mobile": "9779348866",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1986-01-02",
+    "date_of_birth_raw": "02/01/1986"
   },
   {
     "name": "MANDEEP KAUR",
@@ -1880,7 +2144,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_4208.jpg",
     "phone_office": "ext 4560",
     "phone_mobile": "8283824735",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1986-03-25",
+    "date_of_birth_raw": "25/03/1986"
   },
   {
     "name": "MR. AJAYVEER SINGH",
@@ -1944,7 +2210,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_7900.JPG",
     "phone_office": "ext 4756",
     "phone_mobile": "9872827229",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1976-02-16",
+    "date_of_birth_raw": "16/02/1976"
   },
   {
     "name": "PF. MANI BANSAL",
@@ -1966,7 +2234,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/PTS%20passport%20photo.jpg",
     "phone_office": "ext 4560",
     "phone_mobile": "9815618224",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1969-08-11",
+    "date_of_birth_raw": "11/08/1969"
   },
   {
     "name": "RANVIR KAUR",
@@ -1979,7 +2249,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_4209.jpg",
     "phone_office": "ext 4560",
     "phone_mobile": "9814820271",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1985-08-29",
+    "date_of_birth_raw": "29/08/1985"
   },
   {
     "name": "RAVINDER KAUR RANDHAWA",
@@ -1992,7 +2264,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/rr.jpg",
     "phone_office": "ext 4560",
     "phone_mobile": "9876843200",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1972-02-10",
+    "date_of_birth_raw": "10/02/1972"
   },
   {
     "name": "RUPINDERJIT SINGH KATHURIA",
@@ -2008,7 +2282,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "ER. RUPINDERJIT SINGH"
-    ]
+    ],
+    "date_of_birth": "1969-01-09",
+    "date_of_birth_raw": "09/01/1969"
   },
   {
     "name": "SAMREET KAUR",
@@ -2021,7 +2297,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/sm.jpg",
     "phone_office": "ext 4560",
     "phone_mobile": "9815510219",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1985-01-11",
+    "date_of_birth_raw": "11/01/1985"
   },
   {
     "name": "SANPREET SINGH",
@@ -2046,7 +2324,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_4226%20%283%29.jpg",
     "phone_office": "ext 4560",
     "phone_mobile": "9779422219",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1983-07-03",
+    "date_of_birth_raw": "03.07.1983"
   },
   {
     "name": "SWAPANDEEP KAUR",
@@ -2059,7 +2339,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_4207%20%281%29.jpg",
     "phone_office": "ext 4756",
     "phone_mobile": "9872580084",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1980-10-22",
+    "date_of_birth_raw": "22/10/1980"
   },
   {
     "name": "DR. AMRINDER SINGH PANNU",
@@ -2072,7 +2354,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/Pi7_Passport_Photo.jpeg",
     "phone_office": "ext 4578",
     "phone_mobile": "9914330555",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1985-08-09",
+    "date_of_birth_raw": "09/08/1985"
   },
   {
     "name": "DR. ARDAMANBIR SINGH SIDHU",
@@ -2085,7 +2369,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/A.Sidhu%20%282%29.jpg",
     "phone_office": "ext 4578",
     "phone_mobile": "9814123832",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1965-10-03",
+    "date_of_birth_raw": "03/10/1965"
   },
   {
     "name": "DR. BHUPINDER SINGH DHILLON",
@@ -2098,7 +2384,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/BSD%20Pic.JPG",
     "phone_office": "ext 4578",
     "phone_mobile": "9779135300",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1973-04-15",
+    "date_of_birth_raw": "15th April, 1973"
   },
   {
     "name": "DR. CHAMKAUR JINDAL",
@@ -2112,7 +2400,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064810",
     "phone_mobile": "84276-66994",
     "admin_roles": "Assistant Controller (Examination)",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1986-03-11",
+    "date_of_birth_raw": "11th March, 1986"
   },
   {
     "name": "DR. CHATWANT SINGH PANDHER",
@@ -2125,7 +2415,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202021-04-27%20at%209.28.06%20AM.jpeg",
     "phone_office": "ext 4572",
     "phone_mobile": "9478230013",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1986-02-02",
+    "date_of_birth_raw": "02/02/1986"
   },
   {
     "name": "DR. DEEPAK DHAND",
@@ -2139,7 +2431,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064571",
     "phone_mobile": "98557-26093",
     "admin_roles": "Assistant Controller (Examination)",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1983-10-11",
+    "date_of_birth_raw": "11th October, 1983"
   },
   {
     "name": "DR. DEEPINDER SINGH",
@@ -2152,7 +2446,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/1.DS.jpg",
     "phone_office": "ext 4578",
     "phone_mobile": "9815611057",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1973-08-10",
+    "date_of_birth_raw": "10th August, 1973"
   },
   {
     "name": "DR. GULRAJ SINGH",
@@ -2165,7 +2461,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG-20260412-WA0002.jpg",
     "phone_office": "ext 4578",
     "phone_mobile": "9876402628",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1990-09-10",
+    "date_of_birth_raw": "10/09/1990"
   },
   {
     "name": "DR. GULVIR SINGH",
@@ -2178,7 +2476,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/40%20KB%20photo_Gulvir.JPG",
     "phone_office": "ext 4578",
     "phone_mobile": "9592457515",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1975-01-26",
+    "date_of_birth_raw": "January 26, 1975"
   },
   {
     "name": "DR. HARMEET SINGH",
@@ -2192,7 +2492,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064583",
     "phone_mobile": "95922-00299",
     "admin_roles": "HOD - Mechanical & Production Engg.",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1977-10-19",
+    "date_of_birth_raw": "19th October, 1977"
   },
   {
     "name": "DR. HARNAM SINGH FARWAHA",
@@ -2206,7 +2508,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064705",
     "phone_mobile": "99883-32600",
     "admin_roles": "Assistant Registrar (Accounts)",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1987-10-16",
+    "date_of_birth_raw": "16th October, 1987"
   },
   {
     "name": "DR. HARPUNEET SINGH",
@@ -2220,7 +2524,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064578",
     "phone_mobile": "99142-55011",
     "admin_roles": "Officer I/C M.Tech - Mechanical & Production Engg.",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1976-08-03",
+    "date_of_birth_raw": "03-08-1976"
   },
   {
     "name": "DR. HARWINDER SINGH",
@@ -2234,7 +2540,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064510",
     "phone_mobile": "99155-07920",
     "admin_roles": "President Sports",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1975-09-21",
+    "date_of_birth_raw": "21st September, 1975"
   },
   {
     "name": "DR. JAGDEEP SINGH",
@@ -2251,7 +2559,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "DR. JAGDEEP SINGH"
-    ]
+    ],
+    "date_of_birth": "1983-07-08",
+    "date_of_birth_raw": "08/07/1983"
   },
   {
     "name": "DR. JASMANINDER SINGH GREWAL",
@@ -2265,7 +2575,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064724",
     "phone_mobile": "98153-23023",
     "admin_roles": "Controller of Examinations",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1969-05-23",
+    "date_of_birth_raw": "23/05/1969"
   },
   {
     "name": "DR. JATINDER KAPOOR",
@@ -2278,7 +2590,8 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/photo%20JK.jpg",
     "phone_office": "ext 4578",
     "phone_mobile": "9814857865",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth_raw": "4th October"
   },
   {
     "name": "DR. JATINDER PAL",
@@ -2291,7 +2604,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/JP%20%281%29.jpg",
     "phone_office": "ext 4578",
     "phone_mobile": "9888073363",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1972-04-13",
+    "date_of_birth_raw": "13 April,1972"
   },
   {
     "name": "DR. PARAMJIT SINGH BILGA",
@@ -2304,7 +2619,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/Personal%20Photo_PSB1.jpg",
     "phone_office": "ext 4578",
     "phone_mobile": "9815906659",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1967-01-29",
+    "date_of_birth_raw": "29th January, 1967"
   },
   {
     "name": "DR. PREM SINGH",
@@ -2317,7 +2634,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/Prem%20SIngh.jpeg",
     "phone_office": "ext 4578",
     "phone_mobile": "9464190665",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1975-09-08",
+    "date_of_birth_raw": "08th September. 1975"
   },
   {
     "name": "DR. RAMAN KUMAR",
@@ -2333,7 +2652,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "DR. RAMAN KUMAR SEHGAL"
-    ]
+    ],
+    "date_of_birth": "1976-10-29",
+    "date_of_birth_raw": "29/10/1976"
   },
   {
     "name": "DR. SATJOT SINGH DHILLON",
@@ -2347,7 +2668,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064501, 0161-5064588",
     "phone_mobile": "92920-00089",
     "admin_roles": "HOD - Workshops; Public Relation Officer",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1987-04-24",
+    "date_of_birth_raw": "24th April, 1987"
   },
   {
     "name": "DR. SEHIJPAL SINGH KHANGURA",
@@ -2361,7 +2684,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064500",
     "phone_mobile": "9855279865",
     "admin_roles": "Principal",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1969-04-08",
+    "date_of_birth_raw": "08th April, 1969"
   },
   {
     "name": "DR. SHEHBAAZ SINGH BRAR",
@@ -2375,7 +2700,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5084523",
     "phone_mobile": "98779-33535",
     "admin_roles": "Chief Warden (Hostels)",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1987-04-12",
+    "date_of_birth_raw": "12th April, 1987"
   },
   {
     "name": "ER. ARSHPREET KAUR",
@@ -2388,7 +2715,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/Arshpreet%20Kaur%20PHOTO%20%283%29.JPG",
     "phone_office": "ext 4578",
     "phone_mobile": "9779844312",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1989-08-24",
+    "date_of_birth_raw": "24/08/1989"
   },
   {
     "name": "ER. DAVINDER SINGH BHOGAL",
@@ -2402,7 +2731,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "ext 4578",
     "phone_mobile": "95011-99916",
     "admin_roles": "Assistant Professor, Mechanical & Production",
-    "phone_source": "Statutory Committees"
+    "phone_source": "Statutory Committees",
+    "date_of_birth": "1975-02-20",
+    "date_of_birth_raw": "20th February, 1975"
   },
   {
     "name": "ER. GURMEET KAUR",
@@ -2415,7 +2746,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/Er.%20Gurmeet%20Kaur.jpg",
     "phone_office": "ext 4578",
     "phone_mobile": "9815936932",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1978-10-15",
+    "date_of_birth_raw": "15th October, 1978"
   },
   {
     "name": "ER. GURPREET SINGH",
@@ -2428,7 +2761,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/Photograph.jpg",
     "phone_office": "ext 4578",
     "phone_mobile": "9888460916",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1980-05-23",
+    "date_of_birth_raw": "23th May, 1980"
   },
   {
     "name": "ER. GURWANT SINGH GILL",
@@ -2444,7 +2779,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "PF. GURWANT SINGH"
-    ]
+    ],
+    "date_of_birth": "1986-01-14",
+    "date_of_birth_raw": "14/01/1986"
   },
   {
     "name": "ER. JAGJIT KAUR",
@@ -2457,7 +2794,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/pic%201.jpg",
     "phone_office": "ext 4578",
     "phone_mobile": "9915424292",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1989-05-01",
+    "date_of_birth_raw": "01/05/1989"
   },
   {
     "name": "ER. JASWINDER SINGH",
@@ -2470,7 +2809,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/FB_IMG_1523962984914.jpg",
     "phone_office": "ext 4578",
     "phone_mobile": "9872536035",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1986-11-15",
+    "date_of_birth_raw": "15/11/1986"
   },
   {
     "name": "ER. KANWAL PREET SAHNI",
@@ -2486,7 +2827,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "PF. KAWALPREET SAHNI"
-    ]
+    ],
+    "date_of_birth": "1987-10-01",
+    "date_of_birth_raw": "01/10/1987"
   },
   {
     "name": "ER. LAKHVEER SINGH KHANA",
@@ -2502,7 +2845,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "ER. LAKHVEER SINGH"
-    ]
+    ],
+    "date_of_birth": "1989-12-15",
+    "date_of_birth_raw": "15/12/1989"
   },
   {
     "name": "ER. MANJOT SINGH BEDI",
@@ -2515,7 +2860,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/msb.jpeg",
     "phone_office": "ext 4578",
     "phone_mobile": "9803566002",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1991-02-25",
+    "date_of_birth_raw": "25/02/1991"
   },
   {
     "name": "ER. MANMOHAN SINGH",
@@ -2528,7 +2875,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/picture.jpg",
     "phone_office": "ext 4578",
     "phone_mobile": "9872336630",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1989-06-24",
+    "date_of_birth_raw": "24/06/1989"
   },
   {
     "name": "ER. PUSHPINDER SINGH",
@@ -2544,7 +2893,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "ER. PUSHPINDER SINGH"
-    ]
+    ],
+    "date_of_birth": "1990-07-09",
+    "date_of_birth_raw": "09th July, 1990"
   },
   {
     "name": "ER. RUPINDER SINGH",
@@ -2560,7 +2911,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "ER. RUPINDER SINGH"
-    ]
+    ],
+    "date_of_birth": "1987-04-11",
+    "date_of_birth_raw": "11th April, 1987"
   },
   {
     "name": "ER. SATWANT SINGH",
@@ -2573,7 +2926,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202022-01-25%20at%2012.12.11%20PM.jpeg",
     "phone_office": "ext 4578",
     "phone_mobile": "9988702731",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1989-10-19",
+    "date_of_birth_raw": "19/10/1989"
   },
   {
     "name": "ER. SUKHJEET SINGH",
@@ -2586,7 +2941,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/singh%20profile%20pic%2001.jpg",
     "phone_office": "ext 4578",
     "phone_mobile": "6239279237",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1991-10-04",
+    "date_of_birth_raw": "04 October 1991"
   },
   {
     "name": "ER.JASVIR SINGH",
@@ -2599,7 +2956,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/a63b6f11-2dc1-46ea-8b23-1533d2dc979d.jpg",
     "phone_office": "ext 4578",
     "phone_mobile": "8146616043",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1988-04-06",
+    "date_of_birth_raw": "06th April, 1988"
   },
   {
     "name": "ARSHPREET KAUR",
@@ -2612,7 +2971,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG-6757.JPG",
     "phone_office": "ext 4578",
     "phone_mobile": "9779844312",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1989-08-24",
+    "date_of_birth_raw": "24/08/1989"
   },
   {
     "name": "GULRAJ SINGH",
@@ -2625,7 +2986,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG-20260412-WA0002.jpg",
     "phone_office": "ext 4578",
     "phone_mobile": "9876402628",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1990-09-10",
+    "date_of_birth_raw": "10/09/1990"
   },
   {
     "name": "GURLEEN SINGH SANDHU",
@@ -2635,7 +2998,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Production Engineering",
     "dept_id": 31,
     "profile_url": "https://gndec.ac.in/faculty/?id=296",
-    "image_url": "https://gndec.ac.in/images/download.png"
+    "image_url": "https://gndec.ac.in/images/download.png",
+    "date_of_birth": "1991-10-28",
+    "date_of_birth_raw": "28/10/1991"
   },
   {
     "name": "HARPUNEET SINGH",
@@ -2649,7 +3014,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064578",
     "phone_mobile": "99142-55011",
     "admin_roles": "Officer I/C M.Tech - Mechanical & Production Engg.",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1976-08-03",
+    "date_of_birth_raw": "03/08/1976"
   },
   {
     "name": "JAGDEEP SINGH",
@@ -2666,7 +3033,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "DR. JAGDEEP SINGH"
-    ]
+    ],
+    "date_of_birth": "1983-07-08",
+    "date_of_birth_raw": "08/07/1983"
   },
   {
     "name": "JASMANINDER SINGH GREWAL",
@@ -2680,7 +3049,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064724",
     "phone_mobile": "98153-23023",
     "admin_roles": "Controller of Examinations",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1969-05-23",
+    "date_of_birth_raw": "23/05/1969"
   },
   {
     "name": "KANWAL PREET SAHNI",
@@ -2696,7 +3067,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "PF. KAWALPREET SAHNI"
-    ]
+    ],
+    "date_of_birth": "1987-10-01",
+    "date_of_birth_raw": "01/10/1987"
   },
   {
     "name": "MANJOT SINGH BEDI",
@@ -2709,7 +3082,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/msb.jpeg",
     "phone_office": "ext 4578",
     "phone_mobile": "9803566002",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1991-02-25",
+    "date_of_birth_raw": "25/02/1991"
   },
   {
     "name": "RUPINDER SINGH",
@@ -2719,7 +3094,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Production Engineering",
     "dept_id": 31,
     "profile_url": "https://gndec.ac.in/faculty/?id=164",
-    "image_url": "https://gndec.ac.in/images/Clipboard01.jpg"
+    "image_url": "https://gndec.ac.in/images/Clipboard01.jpg",
+    "date_of_birth": "1979-03-13",
+    "date_of_birth_raw": "13/03/1979"
   },
   {
     "name": "AMANDEEP SINGH",
@@ -2732,7 +3109,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/aman%20pic.jpg",
     "phone_office": "ext 4537",
     "phone_mobile": "9417398110",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1989-01-31",
+    "date_of_birth_raw": "31/01/1989"
   },
   {
     "name": "AS SIDHU",
@@ -2744,7 +3123,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=418",
     "image_url": "https://gndec.ac.in/images/IMG_20250529_102537.jpg",
     "phone_office": "ext 4537",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1996-12-05",
+    "date_of_birth_raw": "05-12-1996"
   },
   {
     "name": "AVNEET KAUR SEKHON",
@@ -2759,7 +3140,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "PF. AVNEET KAUR"
-    ]
+    ],
+    "date_of_birth": "1994-10-23",
+    "date_of_birth_raw": "23/10/1994"
   },
   {
     "name": "BALIHAR SINGH",
@@ -2771,7 +3154,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=348",
     "image_url": "https://gndec.ac.in/images/IMG_4244.jpg",
     "phone_mobile": "9872323794",
-    "phone_source": "GNDEC permanent section list 2026"
+    "phone_source": "GNDEC permanent section list 2026",
+    "date_of_birth": "1994-07-10",
+    "date_of_birth_raw": "10 July, 1994"
   },
   {
     "name": "CHARNJEET SINGH",
@@ -2784,7 +3169,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/CJS_Profile_Pic_GNE.jpg",
     "phone_office": "ext 4732",
     "phone_mobile": "9465196630",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1989-09-23",
+    "date_of_birth_raw": "23/09/1989"
   },
   {
     "name": "ER. EKUSPREET SINGH",
@@ -2820,7 +3207,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/file_00000000fb0c720ba19b7ded92d7d9e4.png",
     "phone_office": "ext 4737",
     "phone_mobile": "9855965901",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1973-03-28",
+    "date_of_birth_raw": "28/03/1973"
   },
   {
     "name": "HARDEEP SINGH RAI",
@@ -2833,7 +3222,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/hsraiPP.jpg",
     "phone_office": "ext 4540",
     "phone_mobile": "9855225007",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1965-11-10",
+    "date_of_birth_raw": "10/11/1965"
   },
   {
     "name": "HARVINDER SINGH",
@@ -2846,7 +3237,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/HVS_1_photo.jpg",
     "phone_office": "ext 4508",
     "phone_mobile": "9914800906",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1978-01-27",
+    "date_of_birth_raw": "27/01/1978"
   },
   {
     "name": "HEENA MALHOTRA",
@@ -2858,7 +3251,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=289",
     "image_url": "https://gndec.ac.in/images/8B774E6F-A9E8-4635-B484-AE35FBD11D66.jpeg",
     "phone_office": "ext 4537",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1991-01-01",
+    "date_of_birth_raw": "01/01/1991"
   },
   {
     "name": "JAGBIR SINGH",
@@ -2872,7 +3267,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064536",
     "phone_mobile": "92164-08335",
     "admin_roles": "HOD - Civil Engineering",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1969-01-26",
+    "date_of_birth_raw": "26/01/1969"
   },
   {
     "name": "JASHANDEEP SINGH",
@@ -2884,7 +3281,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=417",
     "image_url": "https://gndec.ac.in/images/IMG_4213%20%281%29.jpg",
     "phone_office": "ext 4537",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1996-08-07",
+    "date_of_birth_raw": "07/08/1996"
   },
   {
     "name": "MANDEEP KAUR",
@@ -2896,7 +3295,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=249",
     "image_url": "https://gndec.ac.in/images/IMG_4241.jpg",
     "phone_office": "ext 4537",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1991-06-28",
+    "date_of_birth_raw": "28/06/1991"
   },
   {
     "name": "MANVINDER KINGRA",
@@ -2908,7 +3309,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=247",
     "image_url": "https://gndec.ac.in/images/AM1706..jpg",
     "phone_office": "ext 4537",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1993-04-19",
+    "date_of_birth_raw": "19/04/1993"
   },
   {
     "name": "PARDEEP SINGH JOIA",
@@ -2921,7 +3324,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_3879.jpeg",
     "phone_office": "ext 4537",
     "phone_mobile": "9779815920",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1986-12-04",
+    "date_of_birth_raw": "4/12/1986"
   },
   {
     "name": "PRABHJOT SINGH",
@@ -2936,7 +3341,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC permanent section list 2026",
     "also_published_as": [
       "DR. PRABHJOT SINGH PANNU"
-    ]
+    ],
+    "date_of_birth": "1989-03-07",
+    "date_of_birth_raw": "07/03/1989"
   },
   {
     "name": "PRASHANT GARG",
@@ -2949,7 +3356,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202026-03-18%20at%203.45.57%20PM.jpeg",
     "phone_office": "ext 4741",
     "phone_mobile": "9914313435",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1970-06-28",
+    "date_of_birth_raw": "28/06/1970"
   },
   {
     "name": "PRITPAL KAUR",
@@ -2961,7 +3370,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=129",
     "image_url": "https://gndec.ac.in/images/IMG_20180307_142551.jpg",
     "phone_mobile": "8427706043",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1988-07-22",
+    "date_of_birth_raw": "22-7-1988"
   },
   {
     "name": "PUNEET PAL SINGH CHEEMA",
@@ -2975,7 +3386,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064738",
     "phone_mobile": "97818-16320",
     "admin_roles": "Officer I/C M.Tech - Civil Engg.",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1980-02-08",
+    "date_of_birth_raw": "08/02/1980"
   },
   {
     "name": "PUSHPINDER SINGH",
@@ -2988,7 +3401,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG_4212.jpg",
     "phone_office": "ext 4537",
     "phone_mobile": "8146000426",
-    "phone_source": "User-provided faculty contact list (2026-10-19)"
+    "phone_source": "User-provided faculty contact list (2026-10-19)",
+    "date_of_birth": "1998-02-26",
+    "date_of_birth_raw": "26/02/1998"
   },
   {
     "name": "SANDEEP KAUR",
@@ -3000,7 +3415,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=291",
     "image_url": "https://gndec.ac.in/images/new%20doc%202018-07-09%2011.49.30-1.jpg",
     "phone_office": "ext 4537",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1991-07-06",
+    "date_of_birth_raw": "06/07/1991"
   },
   {
     "name": "SAVLEEN TAKKAR",
@@ -3012,7 +3429,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=349",
     "image_url": "https://gndec.ac.in/images/0356B163-1994-4CEB-AA62-436E0656A8D7.jpeg",
     "phone_mobile": "9988336072",
-    "phone_source": "GNDEC permanent section list 2026"
+    "phone_source": "GNDEC permanent section list 2026",
+    "date_of_birth": "1993-05-06",
+    "date_of_birth_raw": "06/05/1993"
   },
   {
     "name": "SUKHWINDER SINGH",
@@ -3025,7 +3444,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202023-10-06%20at%2012.08.50%20PM.jpeg",
     "phone_office": "ext 4537",
     "phone_mobile": "9876510717",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1987-02-02",
+    "date_of_birth_raw": "02/02/1987"
   },
   {
     "name": "SUKHWINDERPAL SINGH",
@@ -3037,7 +3458,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=248",
     "image_url": "https://gndec.ac.in/images/IMG_20260319_185414.jpg",
     "phone_office": "ext 4537",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1992-01-27",
+    "date_of_birth_raw": "27/01/1992"
   },
   {
     "name": "VARINDER SINGH",
@@ -3053,7 +3476,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "User-provided faculty contact list (2026-10-19)",
     "also_published_as": [
       "ER. VARINDER SINGH"
-    ]
+    ],
+    "date_of_birth": "1992-07-29",
+    "date_of_birth_raw": "29/07/1992"
   },
   {
     "name": "YUVRAJ SINGH",
@@ -3065,169 +3490,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=244",
     "image_url": "https://gndec.ac.in/images/IMG_20260324_022833_903.jpg",
     "phone_mobile": "9815830889",
-    "phone_source": "GNDEC permanent section list 2026"
-  },
-  {
-    "name": "AMARPREET KAUR",
-    "designation": "Assistant Professor",
-    "email": "amarpreetmakkar000@gmail.com",
-    "profile_id": "170",
-    "department": "Business Administration",
-    "dept_id": 28,
-    "profile_url": "https://gndec.ac.in/faculty/?id=170",
-    "image_url": "https://gndec.ac.in/images/70714241-4338-4058-b993-6117b636ce0a.jpg"
-  },
-  {
-    "name": "DR JASPREET KAUR",
-    "designation": "Assistant Professor",
-    "email": "ba_jaspreet10461@gndec.ac.in",
-    "profile_id": "502",
-    "department": "Business Administration",
-    "dept_id": 28,
-    "profile_url": "https://gndec.ac.in/faculty/?id=502",
-    "image_url": "https://gndec.ac.in/images/IMG_20260617_151833.jpg"
-  },
-  {
-    "name": "DR. AMANJOT KAUR GILL",
-    "designation": "Associate Professor and Head",
-    "email": "amanjot@gndec.ac.in",
-    "profile_id": "109",
-    "department": "Business Administration",
-    "dept_id": 28,
-    "profile_url": "https://gndec.ac.in/faculty/?id=109",
-    "image_url": "https://gndec.ac.in/images/amanjot_gill.jpg",
-    "phone_office": "0161-5064592",
-    "phone_mobile": "98761-56364",
-    "admin_roles": "HOD - Business Administration",
-    "phone_source": "Information Brochure 2026"
-  },
-  {
-    "name": "DR. KSHMA KAUSHAL",
-    "designation": "Assistant Professor",
-    "email": "mba_kshma@gndec.ac.in",
-    "profile_id": "394",
-    "department": "Business Administration",
-    "dept_id": 28,
-    "profile_url": "https://gndec.ac.in/faculty/?id=394",
-    "image_url": "https://gndec.ac.in/images/kkphoto.jpeg"
-  },
-  {
-    "name": "DR. MANDEEP KAUR KHOSA",
-    "designation": "Assistant Professor",
-    "email": "mba_mandeep@gndec.ac.in",
-    "profile_id": "353",
-    "department": "Business Administration",
-    "dept_id": 28,
-    "profile_url": "https://gndec.ac.in/faculty/?id=353",
-    "image_url": "https://gndec.ac.in/images/81b2e25d-866e-42ef-be80-bc38fb5759bc.jpeg",
-    "phone_office": "ext 4592",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "DR. PARAMPAL SINGH",
-    "designation": "Professor",
-    "email": "param351@yahoo.com",
-    "profile_id": "168",
-    "department": "Business Administration",
-    "dept_id": 28,
-    "profile_url": "https://gndec.ac.in/faculty/?id=168",
-    "image_url": "https://gndec.ac.in/images/compressed%20pps.jpg",
-    "phone_office": "ext 4592",
-    "phone_mobile": "9815903230",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "DR. PRABHPREET KAUR",
-    "designation": "Assistant Professor",
-    "email": "mba_prabhpreet@gndec.ac.in",
-    "profile_id": "395",
-    "department": "Business Administration",
-    "dept_id": 28,
-    "profile_url": "https://gndec.ac.in/faculty/?id=395",
-    "image_url": "https://gndec.ac.in/images/blessy.jpeg"
-  },
-  {
-    "name": "DR. SHIVANGI JAIN SHARMA",
-    "designation": "Assistant Professor",
-    "email": "ba_shivangi10460@gndec.ac.in",
-    "profile_id": "503",
-    "department": "Business Administration",
-    "dept_id": 28,
-    "profile_url": "https://gndec.ac.in/faculty/?id=503",
-    "image_url": "https://gndec.ac.in/images/IMG_9110.jpeg"
-  },
-  {
-    "name": "HARMOHAN SINGH DHALL",
-    "designation": "Assistant Professor",
-    "email": "hsdhall@gndec.ac.in",
-    "profile_id": "15",
-    "department": "Business Administration",
-    "dept_id": 28,
-    "profile_url": "https://gndec.ac.in/faculty/?id=15",
-    "phone_office": "ext 4592",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "HARNEET KAUR",
-    "designation": "Assistant Professor",
-    "email": "ba_harneet10406@gndec.ac.in",
-    "profile_id": "461",
-    "department": "Business Administration",
-    "dept_id": 28,
-    "profile_url": "https://gndec.ac.in/faculty/?id=461",
-    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202025-09-11%20at%2010.01.29%20PM.jpeg"
-  },
-  {
-    "name": "MANPREET KAUR",
-    "designation": "Assistant Professor",
-    "email": "ba_manpreet10437@gndec.ac.in",
-    "profile_id": "464",
-    "department": "Business Administration",
-    "dept_id": 28,
-    "profile_url": "https://gndec.ac.in/faculty/?id=464",
-    "image_url": "https://gndec.ac.in/images/manpreet.jpg"
-  },
-  {
-    "name": "NAVJOT KAUR GILL",
-    "designation": "Assistant Professor",
-    "email": "ba_navjot10408@gndec.ac.in",
-    "profile_id": "460",
-    "department": "Business Administration",
-    "dept_id": 28,
-    "profile_url": "https://gndec.ac.in/faculty/?id=460",
-    "image_url": "https://gndec.ac.in/images/PIC.jpg"
-  },
-  {
-    "name": "PARAMJIT SINGH",
-    "designation": "Assistant Professor",
-    "email": "ba_paramjit10399@gndec.ac.in",
-    "profile_id": "441",
-    "department": "Business Administration",
-    "dept_id": 28,
-    "profile_url": "https://gndec.ac.in/faculty/?id=441",
-    "image_url": "https://gndec.ac.in/images/Paramjit%20Singh%20Passport%20Pic.JPG",
-    "phone_office": "ext 4592",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "RAMANDEEP KAUR",
-    "designation": "Assistant Professor",
-    "email": "ba_ramandeep10438@gndec.ac.in",
-    "profile_id": "462",
-    "department": "Business Administration",
-    "dept_id": 28,
-    "profile_url": "https://gndec.ac.in/faculty/?id=462",
-    "image_url": "https://gndec.ac.in/images/rrrrrr.jpg"
-  },
-  {
-    "name": "SIMRANPREET KAUR",
-    "designation": "Assistant Professor",
-    "email": "ba_simranpreet10459@gndec.ac.in",
-    "profile_id": "496",
-    "department": "Business Administration",
-    "dept_id": 28,
-    "profile_url": "https://gndec.ac.in/faculty/?id=496",
-    "image_url": "https://gndec.ac.in/images/Screenshot_20230903_214852.jpg"
+    "phone_source": "GNDEC permanent section list 2026",
+    "date_of_birth": "1991-04-23",
+    "date_of_birth_raw": "23/04/1991"
   },
   {
     "name": "AMANDEEP KAUR",
@@ -3237,7 +3502,21 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Computer Applications",
     "dept_id": 29,
     "profile_url": "https://gndec.ac.in/faculty/?id=480",
-    "image_url": "https://gndec.ac.in/images/IMG_7420.JPG"
+    "image_url": "https://gndec.ac.in/images/IMG_7420.JPG",
+    "date_of_birth": "1991-06-12",
+    "date_of_birth_raw": "12-06-1991"
+  },
+  {
+    "name": "AMANDEEP SINGH BHATHAL",
+    "designation": "Lab. Supdt.",
+    "email": "aman79@gndec.ac.in",
+    "profile_id": "54",
+    "department": "Computer Center",
+    "dept_id": 2,
+    "profile_url": "https://gndec.ac.in/faculty/?id=54",
+    "image_url": "https://gndec.ac.in/sites/default/files/amandeep.jpg",
+    "date_of_birth": "1979-09-07",
+    "date_of_birth_raw": "07/09/1979"
   },
   {
     "name": "AMANPREET KAUR",
@@ -3250,286 +3529,36 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "image_url": "https://gndec.ac.in/images/IMG-20260209-WA0006.jpg",
     "phone_office": "ext 4591",
     "phone_mobile": "9988838543",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1981-10-05",
+    "date_of_birth_raw": "05/10/1981"
   },
   {
-    "name": "DINESH ANAND",
+    "name": "AMARPREET KAUR",
     "designation": "Assistant Professor",
-    "email": "dinesh_anand@gndec.ac.in",
-    "profile_id": "210",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=210",
-    "image_url": "https://gndec.ac.in/images/IMG_7418.jpeg"
+    "email": "amarpreetmakkar000@gmail.com",
+    "profile_id": "170",
+    "department": "Business Administration",
+    "dept_id": 28,
+    "profile_url": "https://gndec.ac.in/faculty/?id=170",
+    "image_url": "https://gndec.ac.in/images/70714241-4338-4058-b993-6117b636ce0a.jpg",
+    "date_of_birth": "1977-12-05",
+    "date_of_birth_raw": "5 December,1977"
   },
   {
-    "name": "DR. AMRITPREET KAUR",
-    "designation": "Assistant Professor",
-    "profile_id": "gndec-ca-amritpreet-kaur",
-    "department": "Computer Applications",
-    "dept_id": 29
-  },
-  {
-    "name": "DR. GEETIKA BHARDWAJ",
-    "designation": "Assistant Professor",
-    "email": "ca_geetika10385@gndec.ac.in",
-    "profile_id": "416",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=416",
-    "image_url": "https://gndec.ac.in/images/IMG_7402.JPG",
-    "phone_office": "ext 4591",
-    "phone_mobile": "9888888035",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "DR. GURVIR KAUR",
-    "designation": "Assistant Professor",
-    "email": "ca_gurvir10419@gndec.ac.in",
-    "profile_id": "451",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=451",
-    "image_url": "https://gndec.ac.in/images/g%20e.jpg"
-  },
-  {
-    "name": "DR. JASBIR SINGH SAINI",
-    "designation": "Associate Professor (CP) cum System Analyst",
-    "email": "mca@gndec.ac.in",
-    "profile_id": "113",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=113",
-    "image_url": "https://gndec.ac.in/images/jss.jpeg",
-    "phone_office": "0161-5061314",
-    "phone_mobile": "98767-00810",
-    "admin_roles": "HOD - Computer Applications; Head of Department, Computer Applications",
-    "phone_source": "Information Brochure 2026, Statutory Committees (conflicts with IB26)"
-  },
-  {
-    "name": "DR. MANREET SOHAL",
-    "designation": "Assistant Professor",
-    "email": "ca_manreet@gndec.ac.in",
-    "profile_id": "391",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=391",
-    "image_url": "https://gndec.ac.in/images/IMG_7400.JPG",
-    "phone_office": "ext 4591",
-    "phone_mobile": "9592958596",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "GAGANDEEP KAUR",
-    "designation": "Assistant Professor",
-    "email": "ca_gagandeep10418@gndec.ac.in",
-    "profile_id": "476",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=476",
-    "image_url": "https://gndec.ac.in/images/IMG_7407.JPG"
-  },
-  {
-    "name": "GURJIWAN SINGH",
-    "designation": "Assistant Professor",
-    "email": "jiwankhalsa85@gmail.com",
-    "profile_id": "392",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=392",
-    "image_url": "https://gndec.ac.in/images/IMG_7419.JPG",
-    "phone_office": "ext 4591",
-    "phone_mobile": "9781218003",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "GURLEEN KAUR",
-    "designation": "Assistant Professor",
-    "email": "ca_gurleen10441@gndec.ac.in",
-    "profile_id": "474",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=474",
-    "image_url": "https://gndec.ac.in/images/IMG_20260209_154602.jpg"
-  },
-  {
-    "name": "HARMANDEEP KAUR",
-    "designation": "Assistant Professor",
-    "email": "ca_harmandeep@gndec.ac.in",
-    "profile_id": "386",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=386",
-    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202022-09-30%20at%2017.49.51.jpg"
-  },
-  {
-    "name": "KAMALPREET KAUR",
-    "designation": "Assistant Professor",
-    "email": "Preet91grewal@gmail.com",
-    "profile_id": "393",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=393",
-    "image_url": "https://gndec.ac.in/images/IMG_7414.JPG",
-    "phone_office": "ext 4591",
-    "phone_mobile": "9781118861",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "MANPREET BHATTY",
-    "designation": "Assistant Professor",
-    "email": "ca_manpreet10442@gndec.ac.in",
-    "profile_id": "481",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=481",
-    "image_url": "https://gndec.ac.in/images/IMG_7410.JPG"
-  },
-  {
-    "name": "MANPREET KAUR",
-    "designation": "Assistant Professor",
-    "email": "Ca_manpreet10398@gndec.ac.in",
-    "profile_id": "424",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=424",
-    "image_url": "https://gndec.ac.in/images/IMG_7412.JPG",
-    "phone_office": "ext 4591",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "MANVIR SINGH",
-    "designation": "Assistant Professor",
-    "email": "ca_manvir10440@gndec.ac.in",
-    "profile_id": "475",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=475",
-    "image_url": "https://gndec.ac.in/images/IMG_7405.JPG"
-  },
-  {
-    "name": "NEHA GUPTA",
-    "designation": "Assistant Professor",
-    "email": "ca_neha@gndec.ac.in",
-    "profile_id": "420",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=420",
-    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202024-07-10%20at%2010.36.17%20AM.jpeg",
-    "phone_office": "ext 4591",
-    "phone_mobile": "9779504300",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "PF. AJAYPAL SINGH MALHI",
-    "designation": "Assistant Professor",
-    "profile_id": "gndec-ca-ajaypal-singh-malhi",
-    "department": "Computer Applications",
-    "dept_id": 29
-  },
-  {
-    "name": "PRITI AGGARWAL",
-    "designation": "Assistant Professor",
-    "email": "priti@gndec.ac.in",
-    "profile_id": "423",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=423",
-    "image_url": "https://gndec.ac.in/images/IMG_7417.JPG",
-    "phone_office": "ext 4591",
-    "phone_mobile": "9501241374",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "SATVEER KAUR",
-    "designation": "Assistant Professor",
-    "email": "ca_satveer10397@gnedec.ac.in",
-    "profile_id": "431",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=431",
-    "image_url": "https://gndec.ac.in/images/SATVEER.jpg",
-    "phone_office": "ext 4591",
-    "phone_mobile": "7747000021",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "SONIA",
-    "designation": "Assistant Professor",
-    "email": "ca_sonia10390@gndec.ac.in",
-    "profile_id": "434",
-    "department": "Computer Applications",
-    "dept_id": 29,
-    "profile_url": "https://gndec.ac.in/faculty/?id=434",
-    "image_url": "https://gndec.ac.in/images/SONIA-PIC-1.jpeg",
-    "phone_office": "ext 4591",
-    "phone_mobile": "8968244400",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "AMANDEEP SINGH BHATHAL",
-    "designation": "Lab. Supdt.",
-    "email": "aman79@gndec.ac.in",
-    "profile_id": "54",
-    "department": "Computer Center",
-    "dept_id": 2,
-    "profile_url": "https://gndec.ac.in/faculty/?id=54",
-    "image_url": "https://gndec.ac.in/sites/default/files/amandeep.jpg"
-  },
-  {
-    "name": "DR, JASBIR SINGH SAINI",
-    "designation": "Associate Professor (CP) cum System Analyst",
-    "email": "cc@gndec.ac.in",
-    "profile_id": "1",
-    "department": "Computer Center",
-    "dept_id": 2,
-    "profile_url": "https://gndec.ac.in/faculty/?id=1",
-    "image_url": "https://gndec.ac.in/images/jss.jpeg",
-    "phone_office": "0161-5061314",
-    "phone_mobile": "98767-00810",
-    "admin_roles": "HOD - Computer Applications; Head of Department, Computer Applications",
-    "phone_source": "Information Brochure 2026, Statutory Committees (conflicts with IB26)"
-  },
-  {
-    "name": "DR. JAGDEEP SINGH",
-    "designation": "Assistant Professor (Computer Programmer / Computer Practices)",
-    "email": "jagdeepmalhi@gndec.ac.in.",
-    "profile_id": "123",
-    "department": "Computer Center",
-    "dept_id": 2,
-    "profile_url": "https://gndec.ac.in/faculty/?id=123",
-    "image_url": "https://gndec.ac.in/images/IMG_1971.JPG",
-    "admin_roles": "Industrial Relation Cell",
-    "phone_source": "Information Brochure 2026"
-  },
-  {
-    "name": "DR. SATINDERPAL SINGH",
-    "designation": "Assistant Professor (Computer Programmer / Computer Practices)",
-    "email": "satinder@gndec.ac.in",
-    "profile_id": "229",
-    "department": "Computer Center",
-    "dept_id": 2,
-    "profile_url": "https://gndec.ac.in/faculty/?id=229",
-    "image_url": "https://gndec.ac.in/images/satinderpal_singh.jpeg"
-  },
-  {
-    "name": "GURMUKH SINGH KHURAL",
-    "designation": "Lab. Supdt.",
-    "email": "gurmukhsingh@gndec.ac.in",
-    "profile_id": "103",
-    "department": "Computer Center",
-    "dept_id": 2,
-    "profile_url": "https://gndec.ac.in/faculty/?id=103",
-    "image_url": "https://gndec.ac.in/images/gurmukh.jpg"
-  },
-  {
-    "name": "HARBHAG SINGH",
-    "designation": "Assistant Professor (Computer Programmer / Computer Practices)",
-    "email": "harbhag@gndec.ac.in",
-    "profile_id": "221",
-    "department": "Computer Center",
-    "dept_id": 2,
-    "profile_url": "https://gndec.ac.in/faculty/?id=221"
+    "name": "AMRITPAL SINGH",
+    "designation": "Instructor",
+    "email": "apsbiring@gndec.ac.in",
+    "profile_id": "91",
+    "department": "Workshops",
+    "dept_id": 3,
+    "profile_url": "https://gndec.ac.in/faculty/?id=91",
+    "image_url": "https://gndec.ac.in/images/amritpal.jpg",
+    "also_published_as": [
+      "PF. AMRITPAL SINGH"
+    ],
+    "date_of_birth": "1975-07-20",
+    "date_of_birth_raw": "20/07/1975"
   },
   {
     "name": "AR. BIMALDEEP SINGH",
@@ -3548,7 +3577,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=506",
     "image_url": "https://gndec.ac.in/images/IMG-20260918-WA0002.jpg",
     "phone_office": "ext 4802",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1993-03-16",
+    "date_of_birth_raw": "16.03.1993"
   },
   {
     "name": "AR. GAZAL SONI",
@@ -3574,7 +3605,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "School of Architecture",
     "dept_id": 99,
     "profile_url": "https://gndec.ac.in/faculty/?id=488",
-    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202026-03-17%20at%2021.02.45.jpeg"
+    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202026-03-17%20at%2021.02.45.jpeg",
+    "date_of_birth": "1997-08-01",
+    "date_of_birth_raw": "01.08.1997"
   },
   {
     "name": "AR. JASLEEN KAUR",
@@ -3622,7 +3655,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "School of Architecture",
     "dept_id": 99,
     "profile_url": "https://gndec.ac.in/faculty/?id=487",
-    "image_url": "https://gndec.ac.in/images/Ar%20Moksha%20Bhatia.jpeg"
+    "image_url": "https://gndec.ac.in/images/Ar%20Moksha%20Bhatia.jpeg",
+    "date_of_birth": "1995-12-14",
+    "date_of_birth_raw": "14/12/1995"
   },
   {
     "name": "AR. NEHA GARG",
@@ -3687,7 +3722,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_url": "https://gndec.ac.in/faculty/?id=491",
     "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202020-12-11%20at%2011.07.59%20PM%20%282%29.jpeg",
     "phone_office": "ext 4802",
-    "phone_source": "GNDEC Telephone Directory"
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1982-10-13",
+    "date_of_birth_raw": "13/10/1982"
   },
   {
     "name": "BALJEET SINGH",
@@ -3703,77 +3740,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_source": "GNDEC Telephone Directory",
     "also_published_as": [
       "AR. BALJEET SINGH"
-    ]
-  },
-  {
-    "name": "NAVJOT KAUR SARAO",
-    "designation": "Assistant Professor",
-    "email": "arnavjotgndec@gmail.com",
-    "profile_id": "490",
-    "department": "School of Architecture",
-    "dept_id": 99,
-    "profile_url": "https://gndec.ac.in/faculty/?id=490",
-    "image_url": "https://gndec.ac.in/images/ar_navjot.jpg",
-    "phone_office": "ext 4802",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "RAMANPREET KAUR",
-    "designation": "Assistant Professor",
-    "email": "gneramanpreet@gmail.com",
-    "profile_id": "486",
-    "department": "School of Architecture",
-    "dept_id": 99,
-    "profile_url": "https://gndec.ac.in/faculty/?id=486",
-    "image_url": "https://gndec.ac.in/images/IMG_20260319_175553.jpg",
-    "phone_office": "ext 4802",
-    "phone_mobile": "9592705544",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "SUKHMANJIT SINGH",
-    "designation": "Associate Professor",
-    "email": "aulakh.sukhman@gmail.com",
-    "profile_id": "484",
-    "department": "School of Architecture",
-    "dept_id": 99,
-    "profile_url": "https://gndec.ac.in/faculty/?id=484",
-    "image_url": "https://gndec.ac.in/images/Pic_Sukhmanjit%20Singh.jpeg",
-    "phone_mobile": "9779595124",
-    "phone_source": "GNDEC Telephone Directory"
-  },
-  {
-    "name": "DR. GUNJAN BHARDWAJ",
-    "designation": "DPE",
-    "email": "gunjan@gndec.ac.in",
-    "profile_id": "33",
-    "department": "Sports",
-    "dept_id": 4,
-    "profile_url": "https://gndec.ac.in/faculty/?id=33",
-    "image_url": "https://gndec.ac.in/images/gunjan.jpg"
-  },
-  {
-    "name": "SUMINDER SINGH",
-    "designation": "DPE",
-    "email": "dhiman.0044@yahoo.com",
-    "profile_id": "255",
-    "department": "Sports",
-    "dept_id": 4,
-    "profile_url": "https://gndec.ac.in/faculty/?id=255",
-    "image_url": "https://gndec.ac.in/images/suminder%20singh.jpg"
-  },
-  {
-    "name": "AMRITPAL SINGH",
-    "designation": "Instructor",
-    "email": "apsbiring@gndec.ac.in",
-    "profile_id": "91",
-    "department": "Workshops",
-    "dept_id": 3,
-    "profile_url": "https://gndec.ac.in/faculty/?id=91",
-    "image_url": "https://gndec.ac.in/images/amritpal.jpg",
-    "also_published_as": [
-      "PF. AMRITPAL SINGH"
-    ]
+    ],
+    "date_of_birth": "1992-05-11",
+    "date_of_birth_raw": "11/05/1992"
   },
   {
     "name": "BALWANT RAJ",
@@ -3783,7 +3752,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Workshops",
     "dept_id": 3,
     "profile_url": "https://gndec.ac.in/faculty/?id=93",
-    "image_url": "https://gndec.ac.in/images/balwant.jpg"
+    "image_url": "https://gndec.ac.in/images/balwant.jpg",
+    "date_of_birth": "1969-03-30",
+    "date_of_birth_raw": "30/03/1969"
   },
   {
     "name": "CHARANJIT SINGH",
@@ -3793,7 +3764,272 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Workshops",
     "dept_id": 3,
     "profile_url": "https://gndec.ac.in/faculty/?id=89",
-    "image_url": "https://gndec.ac.in/images/cshara.jpg"
+    "image_url": "https://gndec.ac.in/images/cshara.jpg",
+    "date_of_birth": "1963-11-20",
+    "date_of_birth_raw": "20/11/1963"
+  },
+  {
+    "name": "DINESH ANAND",
+    "designation": "Assistant Professor",
+    "email": "dinesh_anand@gndec.ac.in",
+    "profile_id": "210",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=210",
+    "image_url": "https://gndec.ac.in/images/IMG_7418.jpeg",
+    "date_of_birth": "1979-02-09",
+    "date_of_birth_raw": "09/02/1979"
+  },
+  {
+    "name": "DR JASPREET KAUR",
+    "designation": "Assistant Professor",
+    "email": "ba_jaspreet10461@gndec.ac.in",
+    "profile_id": "502",
+    "department": "Business Administration",
+    "dept_id": 28,
+    "profile_url": "https://gndec.ac.in/faculty/?id=502",
+    "image_url": "https://gndec.ac.in/images/IMG_20260617_151833.jpg",
+    "date_of_birth": "1997-10-07",
+    "date_of_birth_raw": "07/10/1997"
+  },
+  {
+    "name": "DR, JASBIR SINGH SAINI",
+    "designation": "Associate Professor (CP) cum System Analyst",
+    "email": "cc@gndec.ac.in",
+    "profile_id": "1",
+    "department": "Computer Center",
+    "dept_id": 2,
+    "profile_url": "https://gndec.ac.in/faculty/?id=1",
+    "image_url": "https://gndec.ac.in/images/jss.jpeg",
+    "phone_office": "0161-5061314",
+    "phone_mobile": "98767-00810",
+    "admin_roles": "HOD - Computer Applications; Head of Department, Computer Applications",
+    "phone_source": "Information Brochure 2026, Statutory Committees (conflicts with IB26)",
+    "date_of_birth": "1974-05-20",
+    "date_of_birth_raw": "20/05/1974"
+  },
+  {
+    "name": "DR. AMANJOT KAUR GILL",
+    "designation": "Associate Professor and Head",
+    "email": "amanjot@gndec.ac.in",
+    "profile_id": "109",
+    "department": "Business Administration",
+    "dept_id": 28,
+    "profile_url": "https://gndec.ac.in/faculty/?id=109",
+    "image_url": "https://gndec.ac.in/images/amanjot_gill.jpg",
+    "phone_office": "0161-5064592",
+    "phone_mobile": "98761-56364",
+    "admin_roles": "HOD - Business Administration",
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1971-01-07",
+    "date_of_birth_raw": "07/01/1971"
+  },
+  {
+    "name": "DR. AMRITPREET KAUR",
+    "designation": "Assistant Professor",
+    "profile_id": "gndec-ca-amritpreet-kaur",
+    "department": "Computer Applications",
+    "dept_id": 29
+  },
+  {
+    "name": "DR. GEETIKA BHARDWAJ",
+    "designation": "Assistant Professor",
+    "email": "ca_geetika10385@gndec.ac.in",
+    "profile_id": "416",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=416",
+    "image_url": "https://gndec.ac.in/images/IMG_7402.JPG",
+    "phone_office": "ext 4591",
+    "phone_mobile": "9888888035",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1984-12-26",
+    "date_of_birth_raw": "26/12/1984"
+  },
+  {
+    "name": "DR. GUNJAN BHARDWAJ",
+    "designation": "DPE",
+    "email": "gunjan@gndec.ac.in",
+    "profile_id": "33",
+    "department": "Sports",
+    "dept_id": 4,
+    "profile_url": "https://gndec.ac.in/faculty/?id=33",
+    "image_url": "https://gndec.ac.in/images/gunjan.jpg",
+    "date_of_birth": "1976-05-02",
+    "date_of_birth_raw": "02/05/1976"
+  },
+  {
+    "name": "DR. GURVIR KAUR",
+    "designation": "Assistant Professor",
+    "email": "ca_gurvir10419@gndec.ac.in",
+    "profile_id": "451",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=451",
+    "image_url": "https://gndec.ac.in/images/g%20e.jpg",
+    "date_of_birth": "1989-12-13",
+    "date_of_birth_raw": "13/12/1989"
+  },
+  {
+    "name": "DR. JAGDEEP SINGH",
+    "designation": "Assistant Professor (Computer Programmer / Computer Practices)",
+    "email": "jagdeepmalhi@gndec.ac.in.",
+    "profile_id": "123",
+    "department": "Computer Center",
+    "dept_id": 2,
+    "profile_url": "https://gndec.ac.in/faculty/?id=123",
+    "image_url": "https://gndec.ac.in/images/IMG_1971.JPG",
+    "admin_roles": "Industrial Relation Cell",
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1989-06-01",
+    "date_of_birth_raw": "01/06/1989"
+  },
+  {
+    "name": "DR. JASBIR SINGH SAINI",
+    "designation": "Associate Professor (CP) cum System Analyst",
+    "email": "mca@gndec.ac.in",
+    "profile_id": "113",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=113",
+    "image_url": "https://gndec.ac.in/images/jss.jpeg",
+    "phone_office": "0161-5061314",
+    "phone_mobile": "98767-00810",
+    "admin_roles": "HOD - Computer Applications; Head of Department, Computer Applications",
+    "phone_source": "Information Brochure 2026, Statutory Committees (conflicts with IB26)",
+    "date_of_birth": "1974-05-20",
+    "date_of_birth_raw": "20/05/1974"
+  },
+  {
+    "name": "DR. KSHMA KAUSHAL",
+    "designation": "Assistant Professor",
+    "email": "mba_kshma@gndec.ac.in",
+    "profile_id": "394",
+    "department": "Business Administration",
+    "dept_id": 28,
+    "profile_url": "https://gndec.ac.in/faculty/?id=394",
+    "image_url": "https://gndec.ac.in/images/kkphoto.jpeg",
+    "date_of_birth": "1980-10-02",
+    "date_of_birth_raw": "02/10/1980"
+  },
+  {
+    "name": "DR. MANDEEP KAUR KHOSA",
+    "designation": "Assistant Professor",
+    "email": "mba_mandeep@gndec.ac.in",
+    "profile_id": "353",
+    "department": "Business Administration",
+    "dept_id": 28,
+    "profile_url": "https://gndec.ac.in/faculty/?id=353",
+    "image_url": "https://gndec.ac.in/images/81b2e25d-866e-42ef-be80-bc38fb5759bc.jpeg",
+    "phone_office": "ext 4592",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1982-05-09",
+    "date_of_birth_raw": "09/05/1982"
+  },
+  {
+    "name": "DR. MANREET SOHAL",
+    "designation": "Assistant Professor",
+    "email": "ca_manreet@gndec.ac.in",
+    "profile_id": "391",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=391",
+    "image_url": "https://gndec.ac.in/images/IMG_7400.JPG",
+    "phone_office": "ext 4591",
+    "phone_mobile": "9592958596",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1992-06-10",
+    "date_of_birth_raw": "10/06/1992"
+  },
+  {
+    "name": "DR. PARAMPAL SINGH",
+    "designation": "Professor",
+    "email": "param351@yahoo.com",
+    "profile_id": "168",
+    "department": "Business Administration",
+    "dept_id": 28,
+    "profile_url": "https://gndec.ac.in/faculty/?id=168",
+    "image_url": "https://gndec.ac.in/images/compressed%20pps.jpg",
+    "phone_office": "ext 4592",
+    "phone_mobile": "9815903230",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1973-03-12",
+    "date_of_birth_raw": "12/03/1973"
+  },
+  {
+    "name": "DR. PRABHPREET KAUR",
+    "designation": "Assistant Professor",
+    "email": "mba_prabhpreet@gndec.ac.in",
+    "profile_id": "395",
+    "department": "Business Administration",
+    "dept_id": 28,
+    "profile_url": "https://gndec.ac.in/faculty/?id=395",
+    "image_url": "https://gndec.ac.in/images/blessy.jpeg",
+    "date_of_birth": "1992-04-01",
+    "date_of_birth_raw": "01/04/1992"
+  },
+  {
+    "name": "DR. SATINDERPAL SINGH",
+    "designation": "Assistant Professor (Computer Programmer / Computer Practices)",
+    "email": "satinder@gndec.ac.in",
+    "profile_id": "229",
+    "department": "Computer Center",
+    "dept_id": 2,
+    "profile_url": "https://gndec.ac.in/faculty/?id=229",
+    "image_url": "https://gndec.ac.in/images/satinderpal_singh.jpeg",
+    "date_of_birth": "1991-07-06",
+    "date_of_birth_raw": "06/07/1991"
+  },
+  {
+    "name": "DR. SHIVANGI JAIN SHARMA",
+    "designation": "Assistant Professor",
+    "email": "ba_shivangi10460@gndec.ac.in",
+    "profile_id": "503",
+    "department": "Business Administration",
+    "dept_id": 28,
+    "profile_url": "https://gndec.ac.in/faculty/?id=503",
+    "image_url": "https://gndec.ac.in/images/IMG_9110.jpeg",
+    "date_of_birth": "1992-05-03",
+    "date_of_birth_raw": "03/05/1992"
+  },
+  {
+    "name": "GAGANDEEP KAUR",
+    "designation": "Assistant Professor",
+    "email": "ca_gagandeep10418@gndec.ac.in",
+    "profile_id": "476",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=476",
+    "image_url": "https://gndec.ac.in/images/IMG_7407.JPG",
+    "date_of_birth": "1992-04-06",
+    "date_of_birth_raw": "06/04/1992"
+  },
+  {
+    "name": "GURJIWAN SINGH",
+    "designation": "Assistant Professor",
+    "email": "jiwankhalsa85@gmail.com",
+    "profile_id": "392",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=392",
+    "image_url": "https://gndec.ac.in/images/IMG_7419.JPG",
+    "phone_office": "ext 4591",
+    "phone_mobile": "9781218003",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1985-07-27",
+    "date_of_birth_raw": "27/07/1985"
+  },
+  {
+    "name": "GURLEEN KAUR",
+    "designation": "Assistant Professor",
+    "email": "ca_gurleen10441@gndec.ac.in",
+    "profile_id": "474",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=474",
+    "image_url": "https://gndec.ac.in/images/IMG_20260209_154602.jpg",
+    "date_of_birth": "2002-11-04",
+    "date_of_birth_raw": "04/11/2002"
   },
   {
     "name": "GURMEET SINGH",
@@ -3803,7 +4039,21 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Workshops",
     "dept_id": 3,
     "profile_url": "https://gndec.ac.in/faculty/?id=88",
-    "image_url": "https://gndec.ac.in/images/gurmeet.jpg"
+    "image_url": "https://gndec.ac.in/images/gurmeet.jpg",
+    "date_of_birth": "1966-04-01",
+    "date_of_birth_raw": "01/04/1966"
+  },
+  {
+    "name": "GURMUKH SINGH KHURAL",
+    "designation": "Lab. Supdt.",
+    "email": "gurmukhsingh@gndec.ac.in",
+    "profile_id": "103",
+    "department": "Computer Center",
+    "dept_id": 2,
+    "profile_url": "https://gndec.ac.in/faculty/?id=103",
+    "image_url": "https://gndec.ac.in/images/gurmukh.jpg",
+    "date_of_birth": "1964-02-09",
+    "date_of_birth_raw": "09/02/1964"
   },
   {
     "name": "HAKAM SINGH",
@@ -3813,7 +4063,55 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Workshops",
     "dept_id": 3,
     "profile_url": "https://gndec.ac.in/faculty/?id=85",
-    "image_url": "https://gndec.ac.in/images/hakam.jpg"
+    "image_url": "https://gndec.ac.in/images/hakam.jpg",
+    "date_of_birth": "1966-02-18",
+    "date_of_birth_raw": "18/02/1966"
+  },
+  {
+    "name": "HARBHAG SINGH",
+    "designation": "Assistant Professor (Computer Programmer / Computer Practices)",
+    "email": "harbhag@gndec.ac.in",
+    "profile_id": "221",
+    "department": "Computer Center",
+    "dept_id": 2,
+    "profile_url": "https://gndec.ac.in/faculty/?id=221"
+  },
+  {
+    "name": "HARMANDEEP KAUR",
+    "designation": "Assistant Professor",
+    "email": "ca_harmandeep@gndec.ac.in",
+    "profile_id": "386",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=386",
+    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202022-09-30%20at%2017.49.51.jpg",
+    "date_of_birth": "1991-11-06",
+    "date_of_birth_raw": "06/11/1991"
+  },
+  {
+    "name": "HARMOHAN SINGH DHALL",
+    "designation": "Assistant Professor",
+    "email": "hsdhall@gndec.ac.in",
+    "profile_id": "15",
+    "department": "Business Administration",
+    "dept_id": 28,
+    "profile_url": "https://gndec.ac.in/faculty/?id=15",
+    "phone_office": "ext 4592",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1975-07-03",
+    "date_of_birth_raw": "03/07/1975"
+  },
+  {
+    "name": "HARNEET KAUR",
+    "designation": "Assistant Professor",
+    "email": "ba_harneet10406@gndec.ac.in",
+    "profile_id": "461",
+    "department": "Business Administration",
+    "dept_id": 28,
+    "profile_url": "https://gndec.ac.in/faculty/?id=461",
+    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202025-09-11%20at%2010.01.29%20PM.jpeg",
+    "date_of_birth": "2000-11-11",
+    "date_of_birth_raw": "11/11/2000"
   },
   {
     "name": "JASBIR SINGH",
@@ -3823,7 +4121,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Workshops",
     "dept_id": 3,
     "profile_url": "https://gndec.ac.in/faculty/?id=83",
-    "image_url": "https://gndec.ac.in/images/jasbir.jpg"
+    "image_url": "https://gndec.ac.in/images/jasbir.jpg",
+    "date_of_birth": "1966-06-01",
+    "date_of_birth_raw": "01/06/1966"
   },
   {
     "name": "JASGUR SINGH",
@@ -3833,7 +4133,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Workshops",
     "dept_id": 3,
     "profile_url": "https://gndec.ac.in/faculty/?id=86",
-    "image_url": "https://gndec.ac.in/images/jasgur.jpg"
+    "image_url": "https://gndec.ac.in/images/jasgur.jpg",
+    "date_of_birth": "1969-06-01",
+    "date_of_birth_raw": "01/06/1969"
   },
   {
     "name": "JASMANINDER SINGH GREWAL",
@@ -3847,7 +4149,100 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "phone_office": "0161-5064724",
     "phone_mobile": "98153-23023",
     "admin_roles": "Controller of Examinations",
-    "phone_source": "Information Brochure 2026"
+    "phone_source": "Information Brochure 2026",
+    "date_of_birth": "1969-05-23",
+    "date_of_birth_raw": "23/05/1969"
+  },
+  {
+    "name": "KAMALPREET KAUR",
+    "designation": "Assistant Professor",
+    "email": "Preet91grewal@gmail.com",
+    "profile_id": "393",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=393",
+    "image_url": "https://gndec.ac.in/images/IMG_7414.JPG",
+    "phone_office": "ext 4591",
+    "phone_mobile": "9781118861",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1991-07-01",
+    "date_of_birth_raw": "01-07-1991"
+  },
+  {
+    "name": "MANPREET BHATTY",
+    "designation": "Assistant Professor",
+    "email": "ca_manpreet10442@gndec.ac.in",
+    "profile_id": "481",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=481",
+    "image_url": "https://gndec.ac.in/images/IMG_7410.JPG",
+    "date_of_birth": "1983-12-02",
+    "date_of_birth_raw": "02/December/1983"
+  },
+  {
+    "name": "MANPREET KAUR",
+    "designation": "Assistant Professor",
+    "email": "ba_manpreet10437@gndec.ac.in",
+    "profile_id": "464",
+    "department": "Business Administration",
+    "dept_id": 28,
+    "profile_url": "https://gndec.ac.in/faculty/?id=464",
+    "image_url": "https://gndec.ac.in/images/manpreet.jpg",
+    "date_of_birth": "1993-06-13",
+    "date_of_birth_raw": "13.06.1993"
+  },
+  {
+    "name": "MANPREET KAUR",
+    "designation": "Assistant Professor",
+    "email": "Ca_manpreet10398@gndec.ac.in",
+    "profile_id": "424",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=424",
+    "image_url": "https://gndec.ac.in/images/IMG_7412.JPG",
+    "phone_office": "ext 4591",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1992-11-24",
+    "date_of_birth_raw": "24/11/1992"
+  },
+  {
+    "name": "MANVIR SINGH",
+    "designation": "Assistant Professor",
+    "email": "ca_manvir10440@gndec.ac.in",
+    "profile_id": "475",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=475",
+    "image_url": "https://gndec.ac.in/images/IMG_7405.JPG",
+    "date_of_birth": "2000-11-22",
+    "date_of_birth_raw": "22-11-2000"
+  },
+  {
+    "name": "NAVJOT KAUR GILL",
+    "designation": "Assistant Professor",
+    "email": "ba_navjot10408@gndec.ac.in",
+    "profile_id": "460",
+    "department": "Business Administration",
+    "dept_id": 28,
+    "profile_url": "https://gndec.ac.in/faculty/?id=460",
+    "image_url": "https://gndec.ac.in/images/PIC.jpg",
+    "date_of_birth": "1995-06-12",
+    "date_of_birth_raw": "12/06/1995"
+  },
+  {
+    "name": "NAVJOT KAUR SARAO",
+    "designation": "Assistant Professor",
+    "email": "arnavjotgndec@gmail.com",
+    "profile_id": "490",
+    "department": "School of Architecture",
+    "dept_id": 99,
+    "profile_url": "https://gndec.ac.in/faculty/?id=490",
+    "image_url": "https://gndec.ac.in/images/ar_navjot.jpg",
+    "phone_office": "ext 4802",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1991-11-24",
+    "date_of_birth_raw": "24-11-1991"
   },
   {
     "name": "NAVPREET SINGH DHILLON",
@@ -3856,7 +4251,45 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "profile_id": "16",
     "department": "Workshops",
     "dept_id": 3,
-    "profile_url": "https://gndec.ac.in/faculty/?id=16"
+    "profile_url": "https://gndec.ac.in/faculty/?id=16",
+    "date_of_birth": "1976-06-27",
+    "date_of_birth_raw": "27/06/1976"
+  },
+  {
+    "name": "NEHA GUPTA",
+    "designation": "Assistant Professor",
+    "email": "ca_neha@gndec.ac.in",
+    "profile_id": "420",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=420",
+    "image_url": "https://gndec.ac.in/images/WhatsApp%20Image%202024-07-10%20at%2010.36.17%20AM.jpeg",
+    "phone_office": "ext 4591",
+    "phone_mobile": "9779504300",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1995-05-02",
+    "date_of_birth_raw": "02/05/1995"
+  },
+  {
+    "name": "PARAMJIT SINGH",
+    "designation": "Assistant Professor",
+    "email": "ba_paramjit10399@gndec.ac.in",
+    "profile_id": "441",
+    "department": "Business Administration",
+    "dept_id": 28,
+    "profile_url": "https://gndec.ac.in/faculty/?id=441",
+    "image_url": "https://gndec.ac.in/images/Paramjit%20Singh%20Passport%20Pic.JPG",
+    "phone_office": "ext 4592",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1994-08-05",
+    "date_of_birth_raw": "05/08/1994"
+  },
+  {
+    "name": "PF. AJAYPAL SINGH MALHI",
+    "designation": "Assistant Professor",
+    "profile_id": "gndec-ca-ajaypal-singh-malhi",
+    "department": "Computer Applications",
+    "dept_id": 29
   },
   {
     "name": "PF. RANJIT SINGH",
@@ -3872,6 +4305,21 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     ]
   },
   {
+    "name": "PRITI AGGARWAL",
+    "designation": "Assistant Professor",
+    "email": "priti@gndec.ac.in",
+    "profile_id": "423",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=423",
+    "image_url": "https://gndec.ac.in/images/IMG_7417.JPG",
+    "phone_office": "ext 4591",
+    "phone_mobile": "9501241374",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1989-11-30",
+    "date_of_birth_raw": "30/11/1989"
+  },
+  {
     "name": "RAJINDER SINGH",
     "designation": "Instructor",
     "email": "rsdhamrait@gndec.ac.in",
@@ -3879,7 +4327,9 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Workshops",
     "dept_id": 3,
     "profile_url": "https://gndec.ac.in/faculty/?id=94",
-    "image_url": "https://gndec.ac.in/images/rajind.jpg"
+    "image_url": "https://gndec.ac.in/images/rajind.jpg",
+    "date_of_birth": "1960-10-15",
+    "date_of_birth_raw": "15/10/1960"
   },
   {
     "name": "RAM PARTAP SINGH",
@@ -3889,7 +4339,92 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Workshops",
     "dept_id": 3,
     "profile_url": "https://gndec.ac.in/faculty/?id=84",
-    "image_url": "https://gndec.ac.in/images/rampar.jpg"
+    "image_url": "https://gndec.ac.in/images/rampar.jpg",
+    "date_of_birth": "1966-02-26",
+    "date_of_birth_raw": "26/02/1966"
+  },
+  {
+    "name": "RAMANDEEP KAUR",
+    "designation": "Assistant Professor",
+    "email": "ba_ramandeep10438@gndec.ac.in",
+    "profile_id": "462",
+    "department": "Business Administration",
+    "dept_id": 28,
+    "profile_url": "https://gndec.ac.in/faculty/?id=462",
+    "image_url": "https://gndec.ac.in/images/rrrrrr.jpg",
+    "date_of_birth": "1992-01-21",
+    "date_of_birth_raw": "21-01-1992"
+  },
+  {
+    "name": "RAMANPREET KAUR",
+    "designation": "Assistant Professor",
+    "email": "gneramanpreet@gmail.com",
+    "profile_id": "486",
+    "department": "School of Architecture",
+    "dept_id": 99,
+    "profile_url": "https://gndec.ac.in/faculty/?id=486",
+    "image_url": "https://gndec.ac.in/images/IMG_20260319_175553.jpg",
+    "phone_office": "ext 4802",
+    "phone_mobile": "9592705544",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1991-10-02",
+    "date_of_birth_raw": "02/10/1991"
+  },
+  {
+    "name": "SATVEER KAUR",
+    "designation": "Assistant Professor",
+    "email": "ca_satveer10397@gnedec.ac.in",
+    "profile_id": "431",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=431",
+    "image_url": "https://gndec.ac.in/images/SATVEER.jpg",
+    "phone_office": "ext 4591",
+    "phone_mobile": "7747000021",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1988-03-12",
+    "date_of_birth_raw": "12/03/1988"
+  },
+  {
+    "name": "SIMRANPREET KAUR",
+    "designation": "Assistant Professor",
+    "email": "ba_simranpreet10459@gndec.ac.in",
+    "profile_id": "496",
+    "department": "Business Administration",
+    "dept_id": 28,
+    "profile_url": "https://gndec.ac.in/faculty/?id=496",
+    "image_url": "https://gndec.ac.in/images/Screenshot_20230903_214852.jpg",
+    "date_of_birth": "1995-12-10",
+    "date_of_birth_raw": "10/12/1995"
+  },
+  {
+    "name": "SONIA",
+    "designation": "Assistant Professor",
+    "email": "ca_sonia10390@gndec.ac.in",
+    "profile_id": "434",
+    "department": "Computer Applications",
+    "dept_id": 29,
+    "profile_url": "https://gndec.ac.in/faculty/?id=434",
+    "image_url": "https://gndec.ac.in/images/SONIA-PIC-1.jpeg",
+    "phone_office": "ext 4591",
+    "phone_mobile": "8968244400",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1987-08-20",
+    "date_of_birth_raw": "20/08/1987"
+  },
+  {
+    "name": "SUKHMANJIT SINGH",
+    "designation": "Associate Professor",
+    "email": "aulakh.sukhman@gmail.com",
+    "profile_id": "484",
+    "department": "School of Architecture",
+    "dept_id": 99,
+    "profile_url": "https://gndec.ac.in/faculty/?id=484",
+    "image_url": "https://gndec.ac.in/images/Pic_Sukhmanjit%20Singh.jpeg",
+    "phone_mobile": "9779595124",
+    "phone_source": "GNDEC Telephone Directory",
+    "date_of_birth": "1985-02-09",
+    "date_of_birth_raw": "09/02/1985"
   },
   {
     "name": "SUKHPAL SINGH",
@@ -3899,7 +4434,21 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Workshops",
     "dept_id": 3,
     "profile_url": "https://gndec.ac.in/faculty/?id=90",
-    "image_url": "https://gndec.ac.in/images/sukhpal.jpg"
+    "image_url": "https://gndec.ac.in/images/sukhpal.jpg",
+    "date_of_birth": "1972-09-07",
+    "date_of_birth_raw": "07/09/1972"
+  },
+  {
+    "name": "SUMINDER SINGH",
+    "designation": "DPE",
+    "email": "dhiman.0044@yahoo.com",
+    "profile_id": "255",
+    "department": "Sports",
+    "dept_id": 4,
+    "profile_url": "https://gndec.ac.in/faculty/?id=255",
+    "image_url": "https://gndec.ac.in/images/suminder%20singh.jpg",
+    "date_of_birth": "1982-02-15",
+    "date_of_birth_raw": "15/02/1982"
   },
   {
     "name": "VARINDER SINGH",
@@ -3909,6 +4458,8 @@ export const FACULTY_DIRECTORY: FacultyMember[] = [
     "department": "Workshops",
     "dept_id": 3,
     "profile_url": "https://gndec.ac.in/faculty/?id=92",
-    "image_url": "https://gndec.ac.in/images/varinder.jpg"
+    "image_url": "https://gndec.ac.in/images/varinder.jpg",
+    "date_of_birth": "1960-05-31",
+    "date_of_birth_raw": "31/05/1960"
   }
 ];

@@ -11,6 +11,7 @@ import { getPreviousPapers, getPreviousPaperSessions } from "./previousPapers";
 import { recoverAndroidRegistrationNumber } from "./androidProfileRecovery";
 import { getVacantRooms } from "./vacantRooms";
 import { getHolidayFeed, getNoticeFeed } from "./campusFeeds";
+import { getCollegeDownloads } from "./downloads";
 import { getDailyQuote } from "./dailyQuote";
 import {
   createMarkAttendanceSession,
@@ -182,6 +183,19 @@ export const appRouter = router({
         throw new TRPCError({
           code: "BAD_GATEWAY",
           message: error instanceof Error ? error.message : "Couldn't refresh the room timetables right now.",
+          cause: error,
+        });
+      }
+    }),
+  }),
+  downloads: router({
+    list: publicProcedure.query(async () => {
+      try {
+        return await getCollegeDownloads(false);
+      } catch (error) {
+        throw new TRPCError({
+          code: "BAD_GATEWAY",
+          message: "We couldn't load the official Downloads page right now. Please try again shortly.",
           cause: error,
         });
       }

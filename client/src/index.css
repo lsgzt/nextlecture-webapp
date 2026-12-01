@@ -138,7 +138,7 @@
 @layer components {
   /* Bottom clearance for every page that renders the floating dock. */
   .app-bottom-clearance {
-    padding-bottom: calc(8.75rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   /* Floating bottom navigation dock (Android PremiumBottomBar, web-native). */
