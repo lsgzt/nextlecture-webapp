@@ -83,3 +83,34 @@ export function formatNextDate(iso: string): string {
   const date = new Date(y, m - 1, d);
   return date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 }
+
+
+const BIRTHDAY_WISHES = [
+  "Wishing you a day as wonderful as your lectures!",
+  "May this year bring you success, health and happiness!",
+  "Have an amazing day — you deserve it!",
+  "May the year ahead be your best one yet!",
+  "Sending warm wishes on your special day!",
+  "May your day be filled with joy and celebration!",
+  "Here's to another great year of inspiring students!",
+  "Wishing you good health and happiness always!",
+  "May all your wishes come true today!",
+  "Have a fantastic birthday and a brilliant year ahead!",
+];
+
+/** Deterministic daily wish line for a teacher (Android parity). */
+export function birthdayWishFor(name: string, today: Date = new Date()): string {
+  const day = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
+  let hash = 0;
+  const key = `${name.trim().toUpperCase()}|${day}`;
+  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) | 0;
+  const index = Math.abs(hash) % BIRTHDAY_WISHES.length;
+  return BIRTHDAY_WISHES[index];
+}
+
+/** Compact month-day label e.g. "2 Dec". */
+export function formatShortDay(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  return date.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}

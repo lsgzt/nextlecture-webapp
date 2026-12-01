@@ -1,37 +1,167 @@
+import { ExternalLink, FileText, LoaderCircle, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "wouter";
 import { AppBottomNav } from "@/components/AppBottomNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UniversalSearch } from "@/components/UniversalSearch";
-import { trpc } from "@/lib/trpc";
-import { BRAND_LOGO_URL, PREVIOUS_YEAR_PAPERS_SOURCE_URL } from "@shared/config";
-import { Download, ExternalLink, FileText, FolderOpen, Search, Sparkles } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { BRAND_LOGO_URL } from "@shared/config";
+
+type CatalogPaper = {
+  id: string;
+  session: string;
+  sortKey?: number;
+  title: string;
+  fileName: string;
+  pdfUrl: string;
+  downloadUrl: string;
+};
+
+type Catalog = {
+  sourceFolderUrl?: string;
+  papers: CatalogPaper[];
+};
 
 export default function PreviousPapersPage() {
-  const { data: sessions = [] } = trpc.previousPapers.sessions.useQuery();
-  const [location] = useLocation();
-  const [selectedId, setSelectedId] = useState(() => new URLSearchParams(window.location.search).get("session") ?? "");
   const [query, setQuery] = useState("");
-  const [showOlderSessions, setShowOlderSessions] = useState(false);
-  const paperQuery = trpc.previousPapers.papers.useQuery({ sessionId: selectedId }, { enabled: Boolean(selectedId), staleTime: 6 * 60 * 60 * 1000, retry: 1 });
-  const selected = sessions.find(session => session.id === selectedId);
-  const years = useMemo(() => Array.from(new Set(sessions.map(session => session.year))).sort((a, b) => b - a), [sessions]);
-  const filteredPapers = useMemo(() => (paperQuery.data?.papers ?? []).filter(paper => paper.name.toLowerCase().includes(query.toLowerCase().trim())), [paperQuery.data?.papers, query]);
+  const [papers, setPapers] = useState<CatalogPaper[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Deep link from universal search: /papers?session=<id> selects that session.
   useEffect(() => {
-    const session = new URLSearchParams(window.location.search).get("session");
-    if (session) {
-      setSelectedId(session);
-      setQuery("");
+    let cancelled = false;
+    import("@/data/previous-year-papers.json")
+      .then(mod => {
+        if (cancelled) return;
+        const data = (mod as { default?: Catalog } & Catalog).default ?? (mod as Catalog);
+        const list = Array.isArray(data.papers) ? data.papers : [];
+        setPapers(list);
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError("Could not load the paper catalog on this device.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const filtered = useMemo(() => {
+    if (!papers) return [];
+    const q = query.trim().toLowerCase();
+    if (!q) return papers;
+    return papers.filter(
+      paper =>
+        paper.title.toLowerCase().includes(q) ||
+        paper.fileName.toLowerCase().includes(q) ||
+        paper.session.toLowerCase().includes(q)
+    );
+  }, [papers, query]);
+
+  /** Group consecutive papers by session for the unfiltered (or filtered) list. */
+  const groups = useMemo(() => {
+    const map = new Map<string, CatalogPaper[]>();
+    for (const paper of filtered) {
+      const list = map.get(paper.session) ?? [];
+      list.push(paper);
+      map.set(paper.session, list);
     }
-  }, [location]);
+    // Preserve catalog order: first appearance of session in filtered list
+    const order: string[] = [];
+    for (const paper of filtered) {
+      if (!order.includes(paper.session)) order.push(paper.session);
+    }
+    return order.map(session => ({ session, papers: map.get(session) ?? [] }));
+  }, [filtered]);
 
-  const visibleYears = showOlderSessions ? years : years.slice(0, 1);
+  return (
+    <div className="min-h-screen bg-[#f7f8f6] text-foreground dark:bg-[#101917]">
+      <header className="app-topbar">
+        <div className="container flex h-16 items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link href="/" aria-label="NextLecture home">
+              <img
+                src={BRAND_LOGO_URL}
+                alt="NextLecture timetable logo"
+                width={32}
+                height={32}
+                className="h-8 w-8 shrink-0 rounded-xl object-cover shadow-sm shadow-teal-950/25"
+              />
+            </Link>
+            <div className="min-w-0">
+              <p className="truncate font-display text-lg font-semibold tracking-[-0.04em]">Previous year papers</p>
+              <p className="text-[0.65rem] font-semibold tracking-[0.13em] text-teal-700 dark:text-teal-300">
+                PYQ ARCHIVE
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <UniversalSearch />
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
 
-  return <div className="min-h-screen bg-[#f6f8f7] text-foreground dark:bg-[#101917]">
-    <header className="app-topbar"><div className="container flex h-16 items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-3"><Link href="/" aria-label="NextLecture home"><img src={BRAND_LOGO_URL} alt="NextLecture timetable logo" width={32} height={32} className="h-8 w-8 shrink-0 rounded-xl object-cover shadow-sm shadow-teal-950/25" /></Link><div className="min-w-0"><p className="truncate font-display text-lg font-semibold tracking-[-0.04em]">Previous papers</p><p className="text-[0.65rem] font-semibold tracking-[0.13em] text-teal-700 dark:text-teal-300">GNDEC STUDY ARCHIVE</p></div></div><div className="flex shrink-0 items-center gap-2"><UniversalSearch /><ThemeToggle /></div></div></header>
-    <main className="container max-w-7xl pt-6 app-bottom-clearance sm:pt-9"><section className="rounded-[1.7rem] border border-teal-200 bg-gradient-to-br from-teal-50 via-card to-card p-5 shadow-sm dark:border-teal-950/80 dark:from-teal-950/30 sm:p-7"><p className="eyebrow"><Sparkles className="h-3.5 w-3.5" /> STUDY SMARTER</p><h1 className="mt-3 font-display text-3xl font-semibold tracking-[-0.055em] sm:text-4xl">Previous year papers</h1><p className="mt-3 max-w-2xl leading-7 text-muted-foreground">Choose an examination session to browse its papers. Each result opens the original PDF directly from the shared GNDEC archive.</p><a href={PREVIOUS_YEAR_PAPERS_SOURCE_URL} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-teal-700 underline decoration-teal-400 underline-offset-4 dark:text-teal-300">Open the complete source archive <ExternalLink className="h-3.5 w-3.5" /></a></section>
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)]"><aside className="rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5"><div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/45 dark:text-teal-300"><FolderOpen className="h-4 w-4" /></span><div><h2 className="font-display text-xl font-semibold tracking-[-0.04em]">Choose a session</h2><p className="text-sm text-muted-foreground">Main and makeup examinations</p></div></div><div className="mt-5 space-y-5">{visibleYears.map(year => <section key={year}><p className="mb-2 text-xs font-bold tracking-[0.12em] text-muted-foreground">{year}</p><div className="grid gap-1.5">{sessions.filter(session => session.year === year).map(session => <button key={session.id} type="button" onClick={() => { setSelectedId(session.id); setQuery(""); }} className={`flex min-h-11 items-center justify-between rounded-xl px-3 text-left text-sm font-semibold transition ${selectedId === session.id ? "bg-teal-700 text-white shadow-sm" : "bg-muted/45 text-foreground hover:bg-teal-50 dark:hover:bg-teal-950/35"}`}><span>{session.label}</span>{session.makeup && <span className={`rounded-full px-2 py-0.5 text-[0.62rem] font-bold ${selectedId === session.id ? "bg-white/15 text-white" : "bg-amber-100 text-amber-800 dark:bg-amber-950/35 dark:text-amber-200"}`}>MAKEUP</span>}</button>)}</div></section>)}{years.length > 1 && <button type="button" onClick={() => setShowOlderSessions(current => !current)} className="inline-flex min-h-10 items-center gap-2 text-sm font-bold text-teal-700 underline decoration-teal-400 underline-offset-4 hover:text-teal-950 dark:text-teal-300 dark:hover:text-white">{showOlderSessions ? "Show latest sessions only" : `Browse older sessions (${years[1]}–${years.at(-1)})`}</button>}</div></aside>
-          <section className="min-w-0 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7"><div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="eyebrow">DIRECT PDF LINKS</p><h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.045em]">{selected ? selected.label : "Select an examination session"}</h2><p className="mt-1 text-sm text-muted-foreground">{selected ? "Search by paper or course code, then open or download the original PDF." : "The full archive spans 2013 to 2025."}</p></div>{selected && <a href={`https://drive.google.com/drive/folders/${selected.id}`} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 self-start rounded-xl border border-border bg-background px-3 text-sm font-semibold transition hover:text-teal-700 dark:hover:text-teal-300"><FolderOpen className="h-4 w-4" />Original folder</a>}</div>{selected && <label className="relative mt-6 block"><span className="sr-only">Search papers</span><Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search a course code or paper name" className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-sm outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10" /></label>}{paperQuery.isLoading && <div className="py-16 text-center"><FileText className="mx-auto h-6 w-6 animate-pulse text-teal-700" /><p className="mt-4 font-semibold">Loading direct PDF links…</p><p className="mt-1 text-sm text-muted-foreground">Reading this session from the shared archive.</p></div>}{paperQuery.isError && <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/25 dark:text-amber-100"><p className="font-semibold">This archive session could not be read right now.</p><p className="mt-1">Try the original folder link, or select another session.</p></div>}{paperQuery.data && <div className="mt-5"><p className="mb-3 text-sm text-muted-foreground">{filteredPapers.length} direct PDF {filteredPapers.length === 1 ? "link" : "links"}{query ? ` matching “${query}”` : " available"}</p><div className="grid grid-cols-1 gap-2">{filteredPapers.map(paper => <article key={paper.id} className="flex min-w-0 items-center gap-3 rounded-2xl border border-border bg-muted/25 p-3 transition hover:border-teal-700/25"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-300"><FileText className="h-4 w-4" /></span><p className="min-w-0 flex-1 break-words text-sm font-semibold">{paper.name}</p><div className="flex shrink-0 items-center gap-1"><a href={paper.viewUrl} target="_blank" rel="noreferrer" className="grid h-9 w-9 place-items-center rounded-lg text-teal-700 transition hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-950/35" aria-label={`Open ${paper.name}`}><ExternalLink className="h-4 w-4" /></a><a href={paper.downloadUrl} target="_blank" rel="noreferrer" className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted" aria-label={`Download ${paper.name}`}><Download className="h-4 w-4" /></a></div></article>)}{!filteredPapers.length && <p className="rounded-2xl bg-muted/45 px-5 py-9 text-center text-sm text-muted-foreground">{paperQuery.data.papers.length ? "No paper in this session matches that search." : "No readable PDF papers have been published in this shared session yet. Try the original folder later, or choose another session."}</p>}</div></div>}{!selected && <div className="grid min-h-64 place-items-center rounded-2xl border border-dashed border-border bg-muted/25 p-8 text-center"><div><FolderOpen className="mx-auto h-6 w-6 text-teal-700" /><p className="mt-4 font-semibold">Start with a session</p><p className="mt-1 max-w-sm text-sm leading-6 text-muted-foreground">Select May, November, or a makeup session to get live direct links to every PDF in that folder.</p></div></div>}</section></div></main><AppBottomNav /></div>;
+      <main className="container max-w-xl space-y-4 pt-5 app-bottom-clearance sm:pt-8">
+        <label className="relative block">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+            placeholder="Search subject, course code, year…"
+            className="h-12 w-full rounded-2xl border border-border bg-card pl-10 pr-3 text-sm outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10"
+          />
+        </label>
+
+        {papers ? (
+          <p className="text-xs font-medium text-muted-foreground">
+            {filtered.length.toLocaleString()} paper{filtered.length === 1 ? "" : "s"}
+            {query.trim() ? " matching your search" : " · newest exam sessions first"}
+          </p>
+        ) : null}
+
+        {loadError ? (
+          <p className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-6 text-center text-sm text-rose-900 dark:border-rose-900/50 dark:bg-rose-950/25 dark:text-rose-100">
+            {loadError}
+          </p>
+        ) : !papers ? (
+          <p className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
+            <LoaderCircle className="h-4 w-4 animate-spin" /> Loading paper catalog…
+          </p>
+        ) : filtered.length === 0 ? (
+          <p className="rounded-2xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
+            No papers match that search.
+          </p>
+        ) : (
+          <div className="space-y-5">
+            {groups.map(group => (
+              <section key={group.session}>
+                <h2 className="mb-2 px-0.5 text-sm font-bold text-teal-700 dark:text-teal-300">{group.session}</h2>
+                <ul className="space-y-2">
+                  {group.papers.map(paper => (
+                    <li key={paper.id}>
+                      <a
+                        href={paper.pdfUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex items-start gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-sm transition hover:border-teal-700/25"
+                      >
+                        <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300">
+                          <FileText className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-semibold leading-5 text-foreground">{paper.title}</span>
+                          <span className="mt-0.5 block truncate text-xs text-muted-foreground">{paper.fileName}</span>
+                        </span>
+                        <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
+      </main>
+
+      <AppBottomNav />
+    </div>
+  );
 }
