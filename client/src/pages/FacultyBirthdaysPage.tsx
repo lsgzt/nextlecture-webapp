@@ -7,7 +7,6 @@ import { UniversalSearch } from "@/components/UniversalSearch";
 import { prettyFacultyName } from "@/lib/faculty-directory";
 import {
   birthdayWishFor,
-  formatBirthdayLabel,
   formatShortDay,
   upcomingFacultyBirthdays,
   type FacultyBirthday,
@@ -19,13 +18,15 @@ function HeroCard({ item, fullWidth }: { item: FacultyBirthday; fullWidth?: bool
   const badge =
     item.daysUntil === 0 ? "TODAY" : item.daysUntil === 1 ? "TOMORROW" : `IN ${item.daysUntil} DAYS`;
   const wish = birthdayWishFor(item.member.name);
+  // Fixed width + fixed height so multi-card carousel slides are always equal.
+  const widthClass = fullWidth ? "w-full" : "w-[min(100%,20.5rem)]";
   return (
     <Link
       href={`/faculty?id=${encodeURIComponent(item.member.profile_id)}`}
-      className={`block h-full snap-center shrink-0 ${fullWidth ? "w-full" : "w-[min(100%,20.5rem)]"}`}
+      className={`block shrink-0 snap-center ${widthClass}`}
     >
-      <article className="relative h-full overflow-hidden rounded-3xl border border-teal-700/20 bg-gradient-to-br from-teal-700 via-teal-800 to-amber-900 p-5 text-white shadow-lg shadow-teal-950/20 sm:p-6">
-        <div className="flex items-center gap-2">
+      <article className="relative flex h-[13.75rem] flex-col overflow-hidden rounded-3xl border border-teal-700/20 bg-gradient-to-br from-teal-700 via-teal-800 to-amber-900 p-5 text-white shadow-lg shadow-teal-950/20">
+        <div className="flex shrink-0 items-center gap-2">
           <span className="rounded-full bg-white/20 px-2.5 py-1 text-[0.65rem] font-bold tracking-[0.12em]">
             {badge}
           </span>
@@ -35,16 +36,16 @@ function HeroCard({ item, fullWidth }: { item: FacultyBirthday; fullWidth?: bool
           </span>
           <ChevronRight className="ml-auto h-4 w-4 opacity-80" aria-hidden="true" />
         </div>
-        <div className="mt-5 flex items-center gap-3">
+        <div className="mt-4 flex min-h-0 flex-1 items-center gap-3">
           {item.member.image_url ? (
             <img
               src={item.member.image_url}
               alt=""
-              className="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-white/30"
+              className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-white/30"
               loading="lazy"
             />
           ) : (
-            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-white/15 text-lg font-bold">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white/15 text-base font-bold">
               {name
                 .split(/\s+/)
                 .filter(Boolean)
@@ -53,9 +54,9 @@ function HeroCard({ item, fullWidth }: { item: FacultyBirthday; fullWidth?: bool
                 .join("")}
             </span>
           )}
-          <div className="min-w-0">
-            <h2 className="truncate font-display text-xl font-semibold tracking-[-0.03em] sm:text-2xl">{name}</h2>
-            <p className="mt-0.5 text-sm font-semibold text-teal-100">
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate font-display text-lg font-semibold tracking-[-0.03em] sm:text-xl">{name}</h2>
+            <p className="mt-0.5 truncate text-sm font-semibold text-teal-100">
               Turning {item.turningAge > 0 ? item.turningAge : "—"}
             </p>
             <p className="mt-0.5 truncate text-xs text-white/75">
@@ -64,7 +65,7 @@ function HeroCard({ item, fullWidth }: { item: FacultyBirthday; fullWidth?: bool
             </p>
           </div>
         </div>
-        <p className="mt-5 text-sm italic leading-6 text-white/85">“{wish}”</p>
+        <p className="mt-3 line-clamp-2 shrink-0 text-sm italic leading-5 text-white/85">“{wish}”</p>
       </article>
     </Link>
   );
@@ -134,7 +135,7 @@ export default function FacultyBirthdaysPage() {
       <main className="container max-w-xl space-y-4 pt-5 app-bottom-clearance sm:pt-8">
         {!searching && heroGroup.length > 0 ? (
           <section>
-            <div className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="-mx-1 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {heroGroup.map(item => (
                 <HeroCard key={item.member.profile_id} item={item} fullWidth={heroGroup.length === 1} />
               ))}
