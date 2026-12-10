@@ -1,5 +1,5 @@
 import { ExternalLink, FileText, LoaderCircle, Search } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { AppBottomNav } from "@/components/AppBottomNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -16,15 +16,44 @@ type CatalogPaper = {
   downloadUrl: string;
 };
 
+type IndexedPaper = CatalogPaper & {
+  /** Lowercased original fields joined for phrase search */
+  haystack: string;
+  /** Hyphen/space/underscore stripped for course-code matching (HSMC101 ≡ HSMC-101) */
+  compact: string;
+};
+
 type Catalog = {
   sourceFolderUrl?: string;
   papers: CatalogPaper[];
 };
 
+const PAGE_SIZE = 80;
+const SEARCH_DEBOUNCE_MS = 140;
+
+/** Strip separators so HSMC-101, HSMC_101, HSMC 101, HSMC101 all match. */
+function compactKey(value: string): string {
+  return value.toLowerCase().replace(/[-_.\s·]+/g, "");
+}
+
+function indexPapers(list: CatalogPaper[]): IndexedPaper[] {
+  return list.map(paper => {
+    const title = paper.title ?? "";
+    const fileName = paper.fileName ?? "";
+    const session = paper.session ?? "";
+    const haystack = `${title}\n${fileName}\n${session}`.toLowerCase();
+    const compact = compactKey(`${title} ${fileName} ${session}`);
+    return { ...paper, haystack, compact };
+  });
+}
+
 export default function PreviousPapersPage() {
+  const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
-  const [papers, setPapers] = useState<CatalogPaper[] | null>(null);
+  const [papers, setPapers] = useState<IndexedPaper[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -33,7 +62,7 @@ export default function PreviousPapersPage() {
         if (cancelled) return;
         const data = (mod as { default?: Catalog } & Catalog).default ?? (mod as Catalog);
         const list = Array.isArray(data.papers) ? data.papers : [];
-        setPapers(list);
+        setPapers(indexPapers(list));
       })
       .catch(() => {
         if (!cancelled) setLoadError("Could not load the paper catalog on this device.");
@@ -43,33 +72,61 @@ export default function PreviousPapersPage() {
     };
   }, []);
 
+  // Debounce search so we don't re-filter 11k rows on every keystroke
+  const onSearchChange = useCallback((value: string) => {
+    setInput(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      setQuery(value);
+      setVisibleCount(PAGE_SIZE);
+    }, SEARCH_DEBOUNCE_MS);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, []);
+
   const filtered = useMemo(() => {
     if (!papers) return [];
-    const q = query.trim().toLowerCase();
-    if (!q) return papers;
-    return papers.filter(
-      paper =>
-        paper.title.toLowerCase().includes(q) ||
-        paper.fileName.toLowerCase().includes(q) ||
-        paper.session.toLowerCase().includes(q)
-    );
+    const raw = query.trim().toLowerCase();
+    if (!raw) return papers;
+
+    const tokens = raw.split(/\s+/).filter(Boolean);
+    const compactQuery = compactKey(raw);
+
+    return papers.filter(paper => {
+      // Phrase / multi-word match on original text (sessions, titles)
+      if (tokens.every(token => paper.haystack.includes(token))) return true;
+      // Course-code style: ignore hyphens/spaces (HSMC101 ↔ HSMC-101)
+      if (compactQuery.length >= 2 && paper.compact.includes(compactQuery)) return true;
+      return false;
+    });
   }, [papers, query]);
 
-  /** Group consecutive papers by session for the unfiltered (or filtered) list. */
+  /** Group only the slice we will render — avoids walking the full match set for UI. */
+  const visiblePapers = useMemo(
+    () => filtered.slice(0, visibleCount),
+    [filtered, visibleCount]
+  );
+
   const groups = useMemo(() => {
-    const map = new Map<string, CatalogPaper[]>();
-    for (const paper of filtered) {
-      const list = map.get(paper.session) ?? [];
-      list.push(paper);
-      map.set(paper.session, list);
-    }
-    // Preserve catalog order: first appearance of session in filtered list
+    const map = new Map<string, IndexedPaper[]>();
     const order: string[] = [];
-    for (const paper of filtered) {
-      if (!order.includes(paper.session)) order.push(paper.session);
+    for (const paper of visiblePapers) {
+      let list = map.get(paper.session);
+      if (!list) {
+        list = [];
+        map.set(paper.session, list);
+        order.push(paper.session);
+      }
+      list.push(paper);
     }
-    return order.map(session => ({ session, papers: map.get(session) ?? [] }));
-  }, [filtered]);
+    return order.map(session => ({ session, papers: map.get(session)! }));
+  }, [visiblePapers]);
+
+  const hasMore = visibleCount < filtered.length;
 
   return (
     <div className="min-h-screen bg-[#f7f8f6] text-foreground dark:bg-[#101917]">
@@ -103,9 +160,12 @@ export default function PreviousPapersPage() {
         <label className="relative block">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
-            value={query}
-            onChange={event => setQuery(event.target.value)}
+            value={input}
+            onChange={event => onSearchChange(event.target.value)}
             placeholder="Search subject, course code, year…"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
             className="h-12 w-full rounded-2xl border border-border bg-card pl-10 pr-3 text-sm outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10"
           />
         </label>
@@ -113,7 +173,9 @@ export default function PreviousPapersPage() {
         {papers ? (
           <p className="text-xs font-medium text-muted-foreground">
             {filtered.length.toLocaleString()} paper{filtered.length === 1 ? "" : "s"}
-            {query.trim() ? " matching your search" : " · newest exam sessions first"}
+            {query.trim()
+              ? ` matching · showing ${Math.min(visibleCount, filtered.length).toLocaleString()}`
+              : " · newest exam sessions first"}
           </p>
         ) : null}
 
@@ -157,6 +219,16 @@ export default function PreviousPapersPage() {
                 </ul>
               </section>
             ))}
+
+            {hasMore ? (
+              <button
+                type="button"
+                onClick={() => setVisibleCount(count => count + PAGE_SIZE)}
+                className="flex h-12 w-full items-center justify-center rounded-2xl border border-border bg-card text-sm font-semibold text-teal-800 transition hover:border-teal-700/30 dark:text-teal-200"
+              >
+                Show more ({(filtered.length - visibleCount).toLocaleString()} left)
+              </button>
+            ) : null}
           </div>
         )}
       </main>
