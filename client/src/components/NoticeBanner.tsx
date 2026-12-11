@@ -80,28 +80,30 @@ export function NoticeBanner({
     if (!scroller || !activeNotices.length) return;
     if (!autoAdvanceRef.current) return;
     autoAdvanceRef.current = false;
-    scroller.scrollTo({
-      left: activeIndex * (scroller.clientWidth + 12),
-      behavior: "smooth",
-    });
+    const child = scroller.children[activeIndex] as HTMLElement | undefined;
+    if (child) {
+      scroller.scrollTo({ left: child.offsetLeft, behavior: "smooth" });
+    }
   }, [activeIndex, activeNotices.length]);
 
-  if (!activeNotices.length) return null;
+  if (activeNotices.length === 0) return null;
 
   return (
     <>
-      <section className={className} aria-label="New official GNDEC notices">
+      <section className={className}>
         <div
           ref={scrollerRef}
-          className="flex snap-x snap-mandatory items-start gap-3 overflow-x-auto overscroll-x-contain rounded-[1.5rem] scroll-smooth scrollbar-none touch-pan-x"
-          onScroll={event => {
-            const element = event.currentTarget;
-            const width = element.clientWidth + 12;
-            const nextIndex = Math.round(element.scrollLeft / width);
+          className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          onScroll={() => {
+            const scroller = scrollerRef.current;
+            if (!scroller || autoAdvanceRef.current) return;
+            const nextIndex = Math.round(
+              scroller.scrollLeft / Math.max(1, scroller.clientWidth)
+            );
             if (
-              nextIndex !== activeIndex &&
               nextIndex >= 0 &&
-              nextIndex < activeNotices.length
+              nextIndex < activeNotices.length &&
+              nextIndex !== activeIndex
             )
               setActiveIndex(nextIndex);
           }}
@@ -112,38 +114,50 @@ export function NoticeBanner({
               type="button"
               onClick={() => setSelectedNotice(notice)}
               aria-label={`Read full notice: ${notice.title}`}
-              className="group relative flex min-h-40 w-full shrink-0 snap-center items-center gap-3 overflow-hidden rounded-[1.5rem] border border-amber-400/70 bg-amber-700 px-5 py-5 text-left text-amber-50 shadow-lg shadow-amber-950/15 transition hover:bg-amber-800 active:scale-[0.995] dark:border-amber-500/45 dark:bg-amber-900/80 dark:text-amber-50 dark:hover:bg-amber-900"
+              className="group relative flex min-h-[5.75rem] w-full shrink-0 snap-center items-center gap-3.5 overflow-hidden rounded-2xl border border-border/80 bg-card/90 px-4 py-3.5 text-left shadow-sm shadow-black/[0.04] ring-1 ring-inset ring-white/5 transition hover:border-teal-600/25 hover:shadow-md hover:shadow-teal-950/5 active:scale-[0.995] dark:bg-card/80 dark:shadow-black/20"
             >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-amber-500/30 text-amber-100 dark:bg-amber-500/25">
-                <Megaphone className="h-5 w-5" aria-hidden="true" />
+              {/* soft accent glow */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-6 -top-8 h-24 w-24 rounded-full bg-teal-500/15 blur-2xl dark:bg-teal-400/10"
+              />
+              <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-sm shadow-teal-900/30">
+                <Megaphone className="h-4.5 w-4.5" aria-hidden="true" />
               </span>
-              <span className="min-w-0 flex-1 pr-2">
-                <span className="block text-[0.68rem] font-bold uppercase tracking-[0.15em] text-amber-100/85">
+              <span className="relative min-w-0 flex-1 pr-1">
+                <span className="inline-flex items-center gap-1.5 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-teal-700 dark:text-teal-300">
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-teal-500 shadow-[0_0_0_3px] shadow-teal-500/25" />
                   New · {notice.source || "GNDEC"}
                 </span>
-                <span className="mt-1 block max-h-[3.5rem] overflow-hidden text-lg font-bold leading-7 tracking-[-0.02em] sm:text-xl">
+                <span className="mt-1 block truncate text-[0.95rem] font-semibold leading-5 tracking-[-0.02em] text-foreground">
                   {compactNoticeTitle(notice.title)}
                 </span>
-                <span className="mt-1.5 block text-sm text-amber-100/85">
-                  Tap to open official notice
+                <span className="mt-0.5 block text-xs text-muted-foreground">
+                  Official campus notice
                 </span>
               </span>
-              <ChevronRight
-                className="h-6 w-6 shrink-0 text-amber-100 transition-transform group-hover:translate-x-1"
-                aria-hidden="true"
-              />
+              <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full bg-muted/70 text-muted-foreground transition group-hover:bg-teal-50 group-hover:text-teal-700 dark:group-hover:bg-teal-950/50 dark:group-hover:text-teal-300">
+                <ChevronRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </span>
             </button>
           ))}
         </div>
         {activeNotices.length > 1 && (
           <div
-            className="mt-2 flex justify-center gap-1.5"
+            className="mt-2.5 flex justify-center gap-1.5"
             aria-label={`${activeIndex + 1} of ${activeNotices.length} notices`}
           >
             {activeNotices.map((notice, index) => (
               <span
                 key={notice.id}
-                className={`h-1.5 w-10 rounded-full transition-colors ${index === activeIndex ? "bg-teal-500 dark:bg-teal-400" : "bg-muted"}`}
+                className={`h-1 rounded-full transition-all duration-300 ${
+                  index === activeIndex
+                    ? "w-5 bg-teal-600 dark:bg-teal-400"
+                    : "w-1.5 bg-muted-foreground/30"
+                }`}
               />
             ))}
           </div>
