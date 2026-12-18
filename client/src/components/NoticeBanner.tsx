@@ -114,29 +114,29 @@ export function NoticeBanner({
               type="button"
               onClick={() => setSelectedNotice(notice)}
               aria-label={`Read full notice: ${notice.title}`}
-              className="group relative flex min-h-[5.75rem] w-full shrink-0 snap-center items-center gap-3.5 overflow-hidden rounded-2xl border border-border/80 bg-card/90 px-4 py-3.5 text-left shadow-sm shadow-black/[0.04] ring-1 ring-inset ring-white/5 transition hover:border-teal-600/25 hover:shadow-md hover:shadow-teal-950/5 active:scale-[0.995] dark:bg-card/80 dark:shadow-black/20"
+              className="group relative flex min-h-[5.75rem] w-full shrink-0 snap-center items-center gap-3.5 overflow-hidden rounded-2xl border border-[#EAD9BC] bg-[#FFF1DE] px-4 py-3.5 text-left shadow-sm transition hover:border-[#DBB877] hover:shadow-md active:scale-[0.995] dark:border-[#7A5608] dark:bg-[#6B4708] dark:shadow-black/20 dark:hover:border-[#9A6E14]"
             >
-              {/* soft accent glow */}
+              {/* soft accent glow — Android banner amber (PremiumUi.kt) */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -left-6 -top-8 h-24 w-24 rounded-full bg-teal-500/15 blur-2xl dark:bg-teal-400/10"
+                className="pointer-events-none absolute -left-6 -top-8 h-24 w-24 rounded-full bg-[#F2B95C]/30 blur-2xl dark:bg-[#FFC766]/10"
               />
-              <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-sm shadow-teal-900/30">
+              <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#A35A00]/15 text-[#A35A00] dark:bg-[#FFC766]/15 dark:text-[#FFC766]">
                 <Megaphone className="h-4.5 w-4.5" aria-hidden="true" />
               </span>
               <span className="relative min-w-0 flex-1 pr-1">
-                <span className="inline-flex items-center gap-1.5 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-teal-700 dark:text-teal-300">
-                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-teal-500 shadow-[0_0_0_3px] shadow-teal-500/25" />
+                <span className="inline-flex items-center gap-1.5 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-[#A35A00] dark:text-[#FFC766]">
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#A35A00] shadow-[0_0_0_3px_rgba(163,90,0,0.22)] dark:bg-[#FFC766] dark:shadow-[0_0_0_3px_rgba(255,199,102,0.25)]" />
                   New · {notice.source || "GNDEC"}
                 </span>
-                <span className="mt-1 block truncate text-[0.95rem] font-semibold leading-5 tracking-[-0.02em] text-foreground">
+                <span className="mt-1 block truncate text-[0.95rem] font-semibold leading-5 tracking-[-0.02em] text-[#4A2E05] dark:text-[#FFE9BE]">
                   {compactNoticeTitle(notice.title)}
                 </span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">
+                <span className="mt-0.5 block text-xs text-[#8C7346] dark:text-[#E3C57F]">
                   Official campus notice
                 </span>
               </span>
-              <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full bg-muted/70 text-muted-foreground transition group-hover:bg-teal-50 group-hover:text-teal-700 dark:group-hover:bg-teal-950/50 dark:group-hover:text-teal-300">
+              <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#A35A00]/10 text-[#A35A00] transition group-hover:bg-[#A35A00]/20 dark:bg-white/10 dark:text-[#FFC766] dark:group-hover:bg-white/20">
                 <ChevronRight
                   className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
                   aria-hidden="true"
@@ -155,8 +155,8 @@ export function NoticeBanner({
                 key={notice.id}
                 className={`h-1 rounded-full transition-all duration-300 ${
                   index === activeIndex
-                    ? "w-5 bg-teal-600 dark:bg-teal-400"
-                    : "w-1.5 bg-muted-foreground/30"
+                    ? "w-5 bg-[#A35A00] dark:bg-[#FFC766]"
+                    : "w-1.5 bg-[#A35A00]/25 dark:bg-[#FFC766]/30"
                 }`}
               />
             ))}

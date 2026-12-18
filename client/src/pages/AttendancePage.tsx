@@ -325,7 +325,6 @@ export default function AttendancePage() {
             <div className="mb-5 grid grid-cols-2 gap-2.5" role="group" aria-label="Attendance semester">
               {SEMESTERS.map(semester => {
                 const isSelected = semester.label === selectedSemester.label;
-                const isCurrent = semester.label === currentSemester(today).label;
                 return (
                   <button
                     key={semester.label}
@@ -334,13 +333,8 @@ export default function AttendancePage() {
                     aria-pressed={isSelected}
                     className={`rounded-2xl border px-4 py-3 text-left transition ${isSelected ? "border-teal-600 bg-teal-50 dark:border-teal-500 dark:bg-teal-950/40" : "border-border bg-card hover:border-teal-400 dark:hover:border-teal-700"}`}
                   >
-                    <span className="flex items-center gap-2 text-sm font-bold">
+                    <span className="block text-sm font-bold">
                       {semester.label}
-                      {isCurrent && (
-                        <span className="rounded-full bg-teal-600 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide text-white">
-                          Current
-                        </span>
-                      )}
                     </span>
                     <span className="mt-0.5 block text-xs text-muted-foreground">
                       {semester.start ? "From 07 Jan 2027" : "Up to 06 Jan 2027"}
