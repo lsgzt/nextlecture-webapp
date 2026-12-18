@@ -82,7 +82,7 @@ export default function FriendsPage() {
         </div>
       </header>
 
-      <main className="container max-w-xl space-y-5 pt-6 app-bottom-clearance sm:pt-9">
+      <main className="container grid max-w-[80rem] items-start gap-5 pt-6 app-bottom-clearance sm:pt-9 lg:grid-cols-[minmax(0,1fr)_26rem] lg:pt-10">
         <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/45 dark:text-teal-300">
@@ -123,7 +123,7 @@ export default function FriendsPage() {
           )}
         </section>
 
-        <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
+        <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6 lg:sticky lg:top-24">
           <div className="flex items-center gap-3">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/45 dark:text-teal-300">
               <UserPlus className="h-4 w-4" aria-hidden="true" />

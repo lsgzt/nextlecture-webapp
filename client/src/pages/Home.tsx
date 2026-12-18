@@ -1,10 +1,21 @@
 import { BRAND_LOGO_URL } from "@shared/config";
-import { ArrowRight, BellRing, BookOpenCheck, CalendarDays, ChevronDown, CircleCheck, ExternalLink, FileText, MapPin, Moon, Sparkles, Sun, UsersRound } from "lucide-react";
+import { ArrowRight, BellRing, BookOpenCheck, CalendarDays, ChevronDown, CircleCheck, ClipboardCheck, DoorOpen, ExternalLink, FileText, MapPin, Megaphone, Moon, Smartphone, Sparkles, Sun, UserPlus, UsersRound } from "lucide-react";
 import { Link } from "wouter";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 
 const problemSteps = ["Find department", "Find branch", "Find section", "Find the right day", "Find the time and room"];
+
+const tools = [
+  { href: "/app", title: "Timetable", description: "Your next lecture — subject, room and teacher at a glance.", Icon: CalendarDays },
+  { href: "/vacant-rooms", title: "Vacant rooms", description: "Which rooms are free right now, slot by slot.", Icon: DoorOpen },
+  { href: "/attendance", title: "Attendance", description: "Subject-wise percentages and your personal target.", Icon: ClipboardCheck },
+  { href: "/campus", title: "Notices & holidays", description: "The official GNDEC notice feed and holiday list.", Icon: Megaphone },
+  { href: "/syllabus", title: "Syllabus AI", description: "Ask the official syllabus PDF anything, instantly.", Icon: Sparkles },
+  { href: "/papers", title: "Previous papers", description: "11,000+ past papers, searchable by code or subject.", Icon: FileText },
+  { href: "/faculty", title: "Faculty directory", description: "Teacher profiles, contacts and live timetables.", Icon: UsersRound },
+  { href: "/friends", title: "Friends", description: "See when classmates in other sections are free.", Icon: UserPlus },
+] as const;
 
 export default function Home() {
   return (
@@ -24,6 +35,9 @@ export default function Home() {
           <a className="hidden text-sm font-medium text-muted-foreground transition hover:text-foreground lg:inline-flex" href="#story">Why it exists</a>
           <Link href="/papers" className="hidden text-sm font-semibold text-muted-foreground transition hover:text-teal-700 sm:inline-flex dark:hover:text-teal-300">Previous papers</Link>
           <Link href="/syllabus" className="hidden text-sm font-semibold text-teal-700 transition hover:text-teal-950 sm:inline-flex dark:text-teal-300 dark:hover:text-white">Syllabus AI</Link>
+          <Link href="/campus" className="hidden text-sm font-semibold text-muted-foreground transition hover:text-teal-700 lg:inline-flex dark:hover:text-teal-300">Notices</Link>
+          <Link href="/vacant-rooms" className="hidden text-sm font-semibold text-muted-foreground transition hover:text-teal-700 lg:inline-flex dark:hover:text-teal-300">Vacant rooms</Link>
+          <Link href="/attendance" className="hidden text-sm font-semibold text-muted-foreground transition hover:text-teal-700 lg:inline-flex dark:hover:text-teal-300">Attendance</Link>
           <ThemeToggle />
           <Link href="/app" className="rounded-full bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-teal-800/20 transition hover:bg-teal-800 active:scale-[0.97] sm:px-5">
             Open app
@@ -39,26 +53,39 @@ export default function Home() {
           <div className="container grid items-center gap-12 pb-15 pt-8 sm:pb-20 sm:pt-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:pb-26 lg:pt-12">
             <div className="relative z-10 max-w-2xl">
               <p className="eyebrow"><span className="h-1.5 w-1.5 rounded-full bg-teal-600" /> MADE FOR GNDEC STUDENTS</p>
-              <h1 className="mt-5 max-w-xl font-display text-[2.85rem] font-semibold leading-[0.99] tracking-[-0.06em] text-balance text-foreground sm:text-6xl lg:text-[4.35rem]">
+              <h1 className="mt-5 max-w-xl font-display text-[2.85rem] font-semibold leading-[0.99] tracking-[-0.06em] text-balance text-foreground sm:text-6xl lg:text-[4.9rem] xl:text-[5.6rem]">
                 Never miss your<br className="hidden sm:block" /> next lecture.
               </h1>
               <p className="mt-6 max-w-lg text-lg leading-8 text-muted-foreground sm:text-xl">
                 See what’s next, where to go, and who’s teaching — without digging through the college timetable.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Link href="/app" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 text-base font-semibold text-white shadow-lg shadow-teal-900/15 transition hover:-translate-y-0.5 hover:bg-teal-800 active:scale-[0.97]">
-                  Open Web App <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <Link href="/download" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 text-base font-semibold text-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-teal-700/30 hover:text-teal-700 active:scale-[0.97] dark:hover:text-teal-300">
-                  Android App
-                </Link>
-                <Link href="/syllabus" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-5 text-base font-semibold text-teal-800 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-400 hover:bg-teal-100 active:scale-[0.97] dark:border-teal-900 dark:bg-teal-950/35 dark:text-teal-200">Ask Syllabus AI <Sparkles className="h-4 w-4" aria-hidden="true" /></Link>
-                <Link href="/papers" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 text-base font-semibold text-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-teal-700/30 hover:text-teal-700 active:scale-[0.97] dark:hover:text-teal-300">Previous papers <FileText className="h-4 w-4" aria-hidden="true" /></Link>
+              <div className="mt-8 flex flex-col gap-3">
+                <div className="flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center">
+                  <Link href="/app" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-teal-700 px-6 text-base font-semibold text-white shadow-lg shadow-teal-900/15 transition hover:-translate-y-0.5 hover:bg-teal-800 active:scale-[0.97]">
+                    Open Web App <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                  <Link href="/download" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-6 text-base font-semibold text-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-teal-700/30 hover:text-teal-700 active:scale-[0.97] dark:hover:text-teal-300">
+                    <Smartphone className="h-4 w-4" aria-hidden="true" /> Android App
+                  </Link>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Link href="/syllabus" className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-teal-200 bg-teal-50 px-4 text-sm font-semibold text-teal-800 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-400 hover:bg-teal-100 active:scale-[0.97] dark:border-teal-900 dark:bg-teal-950/35 dark:text-teal-200"><Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Ask Syllabus AI</Link>
+                  <Link href="/papers" className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-teal-700/30 hover:text-teal-700 active:scale-[0.97] dark:hover:text-teal-300"><FileText className="h-3.5 w-3.5" aria-hidden="true" /> Previous papers</Link>
+                </div>
               </div>
               <p className="mt-4 text-sm text-muted-foreground">Fast timetable access for every phone. For timely reminders, use the Android app.</p>
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-muted-foreground">
+                <span>All GNDEC groups</span>
+                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-teal-500" />
+                <span>11,000+ previous papers</span>
+                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-teal-500" />
+                <span>Vacant rooms &amp; notices</span>
+                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-teal-500" />
+                <span>Works offline</span>
+              </div>
             </div>
 
-            <div className="relative mx-auto w-full max-w-[630px] lg:ml-auto">
+            <div className="relative mx-auto w-full max-w-[630px] lg:ml-auto xl:max-w-[700px]">
               <div className="absolute -right-8 top-10 -z-10 h-64 w-64 rounded-full bg-teal-200/35 blur-3xl dark:bg-teal-900/25" />
               <div className="preview-shell rounded-[2rem] border border-stone-200 bg-[#fcfcfa] p-3 shadow-2xl shadow-stone-950/10 dark:border-white/10 dark:bg-[#17211f] dark:shadow-black/30 sm:p-5">
                 <div className="mb-5 flex items-center justify-between px-1">
@@ -122,6 +149,24 @@ export default function Home() {
                 {["Select your group", "See your next lecture", "Go to class"].map((step, index) => <div key={step}><p className="flex items-center gap-3 rounded-xl bg-white px-4 py-3.5 text-sm font-semibold text-teal-950 shadow-sm dark:bg-teal-950/45 dark:text-teal-100"><CircleCheck className="h-4 w-4 text-teal-600 dark:text-teal-300" />{step}</p>{index < 2 && <ChevronDown className="mx-auto my-1 h-4 w-4 text-teal-500" aria-hidden="true" />}</div>)}
               </div>
             </article>
+          </div>
+        </section>
+
+        <section className="container pb-18 sm:pb-24">
+          <div className="mb-10 max-w-2xl">
+            <p className="eyebrow">EVERYTHING ON CAMPUS</p>
+            <h2 className="mt-4 font-display text-4xl font-semibold tracking-[-0.055em] sm:text-5xl">One tap from your whole college day.</h2>
+            <p className="mt-4 text-lg leading-8 text-muted-foreground">Timetable, rooms, notices, attendance, syllabus and papers — every tool a GNDEC student opens each week, in one calm place.</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {tools.map(({ href, title, description, Icon }) => (
+              <Link key={href} href={href} className="nl-card-hover group rounded-3xl border border-border bg-card p-6 shadow-sm">
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-teal-50 text-teal-700 dark:bg-teal-950/45 dark:text-teal-300"><Icon className="h-5 w-5" aria-hidden="true" /></span>
+                <h3 className="mt-5 font-display text-xl font-semibold tracking-[-0.04em]">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-teal-700 dark:text-teal-300">Open <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" /></span>
+              </Link>
+            ))}
           </div>
         </section>
 

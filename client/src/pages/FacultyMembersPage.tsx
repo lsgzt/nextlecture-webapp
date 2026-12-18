@@ -342,11 +342,11 @@ export default function FacultyMembersPage() {
         </div>
       </header>
 
-      <main className="container max-w-5xl pt-5 app-bottom-clearance">
+      <main className="container max-w-[80rem] pt-5 app-bottom-clearance lg:pt-7">
         {!member && (
           <section>
             <p className="eyebrow">GNDEC COLLEGE DIRECTORY</p>
-            <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.055em] sm:text-4xl">Faculty members</h1>
+            <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.055em] sm:text-4xl lg:text-[2.8rem]">Faculty members</h1>
             <p className="mt-1.5 text-sm text-muted-foreground">
               {FACULTY_MEMBERS.length} teachers · {FACULTY_DEPARTMENTS.length} departments — profiles, contacts and live timetables.
             </p>
@@ -401,7 +401,7 @@ export default function FacultyMembersPage() {
                     )}
                     {/* grid-cols-1 = minmax(0,1fr): lets truncated rows shrink below
                         their max-content width instead of forcing the page wide. */}
-                    <div className="grid grid-cols-1 gap-2">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
                       {group.members.map(item => (
                         <FacultyRow key={item.profile_id} member={item} pinned={isPinnedFaculty(item)} onOpen={() => openMember(item.profile_id)} />
                       ))}

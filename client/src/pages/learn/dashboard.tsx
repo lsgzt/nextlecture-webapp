@@ -227,7 +227,7 @@ export function Dashboard() {
                 </Link>
               }
             />
-            <StaggerGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <StaggerGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {videos!.slice(0, 6).map((video, index) => (
                 <StaggerItem key={video.id}>
                   <VideoCard video={video} index={index + 1} />
@@ -247,7 +247,7 @@ export function Dashboard() {
                 </Link>
               }
             />
-            <StaggerGrid className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <StaggerGrid className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {courses!.slice(0, 3).map((course, index) => (
                 <StaggerItem key={course.id}>
                   <CourseCard course={course} index={index + 1} />

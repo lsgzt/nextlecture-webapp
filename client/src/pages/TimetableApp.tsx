@@ -87,13 +87,6 @@ function greetingForHour(date: Date) {
   return "Good evening";
 }
 
-function localIsoDate(date = new Date()) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 function isHalfDayCategory(category: string) {
   return category.toLowerCase().includes("half");
 }
@@ -682,7 +675,7 @@ export default function TimetableApp() {
         </div>
       </header>
 
-      <main className="container max-w-5xl pt-4 app-bottom-clearance sm:pt-5">
+      <main className="container max-w-[80rem] pt-4 app-bottom-clearance sm:pt-5 lg:pt-7">
         {!isOnline && (
           <div className="mb-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/25 dark:text-amber-100">
             <CloudOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -734,7 +727,7 @@ export default function TimetableApp() {
             <section className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div className="min-w-0">
                 <p className="eyebrow">{dateLabel.toUpperCase()}</p>
-                <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.055em] sm:text-4xl">
+                <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.055em] sm:text-4xl lg:text-[2.9rem]">
                   {greetingForHour(now)}{firstName ? `, ${firstName}` : ""}.
                 </h1>
                 <div className="mt-2">
@@ -783,7 +776,7 @@ export default function TimetableApp() {
                 </div>
               </section>
             ) : examModeActive && examTimeline?.featured ? (
-              <section className="nl-enter mb-4 rounded-[1.5rem] bg-violet-700 p-4 text-white shadow-xl shadow-violet-950/15 sm:rounded-[1.75rem] sm:p-6">
+              <section className="nl-enter mb-4 rounded-[1.5rem] bg-violet-700 p-4 text-white shadow-xl shadow-violet-950/15 sm:rounded-[1.75rem] sm:p-6 lg:p-8">
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-[0.68rem] font-bold tracking-[0.15em] text-violet-100">
                     {examTimeline.featured.phase === "ongoing" ? "EXAM ONGOING" : examTimeline.featured.phase === "today" ? "NEXT EXAM TODAY" : "UPCOMING EXAM"}
@@ -833,7 +826,7 @@ export default function TimetableApp() {
                 <p className="mx-auto mt-1.5 max-w-sm text-sm leading-6 text-muted-foreground">The date sheet could not be read. Check the announcement card below for the published schedule.</p>
               </section>
             ) : next ? (
-              <section className="nl-enter mb-4 rounded-[1.5rem] bg-teal-700 p-4 text-white shadow-xl shadow-teal-950/15 sm:rounded-[1.75rem] sm:p-6">
+              <section className="nl-enter mb-4 rounded-[1.5rem] bg-teal-700 p-4 text-white shadow-xl shadow-teal-950/15 sm:rounded-[1.75rem] sm:p-6 lg:p-8">
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-[0.68rem] font-bold tracking-[0.15em] text-teal-100">{next.phase === "current" ? "HAPPENING NOW" : "NEXT LECTURE"}</p>
                   <span className={`rounded-full bg-white/13 px-2.5 py-1 text-xs font-semibold ${next.phase !== "current" && next.dayOffset === 0 ? "text-orange-300" : "text-teal-50"}`}>
@@ -844,7 +837,7 @@ export default function TimetableApp() {
                         : getDayLabel(next.dayOffset, now)}
                   </span>
                 </div>
-                <h2 className="mt-3.5 font-display text-[1.65rem] font-semibold leading-none tracking-[-0.055em] sm:text-3xl">{next.lecture.subject}</h2>
+                <h2 className="mt-3.5 font-display text-[1.65rem] font-semibold leading-none tracking-[-0.055em] sm:text-3xl lg:text-4xl">{next.lecture.subject}</h2>
                 <div className="mt-2.5 flex flex-wrap items-center gap-2">
                   {heroTypeLabel && heroTypeStyle && <span className={`rounded-full px-2.5 py-1 text-[0.66rem] font-bold tracking-wide ${heroTypeStyle.chipOnTeal}`}>{heroTypeLabel}</span>}
                   <p className="text-sm font-semibold text-teal-100/90">{next.phase === "current" ? "Now" : getDayLabel(next.dayOffset, now)} · <CompactRange startTime={next.lecture.startTime} endTime={next.lecture.endTime} /></p>
@@ -868,7 +861,7 @@ export default function TimetableApp() {
             <DailyQuoteStrip className="mb-4" />
 
             {/* Schedule: today / tomorrow / full week, color-coded by lecture type. */}
-            <section className="mb-4 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6">
+            <section className="mb-4 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6 lg:p-7">
               <div className="flex flex-col gap-3.5 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-center gap-3">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/45 dark:text-teal-300">
@@ -929,7 +922,7 @@ export default function TimetableApp() {
                       <p className="mt-1 text-sm text-muted-foreground">Check the full sheet on Home or another day tab.</p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 gap-2.5">
+                    <div className="grid grid-cols-1 gap-2.5 xl:grid-cols-2">
                       {examsForView.map((exam, i) => (
                         <article
                           key={`${exam.date}-${exam.subject}-${exam.startMinutes}-${i}`}
@@ -965,7 +958,7 @@ export default function TimetableApp() {
                   ) : !hasLectureItems ? (
                     <FreeDayCard whenLabel={scheduleView === "today" ? "today" : "tomorrow"} />
                   ) : (
-                    <div className="grid grid-cols-1 gap-2.5">
+                    <div className="grid grid-cols-1 gap-2.5 xl:grid-cols-2">
                       {earlyFriendParts.length > 0 ? (
                         <FriendRichText
                           parts={earlyFriendParts}
@@ -1006,13 +999,13 @@ export default function TimetableApp() {
                   )}
                 </div>
               ) : (
-                <div className="mt-4 space-y-3">
+                <div className="mt-4 grid items-start gap-3 lg:grid-cols-2 xl:grid-cols-3">
                   {(() => {
                     const weekLectures = DAY_ORDER.flatMap(day => getLecturesForDay(displayTimetable, day));
                     const weekCount = weekLectures.length;
                     return (
                       <>
-                        <div className="flex items-center gap-3 rounded-2xl border border-border bg-muted/35 px-4 py-3">
+                        <div className="flex items-center gap-3 rounded-2xl border border-border bg-muted/35 px-4 py-3 lg:col-span-2 xl:col-span-3">
                           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal-100 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300">
                             <CalendarDays className="h-4 w-4" aria-hidden="true" />
                           </span>
@@ -1022,7 +1015,7 @@ export default function TimetableApp() {
                             <p className="text-xs text-muted-foreground">Monday to Friday</p>
                           </div>
                         </div>
-                        <div className="px-1">
+                        <div className="px-1 lg:col-span-2 xl:col-span-3">
                           <TypeLegend lectures={weekLectures} />
                         </div>
                       </>

@@ -62,11 +62,17 @@ export default function DownloadPage() {
           <Link href="/app" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-teal-50 hover:text-teal-700 dark:hover:bg-teal-950/40 dark:hover:text-teal-300 sm:inline-flex">
             Web App
           </Link>
+          <Link href="/papers" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-teal-50 hover:text-teal-700 dark:hover:bg-teal-950/40 dark:hover:text-teal-300 lg:inline-flex">
+            Previous papers
+          </Link>
+          <Link href="/syllabus" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-teal-50 hover:text-teal-700 dark:hover:bg-teal-950/40 dark:hover:text-teal-300 lg:inline-flex">
+            Syllabus AI
+          </Link>
           <ThemeToggle />
         </nav>
       </header>
 
-      <main className="container max-w-3xl pb-16 pt-6 sm:pt-10">
+      <main className="container max-w-[80rem] pb-16 pt-6 sm:pt-10 lg:pt-12">
         <AnnouncementBanner className="mb-6" />
 
         {/* App store style hero card */}
@@ -115,7 +121,7 @@ export default function DownloadPage() {
           <p className="mt-3 max-w-xl text-base leading-7 text-muted-foreground">
             The Android app goes beyond the web timetable — reminders, rooms, notices, attendance, and Syllabus AI on your phone.
           </p>
-          <ul className="mt-7 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((feature, index) => {
               const Icon = featureIcons[index] ?? Sparkles;
               return (

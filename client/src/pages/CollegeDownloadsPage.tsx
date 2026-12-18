@@ -58,7 +58,7 @@ export default function CollegeDownloadsPage() {
         </div>
       </header>
 
-      <main className="container max-w-xl space-y-4 pt-6 app-bottom-clearance sm:pt-9">
+      <main className="container max-w-[80rem] space-y-4 pt-6 app-bottom-clearance sm:pt-9 lg:pt-10">
         <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/45 dark:text-teal-300">
@@ -103,14 +103,14 @@ export default function CollegeDownloadsPage() {
             No forms match that search.
           </p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map(link => (
               <li key={link.url}>
                 <a
                   href={link.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-sm transition hover:border-teal-700/25 sm:p-4"
+                  className="nl-card-hover flex h-full items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-sm transition hover:border-teal-700/25 sm:p-4"
                 >
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-muted/60 text-teal-700 dark:text-teal-300">
                     <FileDown className="h-4 w-4" aria-hidden="true" />

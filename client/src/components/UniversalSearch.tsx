@@ -235,7 +235,7 @@ export function UniversalSearch({
         onOpenChange={next => (next ? setOpen(true) : close())}
         title="Universal search"
         description="Search lectures, rooms, notices, holidays, papers and pages"
-        className="nl-search sm:max-w-xl"
+        className="nl-search sm:max-w-2xl"
       >
         <CommandInput
           value={query}
