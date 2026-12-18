@@ -213,7 +213,7 @@ function TeacherDetail({ id }: { id: string }) {
                 </span>
               </div>
             </Reveal>
-            <StaggerGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <StaggerGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {group.videos.map((video, index) => (
                 <StaggerItem key={video.id}>
                   <VideoCard video={video} index={index + 1} />

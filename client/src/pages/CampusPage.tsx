@@ -36,7 +36,7 @@ function NoticeCard({ notice, onOpen }: { notice: CampusNotice; onOpen: (notice:
       type="button"
       onClick={() => onOpen(notice)}
       aria-label={`Read full notice: ${notice.title}`}
-      className="flex items-start gap-3 rounded-2xl border border-border bg-card px-4 py-3.5 text-left shadow-sm transition hover:border-teal-300 hover:bg-teal-50/40 active:scale-[0.995] dark:hover:border-teal-800 dark:hover:bg-teal-950/25"
+      className="nl-card-hover flex items-start gap-3 rounded-2xl border border-border bg-card px-4 py-3.5 text-left shadow-sm transition hover:border-teal-300 hover:bg-teal-50/40 active:scale-[0.995] dark:hover:border-teal-800 dark:hover:bg-teal-950/25"
     >
       <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/45 dark:text-teal-300">
         <Megaphone className="h-4 w-4" aria-hidden="true" />
@@ -296,7 +296,7 @@ function HolidaysPanel({ rows, nextId, refreshing }: { rows: HolidayRow[]; nextI
           {refreshing ? "Loading official holiday list…" : "The official holiday list is unavailable right now."}
         </div>
       ) : (
-        <div className="mt-2.5 space-y-2.5">
+        <div className="mt-2.5 grid items-start gap-x-5 gap-y-6 lg:grid-cols-2 xl:grid-cols-3">
           {future.map(group => (
             <HolidayMonth key={group.key} label={monthLabel(group.key)} rows={group.rows} nextId={nextId} />
           ))}
@@ -390,7 +390,7 @@ export default function CampusPage() {
         </div>
       </header>
 
-      <main className="container max-w-3xl space-y-5 pt-5 app-bottom-clearance sm:pt-7">
+      <main className="container max-w-[80rem] space-y-5 pt-5 app-bottom-clearance sm:pt-7 lg:pt-8">
         <Tabs value={tab} onValueChange={value => setTab(value as "notices" | "holidays")}>
           <TabsList className="h-auto w-full justify-around gap-1 rounded-2xl border border-border bg-card p-1.5 shadow-sm dark:bg-card">
             <TabsTrigger
@@ -451,7 +451,7 @@ export default function CampusPage() {
             )}
 
             {notices.length > 0 && (
-              <div className="space-y-2.5">
+              <div className="grid items-start gap-2.5 lg:grid-cols-2">
                 {notices.map(notice => (
                   <NoticeCard key={notice.id} notice={notice} onOpen={setSelectedNotice} />
                 ))}

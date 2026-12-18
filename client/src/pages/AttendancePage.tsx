@@ -296,7 +296,7 @@ export default function AttendancePage() {
         </div>
       </header>
 
-      <main className="container max-w-2xl pt-5 app-bottom-clearance sm:pt-8">
+      <main className="container max-w-[80rem] pt-5 app-bottom-clearance sm:pt-8 lg:pt-9">
         {!profile ? (
           <section className="mx-auto max-w-xl rounded-3xl border border-border bg-card p-7 text-center shadow-sm">
             <ClipboardCheck className="mx-auto h-7 w-7 text-teal-700 dark:text-teal-300" />
@@ -322,9 +322,10 @@ export default function AttendancePage() {
               </p>
             )}
 
+            <div className="grid items-start gap-5 xl:grid-cols-[23rem_minmax(0,1fr)]">
             {/* Overall attendance — graphical */}
-            <section className="nl-enter mb-5 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7">
-              <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+            <section className="nl-enter rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7 xl:sticky xl:top-24">
+              <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8 xl:flex-col xl:gap-6">
                 <div className="relative grid h-36 w-36 shrink-0 place-items-center">
                   <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
                     <circle cx="60" cy="60" r="54" fill="none" strokeWidth="10" className={ringBg} />
@@ -354,7 +355,7 @@ export default function AttendancePage() {
                   </div>
                 </div>
 
-                <div className="min-w-0 flex-1 space-y-3 text-center sm:text-left">
+                <div className="min-w-0 flex-1 space-y-3 text-center sm:text-left xl:text-center">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">Your attendance</p>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -409,6 +410,7 @@ export default function AttendancePage() {
                 </div>
               </div>
             </section>
+            <div className="min-w-0">
             {/* Subject-wise */}
             <div className="mb-5">
               <SubjectWiseAttendance records={visibleHistory?.records ?? []} target={target} />
@@ -545,6 +547,8 @@ export default function AttendancePage() {
               online={isOnline}
               onRetry={() => void loadLeaderboard()}
             />
+            </div>
+            </div>
           </>
         )}
       </main>

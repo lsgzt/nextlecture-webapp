@@ -87,7 +87,7 @@ function ModeBanner({ mode }: { mode: FacultyIdentity["mode"] }) {
   const isAuthOnly = mode === "auth-only";
   return (
     <div className="f-scope border-b border-[#E8DCBF] bg-[#FBF3DD]">
-      <div className="mx-auto flex max-w-6xl items-start gap-3 px-4 py-2.5 sm:px-6">
+      <div className="mx-auto flex max-w-[80rem] items-start gap-3 px-4 py-2.5 sm:px-6">
         <AlertTriangle size={15} className="mt-[3px] shrink-0 text-[#8A6212]" />
         <p className="text-[0.78rem] leading-relaxed text-[#6B4E10]">
           {isAuthOnly ? (
@@ -149,8 +149,8 @@ export function FacultyShell({
     <div className="f-scope flex min-h-screen flex-col bg-[var(--f-paper)] text-[var(--f-ink)]">
       <ModeBanner mode={mode} />
 
-      <header className="sticky top-0 z-40 border-b border-[var(--f-line)] bg-[rgba(246,244,237,0.88)] backdrop-blur-md">
-        <div className={cn("mx-auto flex h-[4.25rem] items-center justify-between gap-4 px-4 sm:px-6", wide ? "max-w-7xl" : "max-w-6xl")}>
+      <header className="sticky top-0 z-40 border-b border-[var(--f-line)] bg-[rgba(246,244,237,0.88)] shadow-[0_1px_0_var(--f-line),0_18px_40px_-32px_rgba(29,42,35,0.45)] backdrop-blur-md">
+        <div className={cn("mx-auto flex h-[4.25rem] items-center justify-between gap-4 px-4 sm:px-6", wide ? "max-w-[88rem]" : "max-w-[80rem]")}>
           <Link href="/faculty/dashboard" className="flex min-w-0 items-center gap-2.5">
             <FacultyMonogram />
             <span className="flex min-w-0 flex-col leading-tight">
@@ -203,10 +203,10 @@ export function FacultyShell({
         </AnimatePresence>
       </header>
 
-      <main className={cn("mx-auto w-full flex-1 px-4 py-8 sm:px-6 sm:py-10", wide ? "max-w-7xl" : "max-w-6xl")}>{children}</main>
+      <main className={cn("mx-auto w-full flex-1 px-4 py-8 sm:px-6 sm:py-10", wide ? "max-w-[88rem]" : "max-w-[80rem]")}>{children}</main>
 
       <footer className="mt-auto border-t border-[var(--f-line)] bg-[var(--f-paper-2)]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-5 sm:px-6">
+        <div className="mx-auto flex max-w-[80rem] flex-wrap items-center justify-between gap-2 px-4 py-5 sm:px-6">
           <p className="flex items-center gap-2 font-mono text-[0.64rem] tracking-[0.14em] text-[var(--f-ink-3)] uppercase">
             <ShieldAlert size={13} />
             attendance_record · isolated database

@@ -137,7 +137,7 @@ function ShellSkeleton() {
   return (
     <div className="learn-scope learn-page min-h-screen">
       <div className="h-16 border-b border-[var(--l-line)]" />
-      <main className="mx-auto w-full max-w-6xl px-5 pt-12 sm:px-8">
+      <main className="mx-auto w-full max-w-[80rem] px-5 pt-12 sm:px-8">
         <div className="learn-shimmer h-2.5 w-32" />
         <div className="learn-shimmer mt-4 h-10 w-64 max-w-full" />
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -200,7 +200,7 @@ export function LearnShell({
   return (
     <div className="learn-scope learn-page flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 border-b border-[var(--l-line)] bg-[color-mix(in_oklab,var(--l-paper)_84%,white)] backdrop-blur-lg">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+        <div className="mx-auto flex h-16 w-full max-w-[80rem] items-center justify-between gap-4 px-5 sm:px-8">
           <Link href="/learn" className="group flex items-center gap-2.5">
             <img
               src="/nextlecture-logo.png"
@@ -261,7 +261,7 @@ export function LearnShell({
 
       <AnimatePresence>{menuOpen && <MobileMenu identity={identity} onNavigate={() => setMenuOpen(false)} />}</AnimatePresence>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-20 pt-10 sm:px-8 sm:pt-12">
+      <main className="mx-auto w-full max-w-[80rem] flex-1 px-5 pb-20 pt-10 sm:px-8 sm:pt-12">
         {(eyebrow || title) && (
           <Reveal className="mb-9">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -282,7 +282,7 @@ export function LearnShell({
       </main>
 
       <footer className="border-t border-[var(--l-line)]">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-5 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div className="mx-auto flex w-full max-w-[80rem] flex-col gap-2 px-5 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p className="font-mono text-[0.64rem] tracking-[0.16em] text-[var(--l-ink-3)] uppercase">
             NextLecture Learn — made at GNDEC, for GNDEC
           </p>

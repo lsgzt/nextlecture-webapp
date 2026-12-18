@@ -205,7 +205,7 @@ function CreateSessionPanel() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-xl overflow-hidden rounded-3xl border border-teal-200 bg-card shadow-sm dark:border-teal-950/80">
+    <section className="mx-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-teal-200 bg-card shadow-sm dark:border-teal-950/80">
       <div className="border-b border-teal-100 bg-teal-50/65 px-5 py-5 dark:border-teal-950/70 dark:bg-teal-950/20 sm:px-7">
         <div className="flex items-start gap-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-700 text-white">
@@ -371,7 +371,7 @@ function SessionPanel({ sessionId }: { sessionId: string }) {
   const session = sessionQuery.data;
 
   return (
-    <div className="mx-auto grid w-full max-w-2xl gap-6">
+    <div className="mx-auto grid w-full max-w-3xl gap-6">
       <section className="overflow-hidden rounded-3xl border border-teal-200 bg-card shadow-sm dark:border-teal-950/80">
         <div className="border-b border-teal-100 bg-teal-50/65 px-5 py-5 dark:border-teal-950/70 dark:bg-teal-950/20 sm:px-7">
           <p className="eyebrow">MARK PRESENT · {session.branch}</p>
@@ -564,7 +564,8 @@ export default function MarkAttendancePage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="container flex h-16 items-center justify-between border-b border-border/40">
+      <header className="app-topbar">
+      <div className="container flex h-16 items-center justify-between">
         <Link href="/" className="font-display text-[1.05rem] font-semibold tracking-[-0.04em]">
           NextLecture
         </Link>
@@ -576,8 +577,9 @@ export default function MarkAttendancePage() {
             </Link>
           )}
         </div>
+      </div>
       </header>
-      <main className="container py-8 sm:py-12">{sessionId ? <SessionPanel sessionId={sessionId} /> : <CreateSessionPanel />}</main>
+      <main className="container py-8 sm:py-12 lg:py-14">{sessionId ? <SessionPanel sessionId={sessionId} /> : <CreateSessionPanel />}</main>
     </div>
   );
 }

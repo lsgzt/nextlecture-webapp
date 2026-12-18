@@ -185,7 +185,7 @@ export default function VacantRoomsPage() {
         </div>
       </header>
 
-      <main className="container max-w-3xl space-y-5 pt-7 app-bottom-clearance sm:pt-10">
+      <main className="container max-w-[80rem] space-y-5 pt-7 app-bottom-clearance sm:pt-10 lg:pt-11">
         <AnimatePresence mode="wait">
           {loading && (
             <motion.div
@@ -253,7 +253,7 @@ export default function VacantRoomsPage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.25, ease: easeOut }}
-                    className="mt-5 font-display text-5xl font-semibold tracking-[-0.05em] tabular-nums"
+                    className="mt-5 font-display text-5xl font-semibold tracking-[-0.05em] tabular-nums lg:text-6xl"
                   >
                     {freeCount}
                   </motion.p>
@@ -375,7 +375,7 @@ export default function VacantRoomsPage() {
                 variants={listContainer}
                 initial="hidden"
                 animate="show"
-                className="space-y-2.5"
+                className="grid items-start gap-2.5 lg:grid-cols-2 xl:grid-cols-3"
               >
                 <AnimatePresence mode="popLayout" initial={false}>
                   {filteredRooms.map(room => {
@@ -393,7 +393,7 @@ export default function VacantRoomsPage() {
                         exit="exit"
                         whileHover={{ y: -1 }}
                         transition={{ layout: { duration: 0.22, ease: easeOut } }}
-                        className={`rounded-2xl border bg-card transition-colors ${
+                        className={`nl-card-hover rounded-2xl border bg-card transition-colors ${
                           free
                             ? "border-teal-200 dark:border-teal-900"
                             : unknown

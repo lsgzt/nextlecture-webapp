@@ -132,7 +132,12 @@ export default function FacultyBirthdaysPage() {
         </div>
       </header>
 
-      <main className="container max-w-xl space-y-4 pt-5 app-bottom-clearance sm:pt-8">
+      <main className="container max-w-[80rem] space-y-4 pt-5 app-bottom-clearance sm:pt-8 lg:pt-9">
+        <div className="nl-enter">
+          <p className="eyebrow">FACULTY BIRTHDAYS</p>
+          <h1 className="mt-2.5 font-display text-3xl font-semibold tracking-[-0.055em] sm:text-4xl lg:text-[2.6rem]">Whose day is coming up?</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">Upcoming faculty birthdays across GNDEC — tap a card to open their profile.</p>
+        </div>
         {!searching && heroGroup.length > 0 ? (
           <section>
             <div className="-mx-1 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -163,14 +168,14 @@ export default function FacultyBirthdaysPage() {
             {searching ? "No birthdays match that search." : "No birthdays available in the directory."}
           </p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filtered.map(item => {
               const name = prettyFacultyName(item.member.name);
               return (
                 <li key={`${item.member.profile_id}-${item.nextDate}`}>
                   <Link
                     href={`/faculty?id=${encodeURIComponent(item.member.profile_id)}`}
-                    className="flex items-center gap-3 rounded-2xl border border-border bg-card px-3.5 py-3 shadow-sm transition hover:border-teal-700/25"
+                    className="nl-card-hover flex h-full items-center gap-3 rounded-2xl border border-border bg-card px-3.5 py-3 shadow-sm transition hover:border-teal-700/25"
                   >
                     {item.member.image_url ? (
                       <img

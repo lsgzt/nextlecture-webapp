@@ -57,6 +57,9 @@ export default function PrivacyPolicyPage() {
           <span>NextLecture</span>
         </Link>
         <nav aria-label="Primary" className="flex items-center gap-2 sm:gap-3">
+          <Link href="/app" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-teal-50 hover:text-teal-700 dark:hover:bg-teal-950/40 dark:hover:text-teal-300 lg:inline-flex">Web App</Link>
+          <Link href="/papers" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-teal-50 hover:text-teal-700 dark:hover:bg-teal-950/40 dark:hover:text-teal-300 lg:inline-flex">Previous papers</Link>
+          <Link href="/syllabus" className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-teal-50 hover:text-teal-700 dark:hover:bg-teal-950/40 dark:hover:text-teal-300 lg:inline-flex">Syllabus AI</Link>
           <Link
             href="/"
             className="grid h-9 w-9 place-items-center rounded-xl border border-border bg-card text-muted-foreground transition hover:text-teal-700 dark:hover:text-teal-300"
@@ -70,7 +73,7 @@ export default function PrivacyPolicyPage() {
 
       <main className="container max-w-3xl py-12 sm:py-16">
         <p className="eyebrow text-teal-700 dark:text-teal-300">LEGAL</p>
-        <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.055em] sm:text-5xl">
+        <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.055em] sm:text-5xl lg:text-6xl">
           Privacy Policy
         </h1>
         <p className="mt-4 text-sm text-muted-foreground">

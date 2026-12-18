@@ -73,13 +73,18 @@ export default function MorePage() {
         </div>
       </header>
 
-      <main className="container max-w-xl pt-6 app-bottom-clearance sm:pt-9">
-        <section className="nl-enter space-y-3">
+      <main className="container max-w-[80rem] pt-6 app-bottom-clearance sm:pt-9 lg:pt-10">
+        <div className="nl-enter mb-6">
+          <p className="eyebrow">RESOURCES</p>
+          <h1 className="mt-2.5 font-display text-3xl font-semibold tracking-[-0.055em] sm:text-4xl lg:text-[2.6rem]">More from NextLecture</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">Syllabus help, past papers, college forms and people — everything that does not fit in the main tabs.</p>
+        </div>
+        <section className="nl-enter grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {MORE_ITEMS.map(({ href, title, description, Icon }) => (
             <Link
               key={href}
               href={href}
-              className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition hover:border-teal-700/25 hover:shadow-md sm:p-5"
+              className="nl-card-hover group flex h-full items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition hover:border-teal-700/25 hover:shadow-md sm:p-5"
             >
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/45 dark:text-teal-300">
                 <Icon className="h-5 w-5" aria-hidden="true" />

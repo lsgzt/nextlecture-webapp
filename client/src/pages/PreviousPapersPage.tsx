@@ -156,7 +156,12 @@ export default function PreviousPapersPage() {
         </div>
       </header>
 
-      <main className="container max-w-xl space-y-4 pt-5 app-bottom-clearance sm:pt-8">
+      <main className="container max-w-[80rem] space-y-4 pt-5 app-bottom-clearance sm:pt-8 lg:pt-9">
+        <div className="nl-enter">
+          <p className="eyebrow">PYQ ARCHIVE</p>
+          <h1 className="mt-2.5 font-display text-3xl font-semibold tracking-[-0.055em] sm:text-4xl lg:text-[2.6rem]">Previous year papers</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">Search by subject, course code (HSMC101 works too), or exam session — newest sessions first.</p>
+        </div>
         <label className="relative block">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
@@ -196,14 +201,14 @@ export default function PreviousPapersPage() {
             {groups.map(group => (
               <section key={group.session}>
                 <h2 className="mb-2 px-0.5 text-sm font-bold text-teal-700 dark:text-teal-300">{group.session}</h2>
-                <ul className="space-y-2">
+                <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                   {group.papers.map(paper => (
                     <li key={paper.id}>
                       <a
                         href={paper.pdfUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex items-start gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-sm transition hover:border-teal-700/25"
+                        className="nl-card-hover flex h-full items-start gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-sm transition hover:border-teal-700/25"
                       >
                         <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300">
                           <FileText className="h-4 w-4" aria-hidden="true" />

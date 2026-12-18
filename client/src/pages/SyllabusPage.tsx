@@ -223,12 +223,12 @@ export default function SyllabusPage() {
         </div>
 
         <div className="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
-          <aside className="rounded-3xl border border-border bg-card p-3 shadow-sm">
+          <aside className="rounded-3xl border border-border bg-card p-3 shadow-sm lg:sticky lg:top-24">
             <div className="flex items-center justify-between gap-3 border-b border-border px-2 pb-3">
               <div className="flex items-center gap-2"><PanelLeft className="h-4 w-4 text-teal-700 dark:text-teal-300" /><p className="text-sm font-bold">Your chats</p></div>
               <Button type="button" size="sm" onClick={startNewChat} disabled={isStreaming} className="h-8 gap-1.5 bg-teal-700 px-2.5 text-xs hover:bg-teal-800"><CirclePlus className="h-3.5 w-3.5" /> New</Button>
             </div>
-            <div className="mt-2 max-h-48 space-y-1 overflow-y-auto lg:max-h-[34rem]">
+            <div className="mt-2 max-h-48 space-y-1 overflow-y-auto lg:max-h-[44rem]">
               {conversations.length ? conversations.map(conversation => (
                 <button key={conversation.id} type="button" onClick={() => { if (!isStreaming) { setActiveConversationId(conversation.id); setError(null); } }} className={`flex w-full items-start gap-2 rounded-xl px-3 py-2.5 text-left transition ${conversation.id === activeConversation?.id ? "bg-teal-50 text-teal-950 dark:bg-teal-950/45 dark:text-teal-100" : "hover:bg-muted/70"}`}>
                   <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
@@ -240,7 +240,7 @@ export default function SyllabusPage() {
 
           <section className="min-w-0">
             <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-              <AIChatBox messages={chatMessages} onSendMessage={sendQuestion} isLoading={isStreaming || isPreparingDocument} height="min(66vh, 670px)" placeholder="Ask about a subject, unit, marks, or practical…" emptyStateMessage={usingDeviceKey ? "Ask anything about the official Semester 1–2 syllabus." : "Ask about the official syllabus. This deployment uses its configured Gemini fallback unless you add a device-local key in AI settings."} className="border-0 shadow-none" />
+              <AIChatBox messages={chatMessages} onSendMessage={sendQuestion} isLoading={isStreaming || isPreparingDocument} height="min(74vh, 780px)" placeholder="Ask about a subject, unit, marks, or practical…" emptyStateMessage={usingDeviceKey ? "Ask anything about the official Semester 1–2 syllabus." : "Ask about the official syllabus. This deployment uses its configured Gemini fallback unless you add a device-local key in AI settings."} className="border-0 shadow-none" />
               <div className="border-t border-border bg-background/45 px-4 py-3 sm:px-5">
                 <p className="text-xs font-bold tracking-[0.12em] text-muted-foreground">TRY AN EXAMPLE</p>
                 <div className="mt-2 flex flex-wrap gap-2">
