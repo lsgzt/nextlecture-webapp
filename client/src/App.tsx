@@ -24,6 +24,7 @@ import MorePage from "./pages/MorePage";
 import FriendsPage from "./pages/FriendsPage";
 import FacultyBirthdaysPage from "./pages/FacultyBirthdaysPage";
 import CollegeDownloadsPage from "./pages/CollegeDownloadsPage";
+import EventTimelinePage from "./pages/EventTimelinePage";
 import { FacultyLogin } from "./pages/faculty/login";
 import { FacultyDashboard } from "./pages/faculty/dashboard";
 import { FacultyTimetable } from "./pages/faculty/timetable";
@@ -42,6 +43,7 @@ function Router() {
       <Route path="/more" component={MorePage} />
       <Route path="/friends" component={FriendsPage} />
       <Route path="/faculty-birthdays" component={FacultyBirthdaysPage} />
+      <Route path="/event-timeline" component={EventTimelinePage} />
       <Route path="/downloads" component={CollegeDownloadsPage} />
       <Route path="/faculty" component={FacultyMembersPage} />
       <Route path="/faculty/login" component={FacultyLogin} />

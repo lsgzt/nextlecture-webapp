@@ -5,27 +5,18 @@ import { AppBottomNav } from "@/components/AppBottomNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UniversalSearch } from "@/components/UniversalSearch";
 import { BRAND_LOGO_URL } from "@shared/config";
-
-type CatalogPaper = {
-  id: string;
-  session: string;
-  sortKey?: number;
-  title: string;
-  fileName: string;
-  pdfUrl: string;
-  downloadUrl: string;
-};
+import {
+  loadPapersCatalog,
+  papersStatusText,
+  type CatalogPaper,
+  type PapersOrigin,
+} from "@/lib/papers-catalog";
 
 type IndexedPaper = CatalogPaper & {
   /** Lowercased original fields joined for phrase search */
   haystack: string;
   /** Hyphen/space/underscore stripped for course-code matching (HSMC101 ≡ HSMC-101) */
   compact: string;
-};
-
-type Catalog = {
-  sourceFolderUrl?: string;
-  papers: CatalogPaper[];
 };
 
 const PAGE_SIZE = 80;
@@ -51,18 +42,20 @@ export default function PreviousPapersPage() {
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
   const [papers, setPapers] = useState<IndexedPaper[] | null>(null);
+  const [papersOrigin, setPapersOrigin] = useState<PapersOrigin | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Catalog loads live from the GitHub repo (cached 6h), falling back to the
+  // saved copy and finally the bundled list — same chain as the Android app.
   useEffect(() => {
     let cancelled = false;
-    import("@/data/previous-year-papers.json")
-      .then(mod => {
+    loadPapersCatalog()
+      .then(result => {
         if (cancelled) return;
-        const data = (mod as { default?: Catalog } & Catalog).default ?? (mod as Catalog);
-        const list = Array.isArray(data.papers) ? data.papers : [];
-        setPapers(indexPapers(list));
+        setPapers(indexPapers(result.papers));
+        setPapersOrigin(result.origin);
       })
       .catch(() => {
         if (!cancelled) setLoadError("Could not load the paper catalog on this device.");
@@ -167,7 +160,7 @@ export default function PreviousPapersPage() {
           <input
             value={input}
             onChange={event => onSearchChange(event.target.value)}
-            placeholder="Search subject, course code, year…"
+            placeholder="Search course code, year.."
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
@@ -181,6 +174,7 @@ export default function PreviousPapersPage() {
             {query.trim()
               ? ` matching · showing ${Math.min(visibleCount, filtered.length).toLocaleString()}`
               : " · newest exam sessions first"}
+            {papersOrigin ? ` · ${papersStatusText(papersOrigin)}` : ""}
           </p>
         ) : null}
 

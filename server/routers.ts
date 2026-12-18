@@ -5,6 +5,12 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { findGroupTimetable, getOfficialTimetable } from "./timetable";
+import { cohortGroups, getDeptTimetable } from "./deptTimetable";
+import {
+  matchDeptGroup,
+  type DeptBranch,
+  type SeniorYear,
+} from "../shared/dept-groups";
 import { getTemporarySectionStudent, prepareTemporarySectionBranch, searchTemporarySectionStudents } from "./temporarySections";
 import { getOfficialSyllabusDocument } from "./syllabus";
 import { getPreviousPapers, getPreviousPaperSessions } from "./previousPapers";
@@ -19,7 +25,62 @@ import {
   markAttendancePresent,
 } from "./markAttendance";
 
-async function loadGroup(group: string, forceRefresh = false) {
+const seniorYearSchema = z.union([z.literal(2), z.literal(3), z.literal(4)]);
+const deptBranchSchema = z.enum(["CE", "CS", "EC", "EE", "IT", "ME", "RAI"]);
+const groupInputSchema = z.object({
+  group: z.string().trim().min(2).max(80),
+  year: seniorYearSchema.optional(),
+  branch: deptBranchSchema.optional(),
+});
+
+type SeniorSelection = { year: SeniorYear; branch: DeptBranch };
+
+/** Senior-year inputs must carry both year and branch; omitting both keeps the 1st-year flow. */
+function selectionFromInput(input: { year?: SeniorYear; branch?: DeptBranch }): SeniorSelection | undefined {
+  if (input.year === undefined && input.branch === undefined) return undefined;
+  if (input.year === undefined || input.branch === undefined) {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "Year and branch are both required for senior-year timetables.",
+    });
+  }
+  return { year: input.year, branch: input.branch };
+}
+
+async function loadDeptGroup(group: string, selection: SeniorSelection, forceRefresh = false) {
+  try {
+    const dept = await getDeptTimetable(selection.branch, selection.year, { force: forceRefresh });
+    const publishedCode = matchDeptGroup(dept.data.timetables.map(item => item.group.code), group);
+    const timetable = publishedCode ? findGroupTimetable(dept.data, publishedCode) : null;
+    if (!timetable) {
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: `That group is not available in the official ${selection.branch} Year ${selection.year} timetable.`,
+      });
+    }
+    return {
+      timetable,
+      fetchedAt: dept.fetchedAt,
+      sourceUrl: dept.sourceUrl,
+      sourceGeneratedAt: dept.data.sourceGeneratedAt,
+      freshness: dept.stale ? ("stale" as const) : ("fresh" as const),
+      updateError: dept.updateError,
+    };
+  } catch (error) {
+    if (error instanceof TRPCError) throw error;
+    throw new TRPCError({
+      code: "BAD_GATEWAY",
+      message:
+        error instanceof Error
+          ? error.message
+          : `We couldn't load the official ${selection.branch} timetable right now. Please try again shortly.`,
+      cause: error,
+    });
+  }
+}
+
+async function loadGroup(group: string, forceRefresh = false, selection?: SeniorSelection) {
+  if (selection) return loadDeptGroup(group, selection, forceRefresh);
   try {
     const result = await getOfficialTimetable(forceRefresh, group);
     const timetable = findGroupTimetable(result.cache.data, group);
@@ -58,29 +119,53 @@ export const appRouter = router({
     }),
   }),
   timetable: router({
-    groups: publicProcedure.query(async () => {
-      try {
-        const result = await getOfficialTimetable(false);
-        return {
-          groups: result.cache.data.groups,
-          fetchedAt: result.cache.fetchedAt,
-          freshness: result.freshness,
-          updateError: result.updateError,
-        };
-      } catch (error) {
-        throw new TRPCError({
-          code: "BAD_GATEWAY",
-          message: "We couldn't reach the official timetable. Please check your connection and try again.",
-          cause: error,
-        });
-      }
-    }),
+    groups: publicProcedure
+      .input(
+        z
+          .object({
+            year: seniorYearSchema.optional(),
+            branch: deptBranchSchema.optional(),
+          })
+          .optional(),
+      )
+      .query(async ({ input }) => {
+        const selection = input ? selectionFromInput(input) : undefined;
+        try {
+          if (selection) {
+            const dept = await getDeptTimetable(selection.branch, selection.year);
+            return {
+              groups: cohortGroups(dept.data, selection.branch, selection.year),
+              fetchedAt: dept.fetchedAt,
+              freshness: dept.stale ? ("stale" as const) : ("fresh" as const),
+              updateError: dept.updateError,
+            };
+          }
+          const result = await getOfficialTimetable(false);
+          return {
+            groups: result.cache.data.groups,
+            fetchedAt: result.cache.fetchedAt,
+            freshness: result.freshness,
+            updateError: result.updateError,
+          };
+        } catch (error) {
+          if (error instanceof TRPCError) throw error;
+          throw new TRPCError({
+            code: "BAD_GATEWAY",
+            message: selection
+              ? error instanceof Error
+                ? error.message
+                : `We couldn't load the official ${selection.branch} timetable. Please try again.`
+              : "We couldn't reach the official timetable. Please check your connection and try again.",
+            cause: error,
+          });
+        }
+      }),
     dashboard: publicProcedure
-      .input(z.object({ group: z.string().trim().min(2).max(80) }))
-      .query(({ input }) => loadGroup(input.group)),
+      .input(groupInputSchema)
+      .query(({ input }) => loadGroup(input.group, false, selectionFromInput(input))),
     refresh: publicProcedure
-      .input(z.object({ group: z.string().trim().min(2).max(80) }))
-      .mutation(({ input }) => loadGroup(input.group, true)),
+      .input(groupInputSchema)
+      .mutation(({ input }) => loadGroup(input.group, true, selectionFromInput(input))),
   }),
   temporarySections: router({
     prepare: publicProcedure

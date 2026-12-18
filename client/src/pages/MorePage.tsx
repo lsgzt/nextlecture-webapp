@@ -1,4 +1,4 @@
-import { BookOpenText, Cake, ChevronRight, FileDown, FileText, UserPlus, UsersRound } from "lucide-react";
+import { BookOpenText, Cake, CalendarRange, ChevronRight, FileDown, FileText, UserPlus, UsersRound } from "lucide-react";
 import { Link } from "wouter";
 import { AppBottomNav } from "@/components/AppBottomNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -41,6 +41,12 @@ const MORE_ITEMS = [
     title: "Faculty members",
     description: "Teacher profiles, contacts and live timetables",
     Icon: UsersRound,
+  },
+  {
+    href: "/event-timeline",
+    title: "Event Timeline",
+    description: "Even semester 2026-27 academic calendar, month by month",
+    Icon: CalendarRange,
   },
 ] as const;
 

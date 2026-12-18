@@ -17,6 +17,7 @@ import {
   type Weekday,
   WEEKDAYS,
 } from "../shared/timetable";
+import { parseDeptGroup } from "../shared/dept-groups";
 import { getDb } from "./db";
 
 type TimetableFetchResult = {
@@ -298,7 +299,14 @@ function parseLectureCell(
   if (!lines.length) return null;
 
   let working = [...lines];
-  if (working.length >= 2 && looksLikeGroupPrefix(working[0])) working = working.slice(1);
+  // Department documents (2nd–4th year) prefix cells with the full FET group
+  // name ("D2IT_A", "D2 CS A", …) — strip it like the short first-year prefix.
+  if (
+    working.length >= 2 &&
+    (looksLikeGroupPrefix(working[0]) || parseDeptGroup(working[0]).year !== null)
+  ) {
+    working = working.slice(1);
+  }
 
   const head = working[0] ?? raw;
   const { subject: parsedSubject, lectureType: trailingType } = extractSubjectAndType(head);
