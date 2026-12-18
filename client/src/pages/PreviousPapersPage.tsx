@@ -195,14 +195,14 @@ export default function PreviousPapersPage() {
             {groups.map(group => (
               <section key={group.session}>
                 <h2 className="mb-2 px-0.5 text-sm font-bold text-teal-700 dark:text-teal-300">{group.session}</h2>
-                <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
                   {group.papers.map(paper => (
                     <li key={paper.id}>
                       <a
                         href={paper.pdfUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="nl-card-hover flex h-full items-start gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-sm transition hover:border-teal-700/25"
+                        className="nl-card-hover flex h-full min-w-0 items-start gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-sm transition hover:border-teal-700/25"
                       >
                         <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300">
                           <FileText className="h-4 w-4" aria-hidden="true" />
