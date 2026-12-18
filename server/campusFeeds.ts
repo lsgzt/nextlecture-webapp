@@ -14,6 +14,7 @@ import type {
   HolidayFeed,
   NoticeFeed,
 } from "../shared/campus";
+import { officialHolidays2027Feed } from "../shared/holidays-2027";
 import { externalSourceCache } from "../drizzle/schema";
 import { scheduleBackground } from "./_core/background";
 import { getDb } from "./db";
@@ -171,6 +172,16 @@ async function fetchJson(url: string): Promise<unknown> {
 }
 
 async function loadHolidays(forceRefresh: boolean): Promise<HolidayFeed> {
+  // The 2027 list comes from the official circular RK-58/14677, not the
+  // gndec.ac.in PDF (which still serves 2026). Serve it directly for the
+  // 2027 window — matching the Android backend — so students see the correct
+  // upcoming holidays immediately. See shared/holidays-2027.ts.
+  const official2027 = officialHolidays2027Feed(
+    new Date().toISOString().slice(0, 10),
+    new Date().toISOString(),
+  );
+  if (official2027) return official2027;
+
   const known = await getKnownHolidayCache();
   if (!forceRefresh && known) {
     const age = Date.now() - known.fetchedAtMillis;

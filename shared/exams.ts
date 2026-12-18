@@ -475,6 +475,21 @@ export function computeExamTimeline(exams: Exam[], now: Date): ExamTimelineView 
   };
 }
 
+/** Countdown for waits that can run past a day: "2 days 3 hr", "5 hr 40 min", "25 min". */
+export function longCountdown(minutes: number): string {
+  const total = Math.max(0, Math.floor(minutes));
+  const days = Math.floor(total / 1440);
+  const hours = Math.floor((total % 1440) / 60);
+  const mins = total % 60;
+  if (days > 0) {
+    return [`${days} day${days === 1 ? "" : "s"}`, hours > 0 ? `${hours} hr` : null]
+      .filter(Boolean)
+      .join(" ");
+  }
+  if (hours > 0) return `${hours} hr ${mins} min`;
+  return `${mins} min`;
+}
+
 export function formatExamTimeRange(startMinutes: number, endMinutes: number): string {
   const fmt = (mins: number) => {
     const h24 = Math.floor(mins / 60);

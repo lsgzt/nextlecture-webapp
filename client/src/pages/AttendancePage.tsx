@@ -17,6 +17,7 @@ import { AttendanceApiError, DEFAULT_LEADERBOARD_SCOPE, calculateAttendanceSumma
 import { readStoredStudentProfile, saveStudentProfile } from "@/lib/student-profile-storage";
 import { DAY_ORDER, formatRange } from "@/lib/timetable-ui";
 import { trpc } from "@/lib/trpc";
+import { SEMESTERS, currentSemester, semesterLoadRange } from "@shared/semesters";
 
 const LOCAL_TIMETABLE_KEY = "nextlecture:last-timetable";
 
@@ -27,12 +28,6 @@ function readCachedTimetable() {
   } catch {
     return null;
   }
-}
-
-function historyBounds(today: string) {
-  const from = new Date(`${today}T12:00:00`);
-  from.setDate(from.getDate() - 364);
-  return { from: formatLocalAttendanceDate(from), to: today };
 }
 
 function weekdayFor(date: Date): Weekday | null {
@@ -82,7 +77,12 @@ export default function AttendancePage() {
   const dashboardQuery = trpc.timetable.dashboard.useQuery({ group: profileGroup || "ITB2" }, { enabled: Boolean(profileGroup), staleTime: 20 * 60 * 1000, retry: 1 });
   const cachedTimetable = useMemo(readCachedTimetable, []);
   const timetable = dashboardQuery.data?.timetable ?? (cachedTimetable?.timetable.group.code === profileGroup ? cachedTimetable.timetable : null);
-  const bounds = useMemo(() => historyBounds(today), [today]);
+  // Marks count per semester (Android Semesters): the running semester's
+  // window by default; switching to Semester 1 keeps those marks readable.
+  const [selectedSemesterLabel, setSelectedSemesterLabel] = useState(() => currentSemester(today).label);
+  const selectedSemester =
+    SEMESTERS.find(semester => semester.label === selectedSemesterLabel) ?? currentSemester(today);
+  const bounds = useMemo(() => semesterLoadRange(selectedSemester, today), [selectedSemester, today]);
 
   useEffect(() => { targetRef.current = target; }, [target]);
 
@@ -322,6 +322,34 @@ export default function AttendancePage() {
               </p>
             )}
 
+            <div className="mb-5 grid grid-cols-2 gap-2.5" role="group" aria-label="Attendance semester">
+              {SEMESTERS.map(semester => {
+                const isSelected = semester.label === selectedSemester.label;
+                const isCurrent = semester.label === currentSemester(today).label;
+                return (
+                  <button
+                    key={semester.label}
+                    type="button"
+                    onClick={() => setSelectedSemesterLabel(semester.label)}
+                    aria-pressed={isSelected}
+                    className={`rounded-2xl border px-4 py-3 text-left transition ${isSelected ? "border-teal-600 bg-teal-50 dark:border-teal-500 dark:bg-teal-950/40" : "border-border bg-card hover:border-teal-400 dark:hover:border-teal-700"}`}
+                  >
+                    <span className="flex items-center gap-2 text-sm font-bold">
+                      {semester.label}
+                      {isCurrent && (
+                        <span className="rounded-full bg-teal-600 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide text-white">
+                          Current
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                      {semester.start ? "From 07 Jan 2027" : "Up to 06 Jan 2027"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="grid items-start gap-5 xl:grid-cols-[23rem_minmax(0,1fr)]">
             {/* Overall attendance — graphical */}
             <section className="nl-enter rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7 xl:sticky xl:top-24">
@@ -360,8 +388,8 @@ export default function AttendancePage() {
                     <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">Your attendance</p>
                     <p className="mt-1 text-sm text-muted-foreground">
                       {summary.markedTotal
-                        ? `${summary.present} present · ${summary.absent} absent`
-                        : "No lectures marked yet"}
+                        ? `${selectedSemester.label} · ${summary.present} present · ${summary.absent} absent`
+                        : `No lectures marked in ${selectedSemester.label} yet`}
                     </p>
                   </div>
                   <div className="grid grid-cols-3 gap-2">

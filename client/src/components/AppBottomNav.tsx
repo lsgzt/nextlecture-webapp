@@ -2,6 +2,7 @@ import {
   ArrowRight,
   BookOpenText,
   Cake,
+  CalendarRange,
   ClipboardCheck,
   DoorOpen,
   Ellipsis,
@@ -30,7 +31,7 @@ const DOCK_ITEMS: DockItem[] = [
   { href: "/campus", label: "Notices", Icon: Megaphone, match: ["/campus"] },
   { href: "/vacant-rooms", label: "Rooms", Icon: DoorOpen, match: ["/vacant-rooms"] },
   { href: "/attendance", label: "Attendance", Icon: ClipboardCheck, match: ["/attendance", "/mark-attendance"] },
-  { href: "/more", label: "More", Icon: Ellipsis, match: ["/more", "/syllabus", "/papers", "/faculty", "/friends", "/downloads", "/faculty-birthdays"] },
+  { href: "/more", label: "More", Icon: Ellipsis, match: ["/more", "/syllabus", "/papers", "/faculty", "/friends", "/downloads", "/faculty-birthdays", "/event-timeline"] },
 ];
 
 /** Desktop sidebar resources — the same destinations the mobile More tab lists. */
@@ -41,6 +42,7 @@ const RESOURCE_ITEMS: DockItem[] = [
   { href: "/friends", label: "Friends", Icon: UserPlus, match: ["/friends"] },
   { href: "/downloads", label: "College downloads", Icon: FileDown, match: ["/downloads"] },
   { href: "/faculty-birthdays", label: "Faculty birthdays", Icon: Cake, match: ["/faculty-birthdays"] },
+  { href: "/event-timeline", label: "Event timeline", Icon: CalendarRange, match: ["/event-timeline"] },
 ];
 
 /**

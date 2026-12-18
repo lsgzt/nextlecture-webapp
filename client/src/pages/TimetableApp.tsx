@@ -13,7 +13,14 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { UniversalSearch } from "@/components/UniversalSearch";
 import { trpc } from "@/lib/trpc";
 import { getStudentProfileDetailFields, isClassRepresentative } from "@/lib/student-profile-display";
-import { getPreferredTimetableGroup } from "@/lib/timetable-selection";
+import {
+  detailForGroupCode,
+  getInitialGroupDetail,
+  readStoredGroupDetail,
+  storeGroupDetail,
+  type GroupSelectionDetail,
+} from "@/lib/timetable-selection";
+import { DEPT_BRANCHES, inferDeptSelection, type DeptBranch } from "@shared/dept-groups";
 import { DAY_ORDER, enrichTimetableWithMentorProfile, formatLectureType, getTimeParts, getDayLabel, getLecturesForDay, getNextLecture, getTodayLectures, getTomorrowLectures, humanizeDuration, lectureStatus, timeToMinutes } from "@/lib/timetable-ui";
 import { readStoredStudentProfile, saveStudentProfile as persistStudentProfile } from "@/lib/student-profile-storage";
 import { getLectureTypeStyle } from "@/lib/lecture-type-style";
@@ -37,6 +44,7 @@ import { ANNOUNCEMENTS_SOURCE_URL, listMatchingAnnouncements } from "@shared/ann
 import {
   activeExamAnnouncement,
   computeExamTimeline,
+  longCountdown,
   formatExamDate,
   formatExamTimeRange,
   localIsoDate,
@@ -55,10 +63,16 @@ type TimelineItem = { kind: "lecture"; lecture: Lecture } | { kind: "free"; star
 type CollapsedItem = { kind: "lecture"; lecture: Lecture } | { kind: "freeBlock"; start: string; end: string | null };
 type ScheduleView = "today" | "tomorrow" | "week";
 
-function getInitialSelectedGroup() {
-  const profileSubsection = readStoredStudentProfile(localStorage)?.subsection ?? null;
-  const sharedGroup = new URLSearchParams(window.location.search).get("group")?.trim().toUpperCase();
-  return getPreferredTimetableGroup(profileSubsection, sharedGroup ?? null, localStorage.getItem(SELECTED_GROUP_KEY));
+function getInitialSelection(): GroupSelectionDetail | null {
+  const params = new URLSearchParams(window.location.search);
+  return getInitialGroupDetail({
+    profileSubsection: readStoredStudentProfile(localStorage)?.subsection ?? null,
+    routeGroup: params.get("group"),
+    routeYear: params.get("year") ? Number(params.get("year")) : null,
+    routeBranch: params.get("branch"),
+    storedGroup: localStorage.getItem(SELECTED_GROUP_KEY),
+    storedDetail: readStoredGroupDetail(localStorage),
+  });
 }
 
 function safelyReadLocalTimetable() {
@@ -121,25 +135,46 @@ function Freshness({ fetchedAt, freshness, updateError }: { fetchedAt?: number; 
   );
 }
 
+const BRANCH_LABELS: Record<DeptBranch, string> = {
+  CE: "Civil Engineering",
+  CS: "Computer Science & Engineering",
+  EC: "Electronics & Communication Engineering",
+  EE: "Electrical Engineering",
+  IT: "Information Technology",
+  ME: "Mechanical Engineering",
+  RAI: "Robotics & Artificial Intelligence",
+};
+
 function GroupPicker({
   groups,
   selectedGroup,
+  selectedYear,
+  selectedBranch,
   onSelect,
+  onYearChange,
+  onBranchChange,
   onClose,
   title = "Select your timetable group",
   eyebrow = "GET STARTED",
 }: {
   groups: { code: string; sourceYear: string }[];
   selectedGroup: string | null;
+  selectedYear: 1 | 2 | 3 | 4;
+  selectedBranch: DeptBranch | null;
   onSelect: (code: string) => void;
+  onYearChange: (year: 1 | 2 | 3 | 4) => void;
+  onBranchChange: (branch: DeptBranch) => void;
   onClose?: () => void;
   title?: string;
   eyebrow?: string;
 }) {
   const [filter, setFilter] = useState("");
+  const senior = selectedYear > 1;
   const visibleGroups = groups
     .filter(group => `${group.code} ${group.sourceYear}`.toLowerCase().includes(filter.toLowerCase()))
-    .sort((a, b) => (a.code === "ITB2" ? -1 : b.code === "ITB2" ? 1 : a.code.localeCompare(b.code)));
+    .sort((a, b) =>
+      !senior && a.code === "ITB2" ? -1 : !senior && b.code === "ITB2" ? 1 : a.code.localeCompare(b.code),
+    );
 
   return (
     <section className="relative mx-auto w-full max-w-xl rounded-[1.75rem] border border-border bg-card p-6 shadow-xl shadow-stone-950/[0.08] sm:p-8">
@@ -151,20 +186,58 @@ function GroupPicker({
       <p className="eyebrow">{eyebrow}</p>
       <h1 className="mt-4 pr-8 font-display text-3xl font-semibold tracking-[-0.055em] sm:text-4xl">{title}</h1>
       <p className="mt-3 leading-7 text-muted-foreground">Your choice stays on this device. The available groups are loaded directly from the official GNDEC timetable.</p>
-      <label className="relative mt-7 block">
+
+      <div className="mt-7">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">Year</p>
+        <div className="mt-2.5 grid grid-cols-4 gap-1.5" role="group" aria-label="Select year">
+          {([1, 2, 3, 4] as const).map(year => (
+            <button
+              key={year}
+              type="button"
+              onClick={() => onYearChange(year)}
+              aria-pressed={selectedYear === year}
+              className={`min-h-11 rounded-xl border text-sm font-bold transition ${selectedYear === year ? "border-teal-600 bg-teal-600 text-white shadow-sm" : "border-border bg-background text-foreground hover:border-teal-500 hover:text-teal-800 dark:hover:text-teal-200"}`}
+            >
+              {year === 1 ? "1st" : year === 2 ? "2nd" : year === 3 ? "3rd" : "4th"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {senior && (
+        <div className="mt-5">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">Branch</p>
+          <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Select branch">
+            {DEPT_BRANCHES.map(branch => (
+              <button
+                key={branch}
+                type="button"
+                onClick={() => onBranchChange(branch)}
+                aria-pressed={selectedBranch === branch}
+                className={`min-h-10 rounded-full border px-3.5 text-sm font-bold transition ${selectedBranch === branch ? "border-teal-600 bg-teal-600 text-white shadow-sm" : "border-border bg-background text-foreground hover:border-teal-500 hover:text-teal-800 dark:hover:text-teal-200"}`}
+              >
+                {branch}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">{selectedBranch ? BRANCH_LABELS[selectedBranch] : ""}. Seniors load the official department timetable.</p>
+        </div>
+      )}
+
+      <label className="relative mt-6 block">
         <span className="sr-only">Search timetable groups</span>
         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <input value={filter} onChange={event => setFilter(event.target.value)} placeholder="Search groups, for example ITB2" className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-sm outline-none transition placeholder:text-muted-foreground focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10" />
+        <input value={filter} onChange={event => setFilter(event.target.value)} placeholder={senior ? "Search groups, for example D2 CS A" : "Search groups, for example ITB2"} className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-sm outline-none transition placeholder:text-muted-foreground focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10" />
       </label>
       <div className="mt-4 max-h-75 overflow-y-auto rounded-xl border border-border p-2">
         <div className="grid grid-cols-1 gap-1.5">
           {visibleGroups.map(group => (
             <button key={group.code} type="button" onClick={() => onSelect(group.code)} className={`flex min-h-13 items-center justify-between rounded-lg px-3 text-left transition hover:bg-teal-50 dark:hover:bg-teal-950/30 ${selectedGroup === group.code ? "bg-teal-50 text-teal-900 dark:bg-teal-950/35 dark:text-teal-100" : "text-foreground"}`}>
               <span className="font-semibold">{group.code}</span>
-              <span className="max-w-[56%] text-right text-xs leading-4 text-muted-foreground">{group.sourceYear.replace(/^Year\s+/i, "")}</span>
+              <span className="max-w-[56%] text-right text-xs leading-4 text-muted-foreground">{senior ? group.sourceYear : group.sourceYear.replace(/^Year\s+/i, "")}</span>
             </button>
           ))}
-          {visibleGroups.length === 0 && <p className="px-3 py-8 text-center text-sm text-muted-foreground">No official timetable group matches that search.</p>}
+          {visibleGroups.length === 0 && <p className="px-3 py-8 text-center text-sm text-muted-foreground">{senior ? `No Year ${selectedYear} ${selectedBranch ?? ""} groups match that search yet. The official document may not be published or is being refreshed.` : "No official timetable group matches that search."}</p>}
         </div>
       </div>
     </section>
@@ -353,7 +426,20 @@ function TypeLegend({ lectures }: { lectures: Lecture[] }) {
 
 export default function TimetableApp() {
   const [location] = useLocation();
-  const [selectedGroup, setSelectedGroup] = useState<string | null>(getInitialSelectedGroup);
+  const [selection, setSelection] = useState<GroupSelectionDetail | null>(getInitialSelection);
+  const selectedGroup = selection?.code ?? null;
+  const seniorYear =
+    selection && (selection.year === 2 || selection.year === 3 || selection.year === 4)
+      ? selection.year
+      : null;
+  const seniorInput =
+    seniorYear && selection?.branch ? { year: seniorYear, branch: selection.branch } : undefined;
+  const [pickerYear, setPickerYear] = useState<1 | 2 | 3 | 4>(selection?.year ?? 1);
+  const [pickerBranch, setPickerBranch] = useState<DeptBranch>(
+    selection?.branch ??
+      inferDeptSelection(readStoredStudentProfile(localStorage)?.subsection ?? "")?.branch ??
+      "IT",
+  );
   const [localTimetable, setLocalTimetable] = useState<LocalTimetable | null>(safelyReadLocalTimetable);
   const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(safelyReadStudentProfile);
   const [showProfileSetup, setShowProfileSetup] = useState(() => !safelyReadStudentProfile());
@@ -373,23 +459,44 @@ export default function TimetableApp() {
   }, []);
   const [now, setNow] = useState(() => new Date());
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
-  const [showPicker, setShowPicker] = useState(() => !getInitialSelectedGroup());
+  const [showPicker, setShowPicker] = useState(() => !selection);
+  function openPicker() {
+    if (selection) {
+      setPickerYear(selection.year);
+      if (selection.branch) setPickerBranch(selection.branch);
+    }
+    setShowPicker(true);
+  }
   const [examState, setExamState] = useState<ExamState | null>(null);
   const [examGroupTick, setExamGroupTick] = useState(0);
-  const groupsQuery = trpc.timetable.groups.useQuery(undefined, { staleTime: 15 * 60 * 1000, refetchOnMount: true, retry: 1 });
-  const dashboardQuery = trpc.timetable.dashboard.useQuery({ group: selectedGroup ?? "ITB2" }, { enabled: Boolean(selectedGroup), staleTime: 10 * 60 * 1000, refetchOnMount: true, retry: 1 });
+  const groupsQuery = trpc.timetable.groups.useQuery(
+    pickerYear === 1 ? undefined : { year: pickerYear, branch: pickerBranch },
+    { staleTime: 15 * 60 * 1000, refetchOnMount: true, retry: 1 },
+  );
+  const dashboardQuery = trpc.timetable.dashboard.useQuery(
+    { group: selectedGroup ?? "ITB2", ...(seniorInput ?? {}) },
+    { enabled: Boolean(selectedGroup), staleTime: 10 * 60 * 1000, refetchOnMount: true, retry: 1 },
+  );
 
   const uniqueFriendGroups = useMemo(
     () => Array.from(new Set(friends.map(friend => friend.group.trim().toUpperCase()).filter(Boolean))),
     [friends]
   );
   const friendTimetableQueries = trpc.useQueries(t =>
-    uniqueFriendGroups.map(group =>
-      t.timetable.dashboard(
-        { group },
+    uniqueFriendGroups.map(group => {
+      const detail = detailForGroupCode(group);
+      const friendSeniorYear =
+        detail.year === 2 || detail.year === 3 || detail.year === 4 ? detail.year : null;
+      return t.timetable.dashboard(
+        {
+          group,
+          ...(friendSeniorYear && detail.branch
+            ? { year: friendSeniorYear, branch: detail.branch }
+            : {}),
+        },
         { enabled: uniqueFriendGroups.length > 0, staleTime: 10 * 60 * 1000, retry: 1 }
-      )
-    )
+      );
+    })
   );
 
   const noticesQuery = trpc.campus.notices.useQuery(undefined, { staleTime: 15 * 60 * 1000, refetchOnMount: true, retry: 1 });
@@ -487,12 +594,19 @@ export default function TimetableApp() {
     [data?.timetable, studentProfile],
   );
 
-  // Universal search deep links: /app?group=CODE switches the timetable group.
+  // Universal search deep links: /app?group=CODE (optionally &year=2&branch=IT) switches the group.
   useEffect(() => {
-    const shared = new URLSearchParams(window.location.search).get("group")?.trim().toUpperCase();
+    const params = new URLSearchParams(window.location.search);
+    const shared = params.get("group")?.trim().toUpperCase();
     if (shared && groups.some(group => group.code === shared) && shared !== selectedGroup) {
-      localStorage.setItem(SELECTED_GROUP_KEY, shared);
-      setSelectedGroup(shared);
+      const detail = detailForGroupCode(
+        shared,
+        params.get("year") ? Number(params.get("year")) : null,
+        params.get("branch"),
+      );
+      localStorage.setItem(SELECTED_GROUP_KEY, detail.code);
+      storeGroupDetail(localStorage, detail);
+      setSelection(detail);
       setShowPicker(false);
     }
   }, [location, groups, selectedGroup]);
@@ -629,22 +743,30 @@ export default function TimetableApp() {
   const dateLabel = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(now);
 
   function chooseGroup(code: string) {
-    localStorage.setItem(SELECTED_GROUP_KEY, code);
-    setSelectedGroup(code);
+    const detail =
+      pickerYear > 1
+        ? detailForGroupCode(code, pickerYear, pickerBranch)
+        : { code: code.trim().toUpperCase(), year: 1 as const, branch: null };
+    localStorage.setItem(SELECTED_GROUP_KEY, detail.code);
+    storeGroupDetail(localStorage, detail);
+    setSelection(detail);
     setShowPicker(false);
   }
 
   function refresh() {
     if (!selectedGroup) return;
-    refreshMutation.mutate({ group: selectedGroup }, { onSuccess: result => { setLocalTimetable(result); localStorage.setItem(LOCAL_TIMETABLE_KEY, JSON.stringify(result)); utils.timetable.dashboard.invalidate({ group: selectedGroup }); } });
+    const input = { group: selectedGroup, ...(seniorInput ?? {}) };
+    refreshMutation.mutate(input, { onSuccess: result => { setLocalTimetable(result); localStorage.setItem(LOCAL_TIMETABLE_KEY, JSON.stringify(result)); utils.timetable.dashboard.invalidate(input); } });
   }
 
   function saveStudentProfile(profile: StudentProfile) {
     persistStudentProfile(localStorage, profile);
     const subsection = profile.subsection.trim().toUpperCase();
     if (subsection) {
+      const detail: GroupSelectionDetail = { code: subsection, year: 1, branch: null };
       localStorage.setItem(SELECTED_GROUP_KEY, subsection);
-      setSelectedGroup(subsection);
+      storeGroupDetail(localStorage, detail);
+      setSelection(detail);
       setShowPicker(false);
     }
     setStudentProfile(profile);
@@ -709,7 +831,7 @@ export default function TimetableApp() {
             <AlertCircle className="h-5 w-5 text-amber-700 dark:text-amber-300" aria-hidden="true" />
             <h2 className="mt-3 font-semibold">We couldn’t load this group.</h2>
             <p className="mt-1 text-sm leading-6 text-muted-foreground">The group may have changed in the official source. Choose another group or fetch again.</p>
-            <button type="button" onClick={() => setShowPicker(true)} className="mt-4 text-sm font-bold text-teal-700 underline underline-offset-4 dark:text-teal-300">Change timetable group</button>
+            <button type="button" onClick={openPicker} className="mt-4 text-sm font-bold text-teal-700 underline underline-offset-4 dark:text-teal-300">Change timetable group</button>
           </div>
         )}
 
@@ -737,7 +859,7 @@ export default function TimetableApp() {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setShowPicker(true)}
+                  onClick={openPicker}
                   className="app-header-button"
                   aria-label="Change timetable section"
                 >
@@ -783,10 +905,8 @@ export default function TimetableApp() {
                   </p>
                   <span className="rounded-full bg-white/13 px-2.5 py-1 text-xs font-semibold text-violet-50">
                     {examTimeline.featured.phase === "ongoing"
-                      ? `Ends in ${humanizeDuration(Math.max(0, examTimeline.featured.minutes))}`
-                      : examTimeline.featured.daysAhead === 0
-                        ? `Starts in ${humanizeDuration(Math.max(0, examTimeline.featured.minutes))}`
-                        : formatExamDate(examTimeline.featured.exam.date, now)}
+                      ? `Ends in ${longCountdown(examTimeline.featured.minutes)}`
+                      : `Starts in ${longCountdown(examTimeline.featured.minutes)}`}
                   </span>
                 </div>
                 <h2 className="mt-3.5 font-display text-[1.65rem] font-semibold leading-none tracking-[-0.055em] sm:text-3xl">{examTimeline.featured.exam.subject}</h2>
@@ -923,7 +1043,17 @@ export default function TimetableApp() {
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 gap-2.5 xl:grid-cols-2">
-                      {examsForView.map((exam, i) => (
+                      {examsForView.map((exam, i) => {
+                        const examNowMinutes = now.getHours() * 60 + now.getMinutes();
+                        const examStatus: "done" | "now" | "upcoming" =
+                          exam.date !== localIsoDate(now)
+                            ? "upcoming"
+                            : exam.endMinutes <= examNowMinutes
+                              ? "done"
+                              : exam.startMinutes <= examNowMinutes
+                                ? "now"
+                                : "upcoming";
+                        return (
                         <article
                           key={`${exam.date}-${exam.subject}-${exam.startMinutes}-${i}`}
                           className="rounded-2xl border border-violet-200/80 bg-violet-50/40 px-4 py-3.5 dark:border-violet-900 dark:bg-violet-950/30"
@@ -938,12 +1068,13 @@ export default function TimetableApp() {
                                 <p className="mt-1 text-xs text-muted-foreground">Sections: {exam.sections.join(", ")}</p>
                               )}
                             </div>
-                            <span className="shrink-0 rounded-full bg-violet-700/10 px-2.5 py-1 text-[0.66rem] font-bold tracking-wide text-violet-800 dark:text-violet-200">
-                              EXAM
+                            <span className={`shrink-0 rounded-full px-2.5 py-1 text-[0.66rem] font-bold tracking-wide ${examStatus === "now" ? "bg-violet-700 text-white" : examStatus === "done" ? "bg-muted text-muted-foreground" : "bg-violet-700/10 text-violet-800 dark:text-violet-200"}`}>
+                              {examStatus === "done" ? "Done" : examStatus === "now" ? "Now" : "Upcoming"}
                             </span>
                           </div>
                         </article>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -1121,7 +1252,15 @@ export default function TimetableApp() {
         )}
 
         {!groupsQuery.isLoading && !groupsQuery.isError && !selectedGroup && (
-          <GroupPicker groups={groups} selectedGroup={selectedGroup} onSelect={chooseGroup} />
+          <GroupPicker
+            groups={groups}
+            selectedGroup={selectedGroup}
+            selectedYear={pickerYear}
+            selectedBranch={pickerBranch}
+            onSelect={chooseGroup}
+            onYearChange={setPickerYear}
+            onBranchChange={setPickerBranch}
+          />
         )}
 
         {selectedGroup && showPicker && (
@@ -1136,7 +1275,11 @@ export default function TimetableApp() {
               <GroupPicker
                 groups={groups}
                 selectedGroup={selectedGroup}
+                selectedYear={pickerYear}
+                selectedBranch={pickerBranch}
                 onSelect={chooseGroup}
+                onYearChange={setPickerYear}
+                onBranchChange={setPickerBranch}
                 onClose={() => setShowPicker(false)}
                 eyebrow="CHANGE GROUP"
                 title="Choose your timetable group"

@@ -168,14 +168,14 @@ export default function FacultyBirthdaysPage() {
             {searching ? "No birthdays match that search." : "No birthdays available in the directory."}
           </p>
         ) : (
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filtered.map(item => {
               const name = prettyFacultyName(item.member.name);
               return (
                 <li key={`${item.member.profile_id}-${item.nextDate}`}>
                   <Link
                     href={`/faculty?id=${encodeURIComponent(item.member.profile_id)}`}
-                    className="nl-card-hover flex h-full items-center gap-3 rounded-2xl border border-border bg-card px-3.5 py-3 shadow-sm transition hover:border-teal-700/25"
+                    className="nl-card-hover flex h-full min-w-0 items-center gap-3 rounded-2xl border border-border bg-card px-3.5 py-3 shadow-sm transition hover:border-teal-700/25"
                   >
                     {item.member.image_url ? (
                       <img

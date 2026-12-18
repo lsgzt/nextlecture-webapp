@@ -240,7 +240,7 @@ export default function SyllabusPage() {
 
           <section className="min-w-0">
             <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-              <AIChatBox messages={chatMessages} onSendMessage={sendQuestion} isLoading={isStreaming || isPreparingDocument} height="min(74vh, 780px)" placeholder="Ask about a subject, unit, marks, or practical…" emptyStateMessage={usingDeviceKey ? "Ask anything about the official Semester 1–2 syllabus." : "Ask about the official syllabus. This deployment uses its configured Gemini fallback unless you add a device-local key in AI settings."} className="border-0 shadow-none" />
+              <AIChatBox messages={chatMessages} onSendMessage={sendQuestion} isLoading={isStreaming || isPreparingDocument} height="min(74vh, 780px)" placeholder="Ask anything.." emptyStateMessage={usingDeviceKey ? "Ask anything about the official Semester 1–2 syllabus." : "Ask about the official syllabus. This deployment uses its configured Gemini fallback unless you add a device-local key in AI settings."} className="border-0 shadow-none" />
               <div className="border-t border-border bg-background/45 px-4 py-3 sm:px-5">
                 <p className="text-xs font-bold tracking-[0.12em] text-muted-foreground">TRY AN EXAMPLE</p>
                 <div className="mt-2 flex flex-wrap gap-2">

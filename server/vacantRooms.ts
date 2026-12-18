@@ -47,7 +47,7 @@ const USER_AGENT = "NextLecture/1.0 (GNDEC vacant rooms)";
 /** Durable MySQL key (reuses timetable_cache table as a generic external-source store). */
 const PERSISTENT_CACHE_KEY = "vacant-rooms-v1";
 
-type RootCandidates = {
+export type RootCandidates = {
   root: RoomSourceRoot;
   roomUrls: string[];
   groupUrls: string[];
@@ -160,7 +160,7 @@ function isCandidateUrl(raw: string, root: RoomSourceRoot): boolean {
 
 type AnchorKind = "ROOMS" | "GROUPS" | "NONE";
 
-function classifyAnchor(label: string, href: string, root: RoomSourceRoot): AnchorKind {
+export function classifyAnchor(label: string, href: string, root: RoomSourceRoot): AnchorKind {
   if (!isCandidateUrl(href, root)) return "NONE";
   let path = "";
   try {
@@ -189,7 +189,7 @@ async function fetchText(url: string): Promise<string> {
   return body;
 }
 
-function discoverRoot(root: RoomSourceRoot, html: string): RootCandidates {
+export function discoverRoot(root: RoomSourceRoot, html: string): RootCandidates {
   const $ = load(html);
   const roomUrls: string[] = [];
   const groupUrls: string[] = [];
@@ -226,7 +226,7 @@ async function discoverAll(): Promise<Map<string, RootCandidates>> {
   return new Map(results);
 }
 
-function isCurrentSession(generatedAtMillis: number | null, nowMillis: number): boolean {
+export function isCurrentSession(generatedAtMillis: number | null, nowMillis: number): boolean {
   if (generatedAtMillis == null) return true;
   const generated = new Date(generatedAtMillis);
   const now = new Date(nowMillis);
@@ -266,7 +266,7 @@ function slotStartMinutes(label: string): number | null {
   return hour * 60 + minute;
 }
 
-function parseGeneratedAtMillis(html: string): number | null {
+export function parseGeneratedAtMillis(html: string): number | null {
   const m = GENERATED_ON.exec(html);
   if (!m) return null;
   const month = Number(m[1]);
