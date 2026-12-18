@@ -17,6 +17,7 @@ import { getPreviousPapers, getPreviousPaperSessions } from "./previousPapers";
 import { recoverAndroidRegistrationNumber } from "./androidProfileRecovery";
 import { getVacantRooms } from "./vacantRooms";
 import { getHolidayFeed, getNoticeFeed } from "./campusFeeds";
+import { getDeptNoticesForStudent } from "./deptNotices";
 import { getCollegeDownloads } from "./downloads";
 import { getDailyQuote } from "./dailyQuote";
 import {
@@ -310,6 +311,31 @@ export const appRouter = router({
           throw new TRPCError({
             code: "BAD_GATEWAY",
             message: error instanceof Error ? error.message : "Couldn't load official college notices.",
+            cause: error,
+          });
+        }
+      }),
+    // Department notice board (Android DeptNoticesManager parity): the student's
+    // own department site, resolved server-side from branch/year/group.
+    deptNotices: publicProcedure
+      .input(
+        z.object({
+          branch: z.string().max(120).optional(),
+          academicYear: z.number().int().min(1).max(4).optional(),
+          group: z.string().max(120).optional(),
+          forceRefresh: z.boolean().optional(),
+        }),
+      )
+      .query(async ({ input }) => {
+        try {
+          return await getDeptNoticesForStudent(
+            { branch: input.branch, academicYear: input.academicYear, group: input.group },
+            { force: Boolean(input.forceRefresh) },
+          );
+        } catch (error) {
+          throw new TRPCError({
+            code: "BAD_GATEWAY",
+            message: error instanceof Error ? error.message : "Couldn't load department notices.",
             cause: error,
           });
         }

@@ -50,3 +50,31 @@ export const HOLIDAY_CATEGORIES = [
 ] as const;
 
 export const OFFICIAL_NOTICE_BOARD_URL = "https://erp.gndec.ac.in/notice";
+
+/** One of the seven department notice sources (Android DeptSite parity). */
+export type DeptSiteInfo = {
+  key: string;
+  label: string;
+  chipLabel: string;
+  url: string;
+};
+
+/** One notice row taken from a department site's news/notice list. */
+export type DeptNotice = {
+  id: string;
+  title: string;
+  url: string;
+  dept: string;
+  /** ISO yyyy-MM-dd when the source publishes dates (Applied Sciences' board). */
+  date: string;
+  /** True when the site still marks the row with its "new" (newi.gif) bullet. */
+  isNew: boolean;
+};
+
+export type DeptNoticesResponse = {
+  site: DeptSiteInfo | null;
+  notices: DeptNotice[];
+  fetchedAt: string | null;
+  stale: boolean;
+  error: string | null;
+};
