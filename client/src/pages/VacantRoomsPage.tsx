@@ -63,18 +63,16 @@ const listContainer = {
 };
 
 const listItem = {
-  hidden: { opacity: 0, y: 10, scale: 0.98 },
+  hidden: { opacity: 0, y: 8 },
   show: {
     opacity: 1,
     y: 0,
-    scale: 1,
     transition: { duration: 0.28, ease: easeOut },
   },
   exit: {
     opacity: 0,
-    y: -6,
-    scale: 0.98,
-    transition: { duration: 0.18, ease: "easeIn" as const },
+    y: -4,
+    transition: { duration: 0.16, ease: "easeIn" as const },
   },
 };
 
@@ -149,7 +147,7 @@ export default function VacantRoomsPage() {
   const refreshing = dataQuery.isFetching || refreshMutation.isPending;
 
   return (
-    <div className="min-h-screen bg-[#f7f8f6] text-foreground dark:bg-[#101917]">
+    <div className="min-h-screen overflow-x-hidden bg-[#f7f8f6] text-foreground dark:bg-[#101917]">
       <header className="app-topbar">
         <div className="container flex h-16 items-center justify-between">
           <div className="flex items-center gap-3">
@@ -185,7 +183,7 @@ export default function VacantRoomsPage() {
         </div>
       </header>
 
-      <main className="container max-w-[80rem] space-y-5 pt-7 app-bottom-clearance sm:pt-10 lg:pt-11">
+      <main className="container max-w-[80rem] min-w-0 space-y-5 overflow-x-hidden pt-7 app-bottom-clearance sm:pt-10 lg:pt-11">
         <AnimatePresence mode="wait">
           {loading && (
             <motion.div
@@ -231,7 +229,7 @@ export default function VacantRoomsPage() {
               key="ready"
               initial="hidden"
               animate="show"
-              className="space-y-5"
+              className="min-w-0 space-y-5"
             >
               <motion.section
                 custom={0}
@@ -375,9 +373,9 @@ export default function VacantRoomsPage() {
                 variants={listContainer}
                 initial="hidden"
                 animate="show"
-                className="grid items-start gap-2.5 lg:grid-cols-2 xl:grid-cols-3"
+                className="grid w-full min-w-0 grid-cols-1 items-start gap-2.5 lg:grid-cols-2 xl:grid-cols-3"
               >
-                <AnimatePresence mode="popLayout" initial={false}>
+                <AnimatePresence initial={false}>
                   {filteredRooms.map(room => {
                     const cell = cellOf(room, safeDay, safeSlot);
                     const free = cell?.busy === false;
@@ -386,14 +384,11 @@ export default function VacantRoomsPage() {
                     return (
                       <motion.article
                         key={room.key}
-                        layout
                         variants={listItem}
                         initial="hidden"
                         animate="show"
                         exit="exit"
-                        whileHover={{ y: -1 }}
-                        transition={{ layout: { duration: 0.22, ease: easeOut } }}
-                        className={`nl-card-hover rounded-2xl border bg-card transition-colors ${
+                        className={`nl-card-hover min-w-0 max-w-full overflow-hidden rounded-2xl border bg-card transition-colors ${
                           free
                             ? "border-teal-200 dark:border-teal-900"
                             : unknown
@@ -404,7 +399,7 @@ export default function VacantRoomsPage() {
                         <button
                           type="button"
                           onClick={() => setExpandedKey(expanded ? null : room.key)}
-                          className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition active:scale-[0.995]"
+                          className="flex w-full min-w-0 items-center gap-2.5 px-4 py-3.5 text-left transition active:scale-[0.995] sm:gap-3"
                         >
                           <span
                             className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-colors duration-200 ${
@@ -422,7 +417,7 @@ export default function VacantRoomsPage() {
                             </p>
                           </div>
                           <span
-                            className={`shrink-0 rounded-full px-2.5 py-1 text-[0.65rem] font-bold tracking-wide transition-colors duration-200 ${
+                            className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[0.65rem] font-bold tracking-wide transition-colors duration-200 ${
                               free
                                 ? "bg-teal-700 text-white"
                                 : unknown
