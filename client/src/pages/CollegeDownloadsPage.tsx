@@ -23,7 +23,7 @@ export default function CollegeDownloadsPage() {
   }, [links, query]);
 
   return (
-    <div className="min-h-screen bg-[#f7f8f6] text-foreground dark:bg-[#101917]">
+    <div className="min-h-screen overflow-x-hidden bg-[#f7f8f6] text-foreground dark:bg-[#101917]">
       <header className="app-topbar">
         <div className="container flex h-16 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
@@ -58,7 +58,7 @@ export default function CollegeDownloadsPage() {
         </div>
       </header>
 
-      <main className="container max-w-[80rem] space-y-4 pt-6 app-bottom-clearance sm:pt-9 lg:pt-10">
+      <main className="container max-w-[80rem] min-w-0 space-y-4 overflow-x-hidden pt-6 app-bottom-clearance sm:pt-9 lg:pt-10">
         <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/45 dark:text-teal-300">
@@ -103,22 +103,22 @@ export default function CollegeDownloadsPage() {
             No forms match that search.
           </p>
         ) : (
-          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid w-full min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map(link => (
-              <li key={link.url}>
+              <li key={link.url} className="min-w-0 max-w-full">
                 <a
                   href={link.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="nl-card-hover flex h-full items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-sm transition hover:border-teal-700/25 sm:p-4"
+                  className="nl-card-hover flex h-full min-w-0 max-w-full items-center gap-2.5 overflow-hidden rounded-2xl border border-border bg-card p-3.5 shadow-sm transition hover:border-teal-700/25 sm:gap-3 sm:p-4"
                 >
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-muted/60 text-teal-700 dark:text-teal-300">
                     <FileDown className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold leading-5">{link.title}</span>
+                  <span className="min-w-0 flex-1 overflow-hidden">
+                    <span className="block truncate font-semibold leading-5">{link.title}</span>
                     {link.sizeLabel ? (
-                      <span className="mt-0.5 block text-xs text-muted-foreground">{link.sizeLabel}</span>
+                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">{link.sizeLabel}</span>
                     ) : null}
                   </span>
                   <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
