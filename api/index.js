@@ -4633,7 +4633,7 @@ var PAGE_TITLE4 = "Academic Event Timeline \u2014 NextLecture";
 var PAGE_DESCRIPTION4 = "Even semester 2026\u201327 official GNDEC academic calendar: classes, exams, vacations, and institute events on one timeline.";
 async function handleEventTimelinePage(req, res) {
   const pageUrl = absoluteUrl6(req, "/event-timeline");
-  const imageUrl = absoluteUrl6(req, "/og-event-timeline.png");
+  const imageUrl = absoluteUrl6(req, "/og-event-timeline.jpg");
   const siteUrl = absoluteUrl6(req, "/");
   const host = req.get("x-forwarded-host") || req.get("host") || "nextlecture.vercel.app";
   const proto = (req.get("x-forwarded-proto") || "https").split(",")[0].trim();
@@ -4672,9 +4672,9 @@ async function handleEventTimelinePage(req, res) {
     <meta property="og:description" content="${description}" />
     <meta property="og:image" content="${safeImageUrl}" />
     <meta property="og:image:secure_url" content="${safeImageUrl}" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="2560" />
-    <meta property="og:image:height" content="1440" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:height" content="900" />
     <meta property="og:image:alt" content="${title}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${title}" />
