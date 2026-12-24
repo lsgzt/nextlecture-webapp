@@ -21,6 +21,7 @@
     { "src": "^/about-developer$", "dest": "/api" },
     { "src": "^/privacy$", "dest": "/api" },
     { "src": "^/terms$", "dest": "/api" },
+    { "src": "^/event-timeline$", "dest": "/api" },
     { "handle": "filesystem" },
     { "src": "^/(.*)$", "dest": "/index.html" }
   ]

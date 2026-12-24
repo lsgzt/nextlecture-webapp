@@ -250,6 +250,65 @@ var SYLLABUS_CACHE_TTL_MS = 24 * 60 * 60 * 1e3;
 // shared/timetable.ts
 var WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
+// shared/dept-groups.ts
+var BRANCH_TOKENS = {
+  CSE: "CS",
+  CS: "CS",
+  ECE: "EC",
+  EC: "EC",
+  EE: "EE",
+  CE: "CE",
+  IT: "IT",
+  ME: "ME",
+  RAI: "RAI"
+};
+function normalizeDeptGroup(raw) {
+  return raw.toUpperCase().replace(/[\s_\-.()]/g, "");
+}
+function parseDeptGroup(raw) {
+  const normalized = normalizeDeptGroup(raw);
+  const yearMatch = normalized.match(/^D([1-4])/);
+  const year = yearMatch ? Number(yearMatch[1]) : null;
+  if (year === null) return { raw, year: null, branch: null, section: "" };
+  let rest = normalized.slice(2);
+  const matches = Object.keys(BRANCH_TOKENS).filter((token2) => rest.startsWith(token2)).sort((a, b) => b.length - a.length);
+  let token = null;
+  if (matches.length > 0) {
+    const longest = matches[0];
+    const longestLeft = rest.slice(longest.length);
+    const shorter = matches.find((candidate) => candidate.length < longest.length) ?? null;
+    const shorterLeft = shorter ? rest.slice(shorter.length) : null;
+    token = longestLeft === "" && shorterLeft !== null && shorterLeft.length >= 1 && shorterLeft.length <= 3 ? shorter : longest;
+  }
+  const branch = token ? BRANCH_TOKENS[token] : null;
+  if (token) rest = rest.slice(token.length);
+  return { raw, year, branch, section: rest };
+}
+var FOREIGN_PROGRAMME_TOKENS = ["BCA", "MCA", "MBA"];
+function isForeignProgramme(parsed) {
+  if (parsed.year === null || parsed.branch !== null) return false;
+  return FOREIGN_PROGRAMME_TOKENS.some((token) => parsed.section.startsWith(token));
+}
+function groupsForYear(allGroups, dept, year) {
+  return allGroups.map(parseDeptGroup).filter((parsed) => parsed.year === year && (parsed.branch === null || parsed.branch === dept) && !isForeignProgramme(parsed));
+}
+function hasGroupsFor(allGroups, dept, year) {
+  return groupsForYear(allGroups, dept, year).length > 0;
+}
+function matchDeptGroup(candidates, wanted) {
+  const trimmed = wanted.trim();
+  if (!trimmed) return null;
+  const list = Array.from(candidates);
+  for (const candidate of list) {
+    if (candidate === trimmed) return candidate;
+  }
+  const normalizedWanted = normalizeDeptGroup(trimmed);
+  for (const candidate of list) {
+    if (normalizeDeptGroup(candidate) === normalizedWanted) return candidate;
+  }
+  return null;
+}
+
 // server/db.ts
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
@@ -504,7 +563,9 @@ function parseLectureCell($, cell, day, startTime, durationSlots) {
   const lines = cellLines($, cell);
   if (!lines.length) return null;
   let working = [...lines];
-  if (working.length >= 2 && looksLikeGroupPrefix(working[0])) working = working.slice(1);
+  if (working.length >= 2 && (looksLikeGroupPrefix(working[0]) || parseDeptGroup(working[0]).year !== null)) {
+    working = working.slice(1);
+  }
   const head = working[0] ?? raw;
   const { subject: parsedSubject, lectureType: trailingType } = extractSubjectAndType(head);
   const lectureType = (structuredType && /^[LPT]$/.test(structuredType) ? structuredType : null) || (trailingType && /^[LPT]$/.test(trailingType) ? trailingType : null);
@@ -607,15 +668,15 @@ async function readPersistentCache() {
     return null;
   }
 }
-async function persistCache(cache3) {
+async function persistCache(cache6) {
   const db = await getDb();
   if (!db) {
     console.warn("[Timetable] Persistent cache skipped: DATABASE_URL / db unavailable");
     return;
   }
   try {
-    await db.insert(timetableCache).values({ id: CACHE_KEY, sourceUrl: cache3.sourceUrl, payload: JSON.stringify(cache3), fetchedAt: new Date(cache3.fetchedAt) }).onDuplicateKeyUpdate({
-      set: { sourceUrl: cache3.sourceUrl, payload: JSON.stringify(cache3), fetchedAt: new Date(cache3.fetchedAt) }
+    await db.insert(timetableCache).values({ id: CACHE_KEY, sourceUrl: cache6.sourceUrl, payload: JSON.stringify(cache6), fetchedAt: new Date(cache6.fetchedAt) }).onDuplicateKeyUpdate({
+      set: { sourceUrl: cache6.sourceUrl, payload: JSON.stringify(cache6), fetchedAt: new Date(cache6.fetchedAt) }
     });
   } catch (error) {
     console.warn("[Timetable] Persistent cache could not be saved:", error);
@@ -677,16 +738,16 @@ async function refreshCache(previousCache, forceDataRefresh, requiredGroup) {
       const sourceChanged = previousCache?.sourceUrl !== resolution.url;
       const cacheIsFresh = Boolean(previousCache && Date.now() - previousCache.fetchedAt < TIMETABLE_CACHE_TTL_MS);
       if (previousCache && !forceDataRefresh && !sourceChanged && cacheIsFresh) return previousCache;
-      let cache3;
+      let cache6;
       try {
-        cache3 = await fetchAndParseOfficialTimetable(resolution.url, sourceChanged ? null : previousCache, requiredGroup);
+        cache6 = await fetchAndParseOfficialTimetable(resolution.url, sourceChanged ? null : previousCache, requiredGroup);
       } catch (sourceError) {
         console.warn("[Timetable] Live source unavailable; attempting verified emergency snapshot:", asErrorMessage(sourceError));
-        cache3 = await fetchEmergencyTimetableSnapshot(requiredGroup);
+        cache6 = await fetchEmergencyTimetableSnapshot(requiredGroup);
       }
-      inMemoryCache = cache3;
-      await persistCache(cache3);
-      return cache3;
+      inMemoryCache = cache6;
+      await persistCache(cache6);
+      return cache6;
     })().finally(() => {
       inFlightRefresh = null;
     });
@@ -712,10 +773,10 @@ async function getOfficialTimetable(forceRefresh = false, requiredGroup) {
     }
   }
   try {
-    const cache3 = await refreshCache(previousCache, true, requiredGroup);
-    const emergency = cache3.sourceUrl === TIMETABLE_EMERGENCY_SNAPSHOT_URL;
+    const cache6 = await refreshCache(previousCache, true, requiredGroup);
+    const emergency = cache6.sourceUrl === TIMETABLE_EMERGENCY_SNAPSHOT_URL;
     return {
-      cache: cache3,
+      cache: cache6,
       freshness: emergency ? "stale" : "fresh",
       updateError: emergency ? EMERGENCY_SNAPSHOT_NOTICE : null
     };
@@ -730,547 +791,9 @@ function findGroupTimetable(data, requestedGroup) {
   return data.timetables.find((item) => item.group.code.toUpperCase() === normalized) ?? null;
 }
 
-// server/temporarySections.ts
-import { load as load2 } from "cheerio";
-import axios from "axios";
-import { eq as eq3 } from "drizzle-orm";
-import { getDocumentProxy } from "unpdf";
-
-// shared/student-profile.ts
-var TEMPORARY_SECTION_BRANCHES = ["CE", "CS", "EC", "EE", "IT", "ME", "RAI"];
-
-// server/temporarySections.ts
-var REQUEST_TIMEOUT_MS2 = 25e3;
-var CACHE_PREFIX = "official-gnedc-permanent-section-2026-v4";
-var PDF_RANGE_CHUNK_BYTES = 128 * 1024;
-var PDF_RANGE_CONCURRENCY = 8;
-var PDF_RANGE_TIMEOUT_MS = 25e3;
-var PDF_RANGE_RETRIES = 2;
-var MAX_OFFICIAL_PDF_BYTES = 4 * 1024 * 1024;
-var inMemoryCache2 = /* @__PURE__ */ new Map();
-var inFlightRefresh2 = /* @__PURE__ */ new Map();
-var PERMANENT_SECTION_COLUMN_STARTS = [0, 20, 60, 110, 210, 290, 385, 410, 440, 485, 575, 690];
-var BRANCH_DOCUMENT_URLS = {
-  CE: "https://appsc.gndec.ac.in/sites/default/files/2026-09/CE%20Permanent%20Section%2015_09_2026.pdf",
-  CS: "https://appsc.gndec.ac.in/sites/default/files/2026-09/CS%20Permanent%20Section%2015_09_2026.pdf",
-  EC: "https://appsc.gndec.ac.in/sites/default/files/2026-09/EC%20Permanent%20Section%2015_09_2026.pdf",
-  EE: "https://appsc.gndec.ac.in/sites/default/files/2026-09/EE%20Permanent%20Section%2015_09_2026.pdf",
-  IT: "https://appsc.gndec.ac.in/sites/default/files/2026-09/IT%20Permanent%20Section%2015_09_2026.pdf",
-  ME: "https://appsc.gndec.ac.in/sites/default/files/2026-09/ME%20Permanent%20Section%2015_09_2026_0.pdf",
-  RAI: "https://appsc.gndec.ac.in/sites/default/files/2026-09/RAI%20Permanent%20Section%2015_09_2026.pdf"
-};
-function cacheKey(branch) {
-  return `${CACHE_PREFIX}:${branch}`;
-}
-function normalizeText2(value) {
-  return value.replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
-}
-function normalizeSearch(value) {
-  return normalizeText2(value).toUpperCase().replace(/[^A-Z0-9 ]/g, "");
-}
-function isBranch(value) {
-  return TEMPORARY_SECTION_BRANCHES.includes(value);
-}
-function isValidEnvelope2(value) {
-  if (!value || typeof value !== "object") return false;
-  const cache3 = value;
-  return Boolean(
-    cache3.data && isBranch(cache3.data.branch ?? "") && Array.isArray(cache3.data.students) && typeof cache3.fetchedAt === "number" && typeof cache3.sourceUrl === "string"
-  );
-}
-function splitCrnAndBranch(value) {
-  const normalized = normalizeText2(value);
-  const match = normalized.match(/^(\d{6,10})\s*([A-Z]{2,4})$/i);
-  if (!match) return [null, null];
-  return [match[1], match[2].toUpperCase()];
-}
-function splitMobileAndVenue(value) {
-  const normalized = normalizeText2(value);
-  const match = normalized.match(/^(\d{10})\s*(.+)$/);
-  if (match) {
-    const venue = normalizeText2(match[2]);
-    return [match[1], venue || null];
-  }
-  if (/^\d{10}$/.test(normalized)) return [normalized, null];
-  if (normalized && !/^\d+$/.test(normalized)) return [null, normalized];
-  return [normalized || null, null];
-}
-function parseTemporarySectionText(text2, expectedBranch, sourceUrl) {
-  const students = [];
-  for (const rawLine of text2.split(/\r?\n/)) {
-    const columns = rawLine.split("	").map(normalizeText2);
-    if (columns.length < 11) continue;
-    const [
-      ,
-      registrationNumber,
-      crnBranchCell,
-      studentName,
-      motherName,
-      fatherName,
-      section,
-      subsection,
-      mentoringGroup,
-      mentorName,
-      mobileVenueCell,
-      classCoordinator
-    ] = columns;
-    const [crn, branchFromCell] = splitCrnAndBranch(crnBranchCell);
-    let crnFinal = crn;
-    let branchFinal = branchFromCell;
-    if (!crnFinal && /^\d{6,16}$/.test(crnBranchCell)) {
-      crnFinal = crnBranchCell;
-    }
-    if (!crnFinal || !studentName || !section || !subsection) continue;
-    if (/^\d{6,16}\s/.test(studentName) || /^\d{6,16}$/.test(studentName)) continue;
-    const recordBranch = (branchFinal ?? expectedBranch).toUpperCase();
-    if (recordBranch !== expectedBranch) continue;
-    const [mentorMobileNumber, venue] = splitMobileAndVenue(mobileVenueCell ?? "");
-    students.push({
-      studentName,
-      crn: crnFinal,
-      registrationNumber: /^\d{6,16}$/.test(registrationNumber) ? registrationNumber : null,
-      fatherName: fatherName || null,
-      motherName: motherName || null,
-      branch: recordBranch,
-      section: section.toUpperCase(),
-      subsection: subsection.toUpperCase(),
-      mentoringGroup: mentoringGroup || null,
-      mentorName: mentorName || null,
-      mentorMobileNumber: mentorMobileNumber || null,
-      venue: venue || null,
-      classCoordinator: classCoordinator || null,
-      source: "official",
-      sourceUrl,
-      savedAt: Date.now()
-    });
-  }
-  if (!students.length) {
-    throw new Error(`The official ${expectedBranch} permanent-section document did not contain readable student rows.`);
-  }
-  const seen = /* @__PURE__ */ new Set();
-  return students.filter((student) => {
-    const key = student.crn;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  }).sort((left, right) => left.crn.localeCompare(right.crn, void 0, { numeric: true }));
-}
-function findBranchDocumentUrl(html, branch) {
-  const $ = load2(html);
-  const target = `${branch} BRANCH`;
-  const href = $("a").toArray().map((node) => {
-    const href2 = $(node).attr("href");
-    return { href: href2, decodedHref: href2 ? decodeURIComponent(href2) : "", label: normalizeText2($(node).text()).toUpperCase() };
-  }).find((link) => link.href && /\.pdf(?:$|\?)/i.test(link.href) && link.label.includes(target) && /PERMANENT\s+SECTION/i.test(link.decodedHref))?.href;
-  if (!href) throw new Error(`The official website does not currently list a ${branch} permanent-section PDF.`);
-  return new URL(href, TEMPORARY_SECTION_SOURCE_PAGE_URL).toString();
-}
-async function discoverBranchDocument(branch) {
-  const known = BRANCH_DOCUMENT_URLS[branch];
-  if (known) return known;
-  const response = await fetch(TEMPORARY_SECTION_SOURCE_PAGE_URL, {
-    headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": "NextLecture/1.0 (GNDEC profile companion)" },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS2)
-  });
-  if (!response.ok) throw new Error(`The official permanent-section page responded with ${response.status}.`);
-  return findBranchDocumentUrl(await response.text(), branch);
-}
-function getTotalPdfBytes(contentRange) {
-  const total = contentRange?.match(/\/(\d+)$/)?.[1];
-  const size = total ? Number(total) : NaN;
-  if (!Number.isFinite(size) || size <= 0 || size > MAX_OFFICIAL_PDF_BYTES) {
-    throw new Error("The official temporary-section PDF size could not be safely determined.");
-  }
-  return size;
-}
-async function fetchPdfRange(sourceUrl, start, end) {
-  let lastError = null;
-  for (let attempt = 0; attempt <= PDF_RANGE_RETRIES; attempt += 1) {
-    try {
-      const response = await axios.get(sourceUrl, {
-        headers: {
-          Accept: "application/pdf,application/octet-stream;q=0.9,*/*;q=0.8",
-          Range: `bytes=${start}-${end}`,
-          "User-Agent": "NextLecture/1.0 (GNDEC profile companion)"
-        },
-        responseType: "arraybuffer",
-        timeout: PDF_RANGE_TIMEOUT_MS,
-        maxContentLength: PDF_RANGE_CHUNK_BYTES + 256,
-        maxBodyLength: PDF_RANGE_CHUNK_BYTES + 256
-      });
-      if (response.status !== 206) throw new Error(`The official PDF did not honour a bounded range request (${response.status}).`);
-      const bytes = new Uint8Array(response.data);
-      const expected = end - start + 1;
-      if (bytes.byteLength !== expected) throw new Error("The official PDF returned an incomplete range response.");
-      return { bytes, contentRange: response.headers["content-range"] ?? null };
-    } catch (error) {
-      lastError = error;
-      if (attempt < PDF_RANGE_RETRIES) await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
-    }
-  }
-  throw lastError instanceof Error ? lastError : new Error("The official PDF range request failed.");
-}
-async function fetchOfficialPdfBytes(sourceUrl) {
-  const first = await fetchPdfRange(sourceUrl, 0, PDF_RANGE_CHUNK_BYTES - 1);
-  const totalBytes = getTotalPdfBytes(first.contentRange);
-  const ranges = Array.from({ length: Math.ceil(totalBytes / PDF_RANGE_CHUNK_BYTES) }, (_, index) => {
-    const start = index * PDF_RANGE_CHUNK_BYTES;
-    return { index, start, end: Math.min(totalBytes - 1, start + PDF_RANGE_CHUNK_BYTES - 1) };
-  });
-  const chunks = Array.from({ length: ranges.length });
-  chunks[0] = first.bytes;
-  let nextRange = 1;
-  await Promise.all(Array.from({ length: Math.min(PDF_RANGE_CONCURRENCY, Math.max(0, ranges.length - 1)) }, async () => {
-    while (nextRange < ranges.length) {
-      const rangeIndex = nextRange;
-      nextRange += 1;
-      const range = ranges[rangeIndex];
-      chunks[rangeIndex] = (await fetchPdfRange(sourceUrl, range.start, range.end)).bytes;
-    }
-  }));
-  return Buffer.concat(chunks.map((chunk) => Buffer.from(chunk)));
-}
-async function extractOfficialPdfText(sourceUrl) {
-  const document = await getDocumentProxy(new Uint8Array(await fetchOfficialPdfBytes(sourceUrl)));
-  try {
-    const lines = [];
-    for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
-      const page = await document.getPage(pageNumber);
-      const content = await page.getTextContent();
-      const rows = /* @__PURE__ */ new Map();
-      for (const item of content.items) {
-        const value = normalizeText2(item.str ?? "");
-        const transform = item.transform;
-        if (!value || !transform) continue;
-        const rowKey = Math.round(transform[5] ?? 0);
-        rows.set(rowKey, [...rows.get(rowKey) ?? [], item]);
-      }
-      for (const [, row] of Array.from(rows.entries()).sort(([left], [right]) => right - left)) {
-        const columns = Array.from({ length: PERMANENT_SECTION_COLUMN_STARTS.length }, () => "");
-        for (const item of row.sort((left, right) => (left.transform?.[4] ?? 0) - (right.transform?.[4] ?? 0))) {
-          const value = normalizeText2(item.str ?? "");
-          const x = item.transform?.[4] ?? 0;
-          let columnIndex = PERMANENT_SECTION_COLUMN_STARTS.findIndex((start, index) => {
-            const nextStart = PERMANENT_SECTION_COLUMN_STARTS[index + 1] ?? Number.POSITIVE_INFINITY;
-            return x >= start && x < nextStart;
-          });
-          if (columnIndex < 0) columnIndex = columns.length - 1;
-          columns[columnIndex] = normalizeText2(`${columns[columnIndex]} ${value}`);
-        }
-        lines.push(columns.join("	"));
-      }
-    }
-    return lines.join("\n");
-  } finally {
-    await document.destroy?.();
-  }
-}
-async function readPersistentCache2(branch) {
-  const db = await getDb();
-  if (!db) return null;
-  try {
-    const rows = await db.select({ payload: timetableCache.payload }).from(timetableCache).where(eq3(timetableCache.id, cacheKey(branch))).limit(1);
-    const parsed = rows[0] ? JSON.parse(rows[0].payload) : null;
-    return isValidEnvelope2(parsed) && parsed.data.branch === branch ? parsed : null;
-  } catch (error) {
-    console.warn("[Temporary sections] Persistent cache could not be read:", error);
-    return null;
-  }
-}
-async function persistCache2(cache3) {
-  const db = await getDb();
-  if (!db) return;
-  try {
-    await db.insert(timetableCache).values({
-      id: cacheKey(cache3.data.branch),
-      sourceUrl: cache3.sourceUrl,
-      payload: JSON.stringify(cache3),
-      fetchedAt: new Date(cache3.fetchedAt)
-    }).onDuplicateKeyUpdate({
-      set: { sourceUrl: cache3.sourceUrl, payload: JSON.stringify(cache3), fetchedAt: new Date(cache3.fetchedAt) }
-    });
-  } catch (error) {
-    console.warn("[Temporary sections] Persistent cache could not be saved:", error);
-  }
-}
-async function getKnownCache2(branch) {
-  const existing = inMemoryCache2.get(branch);
-  if (existing) return existing;
-  const persistent = await readPersistentCache2(branch);
-  if (persistent) inMemoryCache2.set(branch, persistent);
-  return persistent;
-}
-async function clearStoredCache(branch) {
-  inMemoryCache2.delete(branch);
-  const db = await getDb();
-  if (!db) return;
-  const keys = [
-    cacheKey(branch),
-    // Legacy prefixes so force-refresh fully invalidates older layouts.
-    `official-gnedc-permanent-section-2026-v3:${branch}`,
-    `official-gnedc-permanent-section-2026-v2:${branch}`,
-    `official-gnedc-permanent-section-2026-v1:${branch}`
-  ];
-  try {
-    for (const id of keys) {
-      await db.delete(timetableCache).where(eq3(timetableCache.id, id));
-    }
-  } catch (error) {
-    console.warn("[Temporary sections] Persistent cache could not be cleared:", error);
-  }
-}
-async function refreshCache2(branch) {
-  const existing = inFlightRefresh2.get(branch);
-  if (existing) return existing;
-  const request = (async () => {
-    const sourceUrl = await discoverBranchDocument(branch);
-    const students = parseTemporarySectionText(await extractOfficialPdfText(sourceUrl), branch, sourceUrl);
-    const cache3 = {
-      data: { branch, students },
-      fetchedAt: Date.now(),
-      sourceUrl
-    };
-    inMemoryCache2.set(branch, cache3);
-    await persistCache2(cache3);
-    return cache3;
-  })().finally(() => inFlightRefresh2.delete(branch));
-  inFlightRefresh2.set(branch, request);
-  return request;
-}
-async function getOfficialTemporarySections(branchInput, forceRefresh = false) {
-  const branch = normalizeText2(branchInput).toUpperCase();
-  if (!isBranch(branch)) throw new Error(`Temporary-section lookup is not available for ${branchInput || "this branch"}.`);
-  if (forceRefresh) {
-    await clearStoredCache(branch);
-  }
-  const previousCache = forceRefresh ? null : await getKnownCache2(branch);
-  const fresh = previousCache && Date.now() - previousCache.fetchedAt < TEMPORARY_SECTION_CACHE_TTL_MS;
-  if (!forceRefresh && fresh) return { cache: previousCache, freshness: "fresh", updateError: null };
-  try {
-    return { cache: await refreshCache2(branch), freshness: "fresh", updateError: null };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "The official temporary-section update failed.";
-    console.warn(`[Temporary sections] Official source refresh failed: ${message}`);
-    const fallback = forceRefresh ? null : previousCache;
-    if (fallback) return { cache: fallback, freshness: "stale", updateError: message };
-    throw new Error(`Could not load the official temporary-section details: ${message}`);
-  }
-}
-async function prepareTemporarySectionBranch(branch) {
-  const result = await getOfficialTemporarySections(branch);
-  return {
-    branch: result.cache.data.branch,
-    studentCount: result.cache.data.students.length,
-    fetchedAt: result.cache.fetchedAt,
-    sourceUrl: result.cache.sourceUrl,
-    freshness: result.freshness,
-    updateError: result.updateError
-  };
-}
-async function searchTemporarySectionStudents(branch, query) {
-  const result = await getOfficialTemporarySections(branch);
-  const needle = normalizeSearch(query);
-  const matches = result.cache.data.students.filter((student) => normalizeSearch(student.studentName).includes(needle)).slice(0, 20).map(({ studentName, crn, branch: studentBranch, section, subsection, mentoringGroup }) => ({
-    studentName,
-    crn,
-    branch: studentBranch,
-    section,
-    subsection,
-    mentoringGroup
-  }));
-  return { matches, fetchedAt: result.cache.fetchedAt, freshness: result.freshness, updateError: result.updateError };
-}
-async function getTemporarySectionStudent(branch, crn) {
-  const result = await getOfficialTemporarySections(branch);
-  const student = result.cache.data.students.find((item) => item.crn === crn) ?? null;
-  return { student, fetchedAt: result.cache.fetchedAt, freshness: result.freshness, updateError: result.updateError };
-}
-
-// server/syllabus.ts
-import axios2 from "axios";
-var cache = null;
-var inFlight = null;
-var MAX_SYLLABUS_BYTES = 8 * 1024 * 1024;
-var PDF_RANGE_CHUNK_BYTES2 = 128 * 1024;
-var PDF_RANGE_CONCURRENCY2 = 8;
-async function fetchSyllabusRange(start, end) {
-  const response = await axios2.get(SYLLABUS_SOURCE_URL, {
-    responseType: "arraybuffer",
-    timeout: 25e3,
-    maxContentLength: PDF_RANGE_CHUNK_BYTES2 + 1024,
-    maxBodyLength: PDF_RANGE_CHUNK_BYTES2 + 1024,
-    headers: {
-      Accept: "application/pdf,application/octet-stream;q=0.9,*/*;q=0.8",
-      Range: `bytes=${start}-${end}`,
-      "User-Agent": "NextLecture/1.0 (GNDEC syllabus companion)"
-    }
-  });
-  return { bytes: Buffer.from(response.data), headers: response.headers, status: response.status };
-}
-function readTotalBytes(contentRange) {
-  const match = String(contentRange ?? "").match(/bytes\s+\d+-\d+\/(\d+)/i);
-  const total = match ? Number(match[1]) : NaN;
-  return Number.isSafeInteger(total) && total > 0 ? total : null;
-}
-async function fetchOfficialSyllabusBytes() {
-  const first = await fetchSyllabusRange(0, PDF_RANGE_CHUNK_BYTES2 - 1);
-  const totalBytes = readTotalBytes(first.headers["content-range"]);
-  if (first.status !== 206 || !totalBytes) return first.bytes;
-  if (totalBytes > MAX_SYLLABUS_BYTES) throw new Error("The official syllabus PDF is larger than the supported safety limit.");
-  const chunks = [first.bytes];
-  const ranges = Array.from({ length: Math.ceil(totalBytes / PDF_RANGE_CHUNK_BYTES2) - 1 }, (_, index) => {
-    const start = (index + 1) * PDF_RANGE_CHUNK_BYTES2;
-    return { start, end: Math.min(totalBytes - 1, start + PDF_RANGE_CHUNK_BYTES2 - 1) };
-  });
-  for (let offset = 0; offset < ranges.length; offset += PDF_RANGE_CONCURRENCY2) {
-    const group = await Promise.all(ranges.slice(offset, offset + PDF_RANGE_CONCURRENCY2).map((range) => fetchSyllabusRange(range.start, range.end)));
-    chunks.push(...group.map((result) => result.bytes));
-  }
-  return Buffer.concat(chunks).subarray(0, totalBytes);
-}
-async function getOfficialSyllabusPdfBuffer(force = false) {
-  if (!force && cache && Date.now() - cache.fetchedAt < SYLLABUS_CACHE_TTL_MS) return cache;
-  if (!force && inFlight) return inFlight;
-  const load4 = async () => {
-    const bytes = await fetchOfficialSyllabusBytes();
-    if (!bytes.length || bytes.length > MAX_SYLLABUS_BYTES || !bytes.subarray(0, 4).equals(Buffer.from("%PDF"))) {
-      throw new Error("The official syllabus source did not return a valid PDF document.");
-    }
-    cache = { bytes, fetchedAt: Date.now() };
-    return cache;
-  };
-  inFlight = load4().finally(() => {
-    inFlight = null;
-  });
-  return inFlight;
-}
-async function getOfficialSyllabusDocument(force = false) {
-  const syllabus = await getOfficialSyllabusPdfBuffer(force);
-  return {
-    base64: syllabus.bytes.toString("base64"),
-    mimeType: "application/pdf",
-    sourceUrl: SYLLABUS_SOURCE_URL,
-    fetchedAt: syllabus.fetchedAt,
-    byteLength: syllabus.bytes.length
-  };
-}
-
-// shared/previous-papers.ts
-var previousPaperSessionRows = [
-  ["1py8IGO_sNeYgajnJk6vy0ZTCcV-j3Q6Q", "May 2013", 2013, "May", false],
-  ["13MCtBVU6MWiCcf15gmdYZtMo6YIlXv4m", "November 2013", 2013, "November", false],
-  ["1IZHoRc4wr1q3JKxP-lYH05CQyC9CzmYm", "May 2014", 2014, "May", false],
-  ["1HCgF1W9oBEgFnbYkAOBMXnC5DCIawtDv", "November 2014", 2014, "November", false],
-  ["1gKRXxg2MdqjEf0nwLxxPcQ8Jv2_Rty_j", "May 2015", 2015, "May", false],
-  ["1e-4vxLOsF5YtfH6AK0ArzVtYXWvJ4QTU", "November 2015", 2015, "November", false],
-  ["13Z6JJjDzwB1IkUnrTX7IkcNbqusz8Vjl", "May 2016", 2016, "May", false],
-  ["18dw5bm0NMDo3NS_E9kJLC3aNGspbXm-z", "November 2016", 2016, "November", false],
-  ["1r3NlwlvSD5j7XRfLeNUw3Bk0GmKPU7nq", "May 2017", 2017, "May", false],
-  ["1ht6i3Xay8njX3zidqGWnkLrnhKWv5GyB", "November 2017", 2017, "November", false],
-  ["1U8DE4mzC8GDPailf706H6yI6Sotayxvx", "May 2018", 2018, "May", false],
-  ["1DDiS4zuZWEWciSGDjzn40t6LXKweQA8D", "November 2018", 2018, "November", false],
-  ["1jsWeKxF6-5L-88snuhXdK3YqH7_5utZB", "May 2019", 2019, "May", false],
-  ["1nHYLcQcKFTAbl73ByqKc7lL6tIMMcaz0", "November 2019", 2019, "November", false],
-  ["1tSajo-ep5z4dFDmbdWU9sYDNPddmnz45", "November 2020", 2020, "November", false],
-  ["1Sd_BehGiibgsQrpAoki4O0WTH39fnjwb", "May 2021", 2021, "May", false],
-  ["1KTsdbyhOP79sFdLW-72630PyoQ9XU3UO", "November 2021", 2021, "November", false],
-  ["1RrNrAQjHrDBBPngI-6vwdhbCkpWK4npf", "May 2022", 2022, "May", false],
-  ["18he5n2Lk-rRGm3anCH-PYXpXk4yjBsDp", "Makeup \xB7 May 2022", 2022, "May", true],
-  ["1fiwQAhuVSTiCcrywbNZqZD63S4OgrcXT", "November 2022", 2022, "November", false],
-  ["1jXHxAcJq8qNtjuW8YXY-cNd1OSxvBxDy", "Makeup \xB7 November 2022", 2022, "November", true],
-  ["12zlzuN-8PnJqF0W9ujUge-5Rg9_hwAFa", "May 2023", 2023, "May", false],
-  ["1oOcj9DoufGnq2dG2Vfl72eC456xHZZt1", "Makeup \xB7 May 2023", 2023, "May", true],
-  ["1HF_ThB2z1L_IcaePC0BRZ_qw4DwKBMYC", "November 2023", 2023, "November", false],
-  ["1IRfXz75zO2IgLMVeowdFn11zczXnBznU", "Makeup \xB7 November 2023", 2023, "November", true],
-  ["1-ejwgx8No0umWLv9KH5vlHfYTfwA9r-4", "May 2024", 2024, "May", false],
-  ["1W-xcHyOyTRHWYulgkC-XqR5SL3hSBHIj", "Makeup \xB7 May 2024", 2024, "May", true],
-  ["1G0GbKPN0oWlgXT4Lbukt-p58Zwny_kan", "November 2024", 2024, "November", false],
-  ["1LBjMTooTYVCBX78idPgrHfIsjqpmLWwC", "Makeup \xB7 November 2024", 2024, "November", true],
-  ["1xUqKfe8uVeYh-yxzOAIJReelVVGGkSAF", "May 2025", 2025, "May", false],
-  ["1p9p79CFGPnVyT03vI1VfeX3SFfywjo1O", "Makeup \xB7 May 2025", 2025, "May", true],
-  ["1BndBZ3VJgEIBRldbdh-COmh4Tvu0000L", "November 2025", 2025, "November", false],
-  ["1sTQuhpZjkHU4wHuTvbkrGsdX80v9OC0Y", "Makeup \xB7 November 2025", 2025, "November", true]
-];
-var PREVIOUS_PAPER_SESSIONS = previousPaperSessionRows.map(([id, label, year, term, makeup]) => ({ id, label, year, term, makeup }));
-function toGoogleDrivePaperLinks(id) {
-  return { viewUrl: `https://drive.google.com/file/d/${id}/view`, downloadUrl: `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t` };
-}
-
-// server/previousPapers.ts
-import axios3 from "axios";
-var CACHE_TTL_MS = 6 * 60 * 60 * 1e3;
-var PAPER_FILE_ID = /^[A-Za-z0-9_-]{20,100}$/;
-var cache2 = /* @__PURE__ */ new Map();
-function decodeHtml(value) {
-  return value.replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&#39;/g, "'").replace(/&quot;/gi, '"').replace(/\s+/g, " ").trim();
-}
-function parseGoogleDrivePapers(html) {
-  const papers = [];
-  const seen = /* @__PURE__ */ new Set();
-  for (const match of Array.from(html.matchAll(/\bdata-id="([^"]+)"[^>]*>([\s\S]*?)<\/tr>/gi))) {
-    const id = match[1];
-    const text2 = decodeHtml(match[2]);
-    const name = (text2.match(/(?:^|\s)(?:PDF\s+)?(.+?\.pdf)(?=\s+(?:Shared|Partagé|Download|Télécharger)(?:\s|$)|$)/i)?.[1] ?? "").trim();
-    if (!PAPER_FILE_ID.test(id) || !/\.pdf$/i.test(name) || seen.has(id)) continue;
-    seen.add(id);
-    papers.push({ id, name, ...toGoogleDrivePaperLinks(id) });
-  }
-  return papers.sort((left, right) => left.name.localeCompare(right.name, void 0, { numeric: true }));
-}
-function getPreviousPaperSessions() {
-  return PREVIOUS_PAPER_SESSIONS;
-}
-async function getPreviousPapers(sessionId) {
-  const session = PREVIOUS_PAPER_SESSIONS.find((item) => item.id === sessionId);
-  if (!session) throw new Error("That paper archive session is not available.");
-  const cached2 = cache2.get(session.id);
-  if (cached2 && Date.now() - cached2.fetchedAt < CACHE_TTL_MS) return { session, papers: cached2.papers, fetchedAt: cached2.fetchedAt, freshness: "fresh" };
-  const response = await axios3.get(`https://drive.google.com/drive/folders/${session.id}`, {
-    headers: { Accept: "text/html", "User-Agent": "NextLecture/1.0 (previous papers catalog)" },
-    responseType: "text",
-    timeout: 25e3,
-    maxContentLength: 2 * 1024 * 1024
-  });
-  const papers = parseGoogleDrivePapers(response.data);
-  const fetchedAt = Date.now();
-  cache2.set(session.id, { fetchedAt, papers });
-  return { session, papers, fetchedAt, freshness: "fresh" };
-}
-
-// server/androidProfileRecovery.ts
-var CACHE_TTL_MS2 = 6 * 60 * 60 * 1e3;
-var cachedDirectory = null;
-function normalize(value) {
-  return (value ?? "").trim().toUpperCase().replace(/\s+/g, " ").replace(/[^A-Z0-9 ]/g, "");
-}
-function normalizeRecord(value) {
-  if (!value || typeof value !== "object") return null;
-  const record = value;
-  if (typeof record.crn !== "string" || typeof record.registrationNumber !== "string" || typeof record.candidateName !== "string" || typeof record.branch !== "string" || typeof record.subsection !== "string") return null;
-  return record;
-}
-async function getAndroidStudentDirectory(fetcher = fetch) {
-  if (cachedDirectory && Date.now() - cachedDirectory.fetchedAt < CACHE_TTL_MS2) return cachedDirectory.records;
-  const response = await fetcher(ANDROID_STUDENT_DIRECTORY_URL, { headers: { Accept: "application/json" } });
-  if (!response.ok) throw new Error("The Android student directory is unavailable.");
-  const payload = await response.json();
-  if (!Array.isArray(payload)) throw new Error("The Android student directory had an invalid format.");
-  const records = payload.map(normalizeRecord).filter((record) => Boolean(record));
-  if (!records.length) throw new Error("The Android student directory did not contain usable profiles.");
-  cachedDirectory = { records, fetchedAt: Date.now() };
-  return records;
-}
-async function recoverAndroidRegistrationNumber(input, fetcher = fetch) {
-  const records = await getAndroidStudentDirectory(fetcher);
-  const match = records.find(
-    (record) => normalize(record.crn) === normalize(input.crn) && normalize(record.branch) === normalize(input.branch) && normalize(record.subsection) === normalize(input.subsection) && normalize(record.candidateName) === normalize(input.studentName)
-  );
-  return { registrationNumber: match?.registrationNumber?.trim() || null };
-}
-
 // server/vacantRooms.ts
-import { load as load3 } from "cheerio";
-import { eq as eq4 } from "drizzle-orm";
+import { load as load2 } from "cheerio";
+import { eq as eq3 } from "drizzle-orm";
 
 // shared/vacant-rooms.ts
 var VACANT_ROOMS_DAYS = [
@@ -1350,21 +873,21 @@ var ROOM_SOURCE_ROOTS = [
 var ROOT_ORDER = ["appsc", "cse", "ece", "ee", "me", "ce", "it", "mca", "mba"];
 var REVALIDATE_AFTER_MS2 = 2 * 60 * 1e3;
 var MAX_CANDIDATES = 3;
-var REQUEST_TIMEOUT_MS3 = 2e4;
+var REQUEST_TIMEOUT_MS2 = 2e4;
 var USER_AGENT = "NextLecture/1.0 (GNDEC vacant rooms)";
 var PERSISTENT_CACHE_KEY = "vacant-rooms-v1";
 var memoryCache = null;
-var inFlight2 = null;
+var inFlight = null;
 function isValidCachedRoomData(value) {
   if (!value || typeof value !== "object") return false;
   const row = value;
   return Array.isArray(row.docs) && row.docs.length > 0 && Array.isArray(row.incompleteRoots) && typeof row.fetchedAtMillis === "number" && Number.isFinite(row.fetchedAtMillis);
 }
-async function readPersistentCache3() {
+async function readPersistentCache2() {
   const db = await getDb();
   if (!db) return null;
   try {
-    const rows = await db.select({ payload: externalSourceCache.payload }).from(externalSourceCache).where(eq4(externalSourceCache.id, PERSISTENT_CACHE_KEY)).limit(1);
+    const rows = await db.select({ payload: externalSourceCache.payload }).from(externalSourceCache).where(eq3(externalSourceCache.id, PERSISTENT_CACHE_KEY)).limit(1);
     if (!rows[0]?.payload) return null;
     const parsed = JSON.parse(rows[0].payload);
     if (!isValidCachedRoomData(parsed)) return null;
@@ -1374,30 +897,30 @@ async function readPersistentCache3() {
     return null;
   }
 }
-async function persistCache3(cache3) {
-  if (!cache3.docs.length) return;
+async function persistCache2(cache6) {
+  if (!cache6.docs.length) return;
   const db = await getDb();
   if (!db) return;
   try {
     await db.insert(externalSourceCache).values({
       id: PERSISTENT_CACHE_KEY,
       sourceUrl: "vacant-rooms-multi-root",
-      payload: JSON.stringify(cache3),
-      fetchedAt: new Date(cache3.fetchedAtMillis)
+      payload: JSON.stringify(cache6),
+      fetchedAt: new Date(cache6.fetchedAtMillis)
     }).onDuplicateKeyUpdate({
       set: {
         sourceUrl: "vacant-rooms-multi-root",
-        payload: JSON.stringify(cache3),
-        fetchedAt: new Date(cache3.fetchedAtMillis)
+        payload: JSON.stringify(cache6),
+        fetchedAt: new Date(cache6.fetchedAtMillis)
       }
     });
   } catch (error) {
     console.warn("[Vacant rooms] Persistent cache could not be saved:", error);
   }
 }
-async function getKnownCache3() {
+async function getKnownCache2() {
   if (memoryCache?.docs.length) return memoryCache;
-  const persistent = await readPersistentCache3();
+  const persistent = await readPersistentCache2();
   if (persistent) memoryCache = persistent;
   return persistent;
 }
@@ -1451,7 +974,7 @@ async function fetchText(url) {
   const response = await fetch(url, {
     headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": USER_AGENT },
     redirect: "follow",
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS3)
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS2)
   });
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
   const body = await response.text();
@@ -1459,7 +982,7 @@ async function fetchText(url) {
   return body;
 }
 function discoverRoot(root, html) {
-  const $ = load3(html);
+  const $ = load2(html);
   const roomUrls = [];
   const groupUrls = [];
   const seen = /* @__PURE__ */ new Set();
@@ -1598,7 +1121,7 @@ function parseCell($, td) {
   const roomNames = td.find("span[class^=r_]").map((_, el) => $(el).text().trim()).get().filter(Boolean);
   if (!subjects.length && !teachers.length && !sets.length && !roomNames.length) {
     const html = td.html() ?? "";
-    const lines = html.split(/<br\s*\/?>/i).map((fragment) => load3(`<div>${fragment}</div>`).text().trim()).filter((line) => line && !EMPTY_CELL_TEXT.has(line.toLowerCase()));
+    const lines = html.split(/<br\s*\/?>/i).map((fragment) => load2(`<div>${fragment}</div>`).text().trim()).filter((line) => line && !EMPTY_CELL_TEXT.has(line.toLowerCase()));
     if (!lines.length) return null;
     let subject = null;
     let act;
@@ -1693,7 +1216,7 @@ function gridCellToRoomCell(cell) {
 }
 function parseDoc(html, rootId, url, fetchedAtMillis, kind) {
   if (!html.trim()) throw new Error("empty room timetable html");
-  const $ = load3(html);
+  const $ = load2(html);
   const tables = $("table[id^=table_]").toArray().map((el) => $(el)).filter((table) => tableName($, table) != null);
   if (!tables.length) throw new Error("no room tables discovered in document");
   const first = tables[0];
@@ -1876,7 +1399,7 @@ function merge(docs, incompleteRoots) {
 }
 async function refresh(force) {
   const now = Date.now();
-  const previous = await getKnownCache3();
+  const previous = await getKnownCache2();
   const cached2 = previous ?? { docs: [], incompleteRoots: [], fetchedAtMillis: 0 };
   let discovered = null;
   try {
@@ -1931,37 +1454,749 @@ async function refresh(force) {
   }
   const next = { docs, incompleteRoots: incomplete, fetchedAtMillis: now };
   memoryCache = next;
-  await persistCache3(next);
+  await persistCache2(next);
   return merge(docs, incomplete);
 }
 async function getVacantRooms(forceRefresh = false) {
-  const known = await getKnownCache3();
+  const known = await getKnownCache2();
   if (!forceRefresh && known?.docs.length) {
     const age = Date.now() - known.fetchedAtMillis;
-    if (age >= REVALIDATE_AFTER_MS2 && !inFlight2) {
+    if (age >= REVALIDATE_AFTER_MS2 && !inFlight) {
       scheduleBackground(refresh(false).then(() => void 0));
     }
     return merge(known.docs, known.incompleteRoots);
   }
-  if (inFlight2 && !forceRefresh) return inFlight2;
-  inFlight2 = refresh(forceRefresh).catch(async (error) => {
-    const fallback = memoryCache ?? await readPersistentCache3();
+  if (inFlight && !forceRefresh) return inFlight;
+  inFlight = refresh(forceRefresh).catch(async (error) => {
+    const fallback = memoryCache ?? await readPersistentCache2();
     if (fallback?.docs.length) {
       memoryCache = fallback;
       return merge(fallback.docs, fallback.incompleteRoots);
     }
     throw error;
   }).finally(() => {
+    inFlight = null;
+  });
+  return inFlight;
+}
+
+// server/deptTimetable.ts
+var ROOT_ID_BY_BRANCH = {
+  CS: "cse",
+  EC: "ece",
+  EE: "ee",
+  CE: "ce",
+  IT: "it",
+  ME: "me",
+  RAI: "me"
+};
+var REQUEST_TIMEOUT_MS3 = 25e3;
+var MAX_CANDIDATES2 = 4;
+var CACHE_TTL_MS = 6 * 60 * 60 * 1e3;
+var USER_AGENT2 = "NextLecture/1.0 (GNDEC department timetable)";
+var cache = /* @__PURE__ */ new Map();
+function deptRootForBranch(branch) {
+  return ROOM_SOURCE_ROOTS.find((root) => root.id === ROOT_ID_BY_BRANCH[branch]) ?? null;
+}
+function cacheKey(branch, year) {
+  return `${branch}:${year}`;
+}
+function asErrorMessage2(error) {
+  return error instanceof Error ? error.message : "Unknown department timetable failure.";
+}
+async function fetchDeptText(url, fetcher) {
+  const response = await fetcher(url, {
+    headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": USER_AGENT2 },
+    redirect: "follow",
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS3)
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
+  const body = await response.text();
+  if (!body.trim()) throw new Error(`Empty body for ${url}`);
+  return body;
+}
+function validateDeptHtml(html, branch, year, nowMillis) {
+  const generatedAt = parseGeneratedAtMillis(html);
+  if (!isCurrentSession(generatedAt, nowMillis)) return null;
+  let data;
+  try {
+    data = parseTimetableHtml(html);
+  } catch {
+    return null;
+  }
+  if (!hasGroupsFor(data.groups.map((group) => group.code), branch, year)) return null;
+  return { data };
+}
+async function getDeptTimetable(branch, year, options = {}) {
+  const root = deptRootForBranch(branch);
+  if (!root) throw new Error(`No official department timetable page is known for branch ${branch}.`);
+  const fetcher = options.fetcher ?? fetch;
+  const now = options.nowMillis ?? Date.now();
+  const key = cacheKey(branch, year);
+  const cached2 = cache.get(key) ?? null;
+  let candidates = [];
+  let lastError = null;
+  try {
+    const indexHtml = await fetchDeptText(root.indexUrl, fetcher);
+    candidates = discoverRoot(root, indexHtml).groupUrls;
+  } catch (error) {
+    lastError = asErrorMessage2(error);
+  }
+  const newest = candidates[0] ?? null;
+  if (!options.force && cached2 && newest !== null && newest === cached2.sourceUrl && now - cached2.fetchedAt < CACHE_TTL_MS) {
+    return { ...cached2, stale: false, updateError: null };
+  }
+  for (const url of candidates.slice(0, MAX_CANDIDATES2)) {
+    try {
+      const html = await fetchDeptText(url, fetcher);
+      const validated = validateDeptHtml(html, branch, year, now);
+      if (!validated) {
+        lastError = `The latest ${branch} document did not contain Year ${year} groups for the current session.`;
+        continue;
+      }
+      const entry = { data: validated.data, sourceUrl: url, fetchedAt: now };
+      cache.set(key, entry);
+      return { ...entry, stale: false, updateError: null };
+    } catch (error) {
+      lastError = asErrorMessage2(error);
+    }
+  }
+  if (cached2) {
+    return {
+      ...cached2,
+      stale: true,
+      updateError: lastError ? `Showing the last loaded ${branch} Year ${year} timetable. ${lastError}` : null
+    };
+  }
+  throw new Error(
+    `Could not load the official ${branch} timetable for Year ${year}. The department page may not have published a current timetable yet.` + (lastError ? ` (${lastError})` : "")
+  );
+}
+function cohortGroups(payload, branch, year) {
+  const codes = payload.groups.map((group) => group.code);
+  const keep = new Set(groupsForYear(codes, branch, year).map((parsed) => parsed.raw));
+  return payload.groups.filter((group) => keep.has(group.code)).map((group) => ({ code: group.code, sourceYear: `Year ${year}` }));
+}
+
+// server/temporarySections.ts
+import { load as load3 } from "cheerio";
+import axios from "axios";
+import { eq as eq4 } from "drizzle-orm";
+import { getDocumentProxy } from "unpdf";
+
+// shared/student-profile.ts
+var TEMPORARY_SECTION_BRANCHES = ["CE", "CS", "EC", "EE", "IT", "ME", "RAI"];
+
+// server/temporarySections.ts
+var REQUEST_TIMEOUT_MS4 = 25e3;
+var CACHE_PREFIX = "official-gnedc-permanent-section-2026-v4";
+var PDF_RANGE_CHUNK_BYTES = 128 * 1024;
+var PDF_RANGE_CONCURRENCY = 8;
+var PDF_RANGE_TIMEOUT_MS = 25e3;
+var PDF_RANGE_RETRIES = 2;
+var MAX_OFFICIAL_PDF_BYTES = 4 * 1024 * 1024;
+var inMemoryCache2 = /* @__PURE__ */ new Map();
+var inFlightRefresh2 = /* @__PURE__ */ new Map();
+var PERMANENT_SECTION_COLUMN_STARTS = [0, 20, 60, 110, 210, 290, 385, 410, 440, 485, 575, 690];
+var BRANCH_DOCUMENT_URLS = {
+  CE: "https://appsc.gndec.ac.in/sites/default/files/2026-09/CE%20Permanent%20Section%2015_09_2026.pdf",
+  CS: "https://appsc.gndec.ac.in/sites/default/files/2026-09/CS%20Permanent%20Section%2015_09_2026.pdf",
+  EC: "https://appsc.gndec.ac.in/sites/default/files/2026-09/EC%20Permanent%20Section%2015_09_2026.pdf",
+  EE: "https://appsc.gndec.ac.in/sites/default/files/2026-09/EE%20Permanent%20Section%2015_09_2026.pdf",
+  IT: "https://appsc.gndec.ac.in/sites/default/files/2026-09/IT%20Permanent%20Section%2015_09_2026.pdf",
+  ME: "https://appsc.gndec.ac.in/sites/default/files/2026-09/ME%20Permanent%20Section%2015_09_2026_0.pdf",
+  RAI: "https://appsc.gndec.ac.in/sites/default/files/2026-09/RAI%20Permanent%20Section%2015_09_2026.pdf"
+};
+function cacheKey2(branch) {
+  return `${CACHE_PREFIX}:${branch}`;
+}
+function normalizeText2(value) {
+  return value.replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+}
+function normalizeSearch(value) {
+  return normalizeText2(value).toUpperCase().replace(/[^A-Z0-9 ]/g, "");
+}
+function isBranch(value) {
+  return TEMPORARY_SECTION_BRANCHES.includes(value);
+}
+function isValidEnvelope2(value) {
+  if (!value || typeof value !== "object") return false;
+  const cache6 = value;
+  return Boolean(
+    cache6.data && isBranch(cache6.data.branch ?? "") && Array.isArray(cache6.data.students) && typeof cache6.fetchedAt === "number" && typeof cache6.sourceUrl === "string"
+  );
+}
+function splitCrnAndBranch(value) {
+  const normalized = normalizeText2(value);
+  const match = normalized.match(/^(\d{6,10})\s*([A-Z]{2,4})$/i);
+  if (!match) return [null, null];
+  return [match[1], match[2].toUpperCase()];
+}
+function splitMobileAndVenue(value) {
+  const normalized = normalizeText2(value);
+  const match = normalized.match(/^(\d{10})\s*(.+)$/);
+  if (match) {
+    const venue = normalizeText2(match[2]);
+    return [match[1], venue || null];
+  }
+  if (/^\d{10}$/.test(normalized)) return [normalized, null];
+  if (normalized && !/^\d+$/.test(normalized)) return [null, normalized];
+  return [normalized || null, null];
+}
+function parseTemporarySectionText(text2, expectedBranch, sourceUrl) {
+  const students = [];
+  for (const rawLine of text2.split(/\r?\n/)) {
+    const columns = rawLine.split("	").map(normalizeText2);
+    if (columns.length < 11) continue;
+    const [
+      ,
+      registrationNumber,
+      crnBranchCell,
+      studentName,
+      motherName,
+      fatherName,
+      section,
+      subsection,
+      mentoringGroup,
+      mentorName,
+      mobileVenueCell,
+      classCoordinator
+    ] = columns;
+    const [crn, branchFromCell] = splitCrnAndBranch(crnBranchCell);
+    let crnFinal = crn;
+    let branchFinal = branchFromCell;
+    if (!crnFinal && /^\d{6,16}$/.test(crnBranchCell)) {
+      crnFinal = crnBranchCell;
+    }
+    if (!crnFinal || !studentName || !section || !subsection) continue;
+    if (/^\d{6,16}\s/.test(studentName) || /^\d{6,16}$/.test(studentName)) continue;
+    const recordBranch = (branchFinal ?? expectedBranch).toUpperCase();
+    if (recordBranch !== expectedBranch) continue;
+    const [mentorMobileNumber, venue] = splitMobileAndVenue(mobileVenueCell ?? "");
+    students.push({
+      studentName,
+      crn: crnFinal,
+      registrationNumber: /^\d{6,16}$/.test(registrationNumber) ? registrationNumber : null,
+      fatherName: fatherName || null,
+      motherName: motherName || null,
+      branch: recordBranch,
+      section: section.toUpperCase(),
+      subsection: subsection.toUpperCase(),
+      mentoringGroup: mentoringGroup || null,
+      mentorName: mentorName || null,
+      mentorMobileNumber: mentorMobileNumber || null,
+      venue: venue || null,
+      classCoordinator: classCoordinator || null,
+      source: "official",
+      sourceUrl,
+      savedAt: Date.now()
+    });
+  }
+  if (!students.length) {
+    throw new Error(`The official ${expectedBranch} permanent-section document did not contain readable student rows.`);
+  }
+  const seen = /* @__PURE__ */ new Set();
+  return students.filter((student) => {
+    const key = student.crn;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).sort((left, right) => left.crn.localeCompare(right.crn, void 0, { numeric: true }));
+}
+function findBranchDocumentUrl(html, branch) {
+  const $ = load3(html);
+  const target = `${branch} BRANCH`;
+  const href = $("a").toArray().map((node) => {
+    const href2 = $(node).attr("href");
+    return { href: href2, decodedHref: href2 ? decodeURIComponent(href2) : "", label: normalizeText2($(node).text()).toUpperCase() };
+  }).find((link) => link.href && /\.pdf(?:$|\?)/i.test(link.href) && link.label.includes(target) && /PERMANENT\s+SECTION/i.test(link.decodedHref))?.href;
+  if (!href) throw new Error(`The official website does not currently list a ${branch} permanent-section PDF.`);
+  return new URL(href, TEMPORARY_SECTION_SOURCE_PAGE_URL).toString();
+}
+async function discoverBranchDocument(branch) {
+  const known = BRANCH_DOCUMENT_URLS[branch];
+  if (known) return known;
+  const response = await fetch(TEMPORARY_SECTION_SOURCE_PAGE_URL, {
+    headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": "NextLecture/1.0 (GNDEC profile companion)" },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS4)
+  });
+  if (!response.ok) throw new Error(`The official permanent-section page responded with ${response.status}.`);
+  return findBranchDocumentUrl(await response.text(), branch);
+}
+function getTotalPdfBytes(contentRange) {
+  const total = contentRange?.match(/\/(\d+)$/)?.[1];
+  const size = total ? Number(total) : NaN;
+  if (!Number.isFinite(size) || size <= 0 || size > MAX_OFFICIAL_PDF_BYTES) {
+    throw new Error("The official temporary-section PDF size could not be safely determined.");
+  }
+  return size;
+}
+async function fetchPdfRange(sourceUrl, start, end) {
+  let lastError = null;
+  for (let attempt = 0; attempt <= PDF_RANGE_RETRIES; attempt += 1) {
+    try {
+      const response = await axios.get(sourceUrl, {
+        headers: {
+          Accept: "application/pdf,application/octet-stream;q=0.9,*/*;q=0.8",
+          Range: `bytes=${start}-${end}`,
+          "User-Agent": "NextLecture/1.0 (GNDEC profile companion)"
+        },
+        responseType: "arraybuffer",
+        timeout: PDF_RANGE_TIMEOUT_MS,
+        maxContentLength: PDF_RANGE_CHUNK_BYTES + 256,
+        maxBodyLength: PDF_RANGE_CHUNK_BYTES + 256
+      });
+      if (response.status !== 206) throw new Error(`The official PDF did not honour a bounded range request (${response.status}).`);
+      const bytes = new Uint8Array(response.data);
+      const expected = end - start + 1;
+      if (bytes.byteLength !== expected) throw new Error("The official PDF returned an incomplete range response.");
+      return { bytes, contentRange: response.headers["content-range"] ?? null };
+    } catch (error) {
+      lastError = error;
+      if (attempt < PDF_RANGE_RETRIES) await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("The official PDF range request failed.");
+}
+async function fetchOfficialPdfBytes(sourceUrl) {
+  const first = await fetchPdfRange(sourceUrl, 0, PDF_RANGE_CHUNK_BYTES - 1);
+  const totalBytes = getTotalPdfBytes(first.contentRange);
+  const ranges = Array.from({ length: Math.ceil(totalBytes / PDF_RANGE_CHUNK_BYTES) }, (_, index) => {
+    const start = index * PDF_RANGE_CHUNK_BYTES;
+    return { index, start, end: Math.min(totalBytes - 1, start + PDF_RANGE_CHUNK_BYTES - 1) };
+  });
+  const chunks = Array.from({ length: ranges.length });
+  chunks[0] = first.bytes;
+  let nextRange = 1;
+  await Promise.all(Array.from({ length: Math.min(PDF_RANGE_CONCURRENCY, Math.max(0, ranges.length - 1)) }, async () => {
+    while (nextRange < ranges.length) {
+      const rangeIndex = nextRange;
+      nextRange += 1;
+      const range = ranges[rangeIndex];
+      chunks[rangeIndex] = (await fetchPdfRange(sourceUrl, range.start, range.end)).bytes;
+    }
+  }));
+  return Buffer.concat(chunks.map((chunk) => Buffer.from(chunk)));
+}
+async function extractOfficialPdfText(sourceUrl) {
+  const document = await getDocumentProxy(new Uint8Array(await fetchOfficialPdfBytes(sourceUrl)));
+  try {
+    const lines = [];
+    for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+      const page = await document.getPage(pageNumber);
+      const content = await page.getTextContent();
+      const rows = /* @__PURE__ */ new Map();
+      for (const item of content.items) {
+        const value = normalizeText2(item.str ?? "");
+        const transform = item.transform;
+        if (!value || !transform) continue;
+        const rowKey = Math.round(transform[5] ?? 0);
+        rows.set(rowKey, [...rows.get(rowKey) ?? [], item]);
+      }
+      for (const [, row] of Array.from(rows.entries()).sort(([left], [right]) => right - left)) {
+        const columns = Array.from({ length: PERMANENT_SECTION_COLUMN_STARTS.length }, () => "");
+        for (const item of row.sort((left, right) => (left.transform?.[4] ?? 0) - (right.transform?.[4] ?? 0))) {
+          const value = normalizeText2(item.str ?? "");
+          const x = item.transform?.[4] ?? 0;
+          let columnIndex = PERMANENT_SECTION_COLUMN_STARTS.findIndex((start, index) => {
+            const nextStart = PERMANENT_SECTION_COLUMN_STARTS[index + 1] ?? Number.POSITIVE_INFINITY;
+            return x >= start && x < nextStart;
+          });
+          if (columnIndex < 0) columnIndex = columns.length - 1;
+          columns[columnIndex] = normalizeText2(`${columns[columnIndex]} ${value}`);
+        }
+        lines.push(columns.join("	"));
+      }
+    }
+    return lines.join("\n");
+  } finally {
+    await document.destroy?.();
+  }
+}
+async function readPersistentCache3(branch) {
+  const db = await getDb();
+  if (!db) return null;
+  try {
+    const rows = await db.select({ payload: timetableCache.payload }).from(timetableCache).where(eq4(timetableCache.id, cacheKey2(branch))).limit(1);
+    const parsed = rows[0] ? JSON.parse(rows[0].payload) : null;
+    return isValidEnvelope2(parsed) && parsed.data.branch === branch ? parsed : null;
+  } catch (error) {
+    console.warn("[Temporary sections] Persistent cache could not be read:", error);
+    return null;
+  }
+}
+async function persistCache3(cache6) {
+  const db = await getDb();
+  if (!db) return;
+  try {
+    await db.insert(timetableCache).values({
+      id: cacheKey2(cache6.data.branch),
+      sourceUrl: cache6.sourceUrl,
+      payload: JSON.stringify(cache6),
+      fetchedAt: new Date(cache6.fetchedAt)
+    }).onDuplicateKeyUpdate({
+      set: { sourceUrl: cache6.sourceUrl, payload: JSON.stringify(cache6), fetchedAt: new Date(cache6.fetchedAt) }
+    });
+  } catch (error) {
+    console.warn("[Temporary sections] Persistent cache could not be saved:", error);
+  }
+}
+async function getKnownCache3(branch) {
+  const existing = inMemoryCache2.get(branch);
+  if (existing) return existing;
+  const persistent = await readPersistentCache3(branch);
+  if (persistent) inMemoryCache2.set(branch, persistent);
+  return persistent;
+}
+async function clearStoredCache(branch) {
+  inMemoryCache2.delete(branch);
+  const db = await getDb();
+  if (!db) return;
+  const keys = [
+    cacheKey2(branch),
+    // Legacy prefixes so force-refresh fully invalidates older layouts.
+    `official-gnedc-permanent-section-2026-v3:${branch}`,
+    `official-gnedc-permanent-section-2026-v2:${branch}`,
+    `official-gnedc-permanent-section-2026-v1:${branch}`
+  ];
+  try {
+    for (const id of keys) {
+      await db.delete(timetableCache).where(eq4(timetableCache.id, id));
+    }
+  } catch (error) {
+    console.warn("[Temporary sections] Persistent cache could not be cleared:", error);
+  }
+}
+async function refreshCache2(branch) {
+  const existing = inFlightRefresh2.get(branch);
+  if (existing) return existing;
+  const request = (async () => {
+    const sourceUrl = await discoverBranchDocument(branch);
+    const students = parseTemporarySectionText(await extractOfficialPdfText(sourceUrl), branch, sourceUrl);
+    const cache6 = {
+      data: { branch, students },
+      fetchedAt: Date.now(),
+      sourceUrl
+    };
+    inMemoryCache2.set(branch, cache6);
+    await persistCache3(cache6);
+    return cache6;
+  })().finally(() => inFlightRefresh2.delete(branch));
+  inFlightRefresh2.set(branch, request);
+  return request;
+}
+async function getOfficialTemporarySections(branchInput, forceRefresh = false) {
+  const branch = normalizeText2(branchInput).toUpperCase();
+  if (!isBranch(branch)) throw new Error(`Temporary-section lookup is not available for ${branchInput || "this branch"}.`);
+  if (forceRefresh) {
+    await clearStoredCache(branch);
+  }
+  const previousCache = forceRefresh ? null : await getKnownCache3(branch);
+  const fresh = previousCache && Date.now() - previousCache.fetchedAt < TEMPORARY_SECTION_CACHE_TTL_MS;
+  if (!forceRefresh && fresh) return { cache: previousCache, freshness: "fresh", updateError: null };
+  try {
+    return { cache: await refreshCache2(branch), freshness: "fresh", updateError: null };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "The official temporary-section update failed.";
+    console.warn(`[Temporary sections] Official source refresh failed: ${message}`);
+    const fallback = forceRefresh ? null : previousCache;
+    if (fallback) return { cache: fallback, freshness: "stale", updateError: message };
+    throw new Error(`Could not load the official temporary-section details: ${message}`);
+  }
+}
+async function prepareTemporarySectionBranch(branch) {
+  const result = await getOfficialTemporarySections(branch);
+  return {
+    branch: result.cache.data.branch,
+    studentCount: result.cache.data.students.length,
+    fetchedAt: result.cache.fetchedAt,
+    sourceUrl: result.cache.sourceUrl,
+    freshness: result.freshness,
+    updateError: result.updateError
+  };
+}
+async function searchTemporarySectionStudents(branch, query) {
+  const result = await getOfficialTemporarySections(branch);
+  const needle = normalizeSearch(query);
+  const matches = result.cache.data.students.filter((student) => normalizeSearch(student.studentName).includes(needle)).slice(0, 20).map(({ studentName, crn, branch: studentBranch, section, subsection, mentoringGroup }) => ({
+    studentName,
+    crn,
+    branch: studentBranch,
+    section,
+    subsection,
+    mentoringGroup
+  }));
+  return { matches, fetchedAt: result.cache.fetchedAt, freshness: result.freshness, updateError: result.updateError };
+}
+async function getTemporarySectionStudent(branch, crn) {
+  const result = await getOfficialTemporarySections(branch);
+  const student = result.cache.data.students.find((item) => item.crn === crn) ?? null;
+  return { student, fetchedAt: result.cache.fetchedAt, freshness: result.freshness, updateError: result.updateError };
+}
+
+// server/syllabus.ts
+import axios2 from "axios";
+var cache2 = null;
+var inFlight2 = null;
+var MAX_SYLLABUS_BYTES = 8 * 1024 * 1024;
+var PDF_RANGE_CHUNK_BYTES2 = 128 * 1024;
+var PDF_RANGE_CONCURRENCY2 = 8;
+async function fetchSyllabusRange(start, end) {
+  const response = await axios2.get(SYLLABUS_SOURCE_URL, {
+    responseType: "arraybuffer",
+    timeout: 25e3,
+    maxContentLength: PDF_RANGE_CHUNK_BYTES2 + 1024,
+    maxBodyLength: PDF_RANGE_CHUNK_BYTES2 + 1024,
+    headers: {
+      Accept: "application/pdf,application/octet-stream;q=0.9,*/*;q=0.8",
+      Range: `bytes=${start}-${end}`,
+      "User-Agent": "NextLecture/1.0 (GNDEC syllabus companion)"
+    }
+  });
+  return { bytes: Buffer.from(response.data), headers: response.headers, status: response.status };
+}
+function readTotalBytes(contentRange) {
+  const match = String(contentRange ?? "").match(/bytes\s+\d+-\d+\/(\d+)/i);
+  const total = match ? Number(match[1]) : NaN;
+  return Number.isSafeInteger(total) && total > 0 ? total : null;
+}
+async function fetchOfficialSyllabusBytes() {
+  const first = await fetchSyllabusRange(0, PDF_RANGE_CHUNK_BYTES2 - 1);
+  const totalBytes = readTotalBytes(first.headers["content-range"]);
+  if (first.status !== 206 || !totalBytes) return first.bytes;
+  if (totalBytes > MAX_SYLLABUS_BYTES) throw new Error("The official syllabus PDF is larger than the supported safety limit.");
+  const chunks = [first.bytes];
+  const ranges = Array.from({ length: Math.ceil(totalBytes / PDF_RANGE_CHUNK_BYTES2) - 1 }, (_, index) => {
+    const start = (index + 1) * PDF_RANGE_CHUNK_BYTES2;
+    return { start, end: Math.min(totalBytes - 1, start + PDF_RANGE_CHUNK_BYTES2 - 1) };
+  });
+  for (let offset = 0; offset < ranges.length; offset += PDF_RANGE_CONCURRENCY2) {
+    const group = await Promise.all(ranges.slice(offset, offset + PDF_RANGE_CONCURRENCY2).map((range) => fetchSyllabusRange(range.start, range.end)));
+    chunks.push(...group.map((result) => result.bytes));
+  }
+  return Buffer.concat(chunks).subarray(0, totalBytes);
+}
+async function getOfficialSyllabusPdfBuffer(force = false) {
+  if (!force && cache2 && Date.now() - cache2.fetchedAt < SYLLABUS_CACHE_TTL_MS) return cache2;
+  if (!force && inFlight2) return inFlight2;
+  const load6 = async () => {
+    const bytes = await fetchOfficialSyllabusBytes();
+    if (!bytes.length || bytes.length > MAX_SYLLABUS_BYTES || !bytes.subarray(0, 4).equals(Buffer.from("%PDF"))) {
+      throw new Error("The official syllabus source did not return a valid PDF document.");
+    }
+    cache2 = { bytes, fetchedAt: Date.now() };
+    return cache2;
+  };
+  inFlight2 = load6().finally(() => {
     inFlight2 = null;
   });
   return inFlight2;
 }
+async function getOfficialSyllabusDocument(force = false) {
+  const syllabus = await getOfficialSyllabusPdfBuffer(force);
+  return {
+    base64: syllabus.bytes.toString("base64"),
+    mimeType: "application/pdf",
+    sourceUrl: SYLLABUS_SOURCE_URL,
+    fetchedAt: syllabus.fetchedAt,
+    byteLength: syllabus.bytes.length
+  };
+}
+
+// shared/previous-papers.ts
+var previousPaperSessionRows = [
+  ["1py8IGO_sNeYgajnJk6vy0ZTCcV-j3Q6Q", "May 2013", 2013, "May", false],
+  ["13MCtBVU6MWiCcf15gmdYZtMo6YIlXv4m", "November 2013", 2013, "November", false],
+  ["1IZHoRc4wr1q3JKxP-lYH05CQyC9CzmYm", "May 2014", 2014, "May", false],
+  ["1HCgF1W9oBEgFnbYkAOBMXnC5DCIawtDv", "November 2014", 2014, "November", false],
+  ["1gKRXxg2MdqjEf0nwLxxPcQ8Jv2_Rty_j", "May 2015", 2015, "May", false],
+  ["1e-4vxLOsF5YtfH6AK0ArzVtYXWvJ4QTU", "November 2015", 2015, "November", false],
+  ["13Z6JJjDzwB1IkUnrTX7IkcNbqusz8Vjl", "May 2016", 2016, "May", false],
+  ["18dw5bm0NMDo3NS_E9kJLC3aNGspbXm-z", "November 2016", 2016, "November", false],
+  ["1r3NlwlvSD5j7XRfLeNUw3Bk0GmKPU7nq", "May 2017", 2017, "May", false],
+  ["1ht6i3Xay8njX3zidqGWnkLrnhKWv5GyB", "November 2017", 2017, "November", false],
+  ["1U8DE4mzC8GDPailf706H6yI6Sotayxvx", "May 2018", 2018, "May", false],
+  ["1DDiS4zuZWEWciSGDjzn40t6LXKweQA8D", "November 2018", 2018, "November", false],
+  ["1jsWeKxF6-5L-88snuhXdK3YqH7_5utZB", "May 2019", 2019, "May", false],
+  ["1nHYLcQcKFTAbl73ByqKc7lL6tIMMcaz0", "November 2019", 2019, "November", false],
+  ["1tSajo-ep5z4dFDmbdWU9sYDNPddmnz45", "November 2020", 2020, "November", false],
+  ["1Sd_BehGiibgsQrpAoki4O0WTH39fnjwb", "May 2021", 2021, "May", false],
+  ["1KTsdbyhOP79sFdLW-72630PyoQ9XU3UO", "November 2021", 2021, "November", false],
+  ["1RrNrAQjHrDBBPngI-6vwdhbCkpWK4npf", "May 2022", 2022, "May", false],
+  ["18he5n2Lk-rRGm3anCH-PYXpXk4yjBsDp", "Makeup \xB7 May 2022", 2022, "May", true],
+  ["1fiwQAhuVSTiCcrywbNZqZD63S4OgrcXT", "November 2022", 2022, "November", false],
+  ["1jXHxAcJq8qNtjuW8YXY-cNd1OSxvBxDy", "Makeup \xB7 November 2022", 2022, "November", true],
+  ["12zlzuN-8PnJqF0W9ujUge-5Rg9_hwAFa", "May 2023", 2023, "May", false],
+  ["1oOcj9DoufGnq2dG2Vfl72eC456xHZZt1", "Makeup \xB7 May 2023", 2023, "May", true],
+  ["1HF_ThB2z1L_IcaePC0BRZ_qw4DwKBMYC", "November 2023", 2023, "November", false],
+  ["1IRfXz75zO2IgLMVeowdFn11zczXnBznU", "Makeup \xB7 November 2023", 2023, "November", true],
+  ["1-ejwgx8No0umWLv9KH5vlHfYTfwA9r-4", "May 2024", 2024, "May", false],
+  ["1W-xcHyOyTRHWYulgkC-XqR5SL3hSBHIj", "Makeup \xB7 May 2024", 2024, "May", true],
+  ["1G0GbKPN0oWlgXT4Lbukt-p58Zwny_kan", "November 2024", 2024, "November", false],
+  ["1LBjMTooTYVCBX78idPgrHfIsjqpmLWwC", "Makeup \xB7 November 2024", 2024, "November", true],
+  ["1xUqKfe8uVeYh-yxzOAIJReelVVGGkSAF", "May 2025", 2025, "May", false],
+  ["1p9p79CFGPnVyT03vI1VfeX3SFfywjo1O", "Makeup \xB7 May 2025", 2025, "May", true],
+  ["1BndBZ3VJgEIBRldbdh-COmh4Tvu0000L", "November 2025", 2025, "November", false],
+  ["1sTQuhpZjkHU4wHuTvbkrGsdX80v9OC0Y", "Makeup \xB7 November 2025", 2025, "November", true]
+];
+var PREVIOUS_PAPER_SESSIONS = previousPaperSessionRows.map(([id, label, year, term, makeup]) => ({ id, label, year, term, makeup }));
+function toGoogleDrivePaperLinks(id) {
+  return { viewUrl: `https://drive.google.com/file/d/${id}/view`, downloadUrl: `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t` };
+}
+
+// server/previousPapers.ts
+import axios3 from "axios";
+var CACHE_TTL_MS2 = 6 * 60 * 60 * 1e3;
+var PAPER_FILE_ID = /^[A-Za-z0-9_-]{20,100}$/;
+var cache3 = /* @__PURE__ */ new Map();
+function decodeHtml(value) {
+  return value.replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&#39;/g, "'").replace(/&quot;/gi, '"').replace(/\s+/g, " ").trim();
+}
+function parseGoogleDrivePapers(html) {
+  const papers = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const match of Array.from(html.matchAll(/\bdata-id="([^"]+)"[^>]*>([\s\S]*?)<\/tr>/gi))) {
+    const id = match[1];
+    const text2 = decodeHtml(match[2]);
+    const name = (text2.match(/(?:^|\s)(?:PDF\s+)?(.+?\.pdf)(?=\s+(?:Shared|Partagé|Download|Télécharger)(?:\s|$)|$)/i)?.[1] ?? "").trim();
+    if (!PAPER_FILE_ID.test(id) || !/\.pdf$/i.test(name) || seen.has(id)) continue;
+    seen.add(id);
+    papers.push({ id, name, ...toGoogleDrivePaperLinks(id) });
+  }
+  return papers.sort((left, right) => left.name.localeCompare(right.name, void 0, { numeric: true }));
+}
+function getPreviousPaperSessions() {
+  return PREVIOUS_PAPER_SESSIONS;
+}
+async function getPreviousPapers(sessionId) {
+  const session = PREVIOUS_PAPER_SESSIONS.find((item) => item.id === sessionId);
+  if (!session) throw new Error("That paper archive session is not available.");
+  const cached2 = cache3.get(session.id);
+  if (cached2 && Date.now() - cached2.fetchedAt < CACHE_TTL_MS2) return { session, papers: cached2.papers, fetchedAt: cached2.fetchedAt, freshness: "fresh" };
+  const response = await axios3.get(`https://drive.google.com/drive/folders/${session.id}`, {
+    headers: { Accept: "text/html", "User-Agent": "NextLecture/1.0 (previous papers catalog)" },
+    responseType: "text",
+    timeout: 25e3,
+    maxContentLength: 2 * 1024 * 1024
+  });
+  const papers = parseGoogleDrivePapers(response.data);
+  const fetchedAt = Date.now();
+  cache3.set(session.id, { fetchedAt, papers });
+  return { session, papers, fetchedAt, freshness: "fresh" };
+}
+
+// server/androidProfileRecovery.ts
+var CACHE_TTL_MS3 = 6 * 60 * 60 * 1e3;
+var cachedDirectory = null;
+function normalize(value) {
+  return (value ?? "").trim().toUpperCase().replace(/\s+/g, " ").replace(/[^A-Z0-9 ]/g, "");
+}
+function normalizeRecord(value) {
+  if (!value || typeof value !== "object") return null;
+  const record = value;
+  if (typeof record.crn !== "string" || typeof record.registrationNumber !== "string" || typeof record.candidateName !== "string" || typeof record.branch !== "string" || typeof record.subsection !== "string") return null;
+  return record;
+}
+async function getAndroidStudentDirectory(fetcher = fetch) {
+  if (cachedDirectory && Date.now() - cachedDirectory.fetchedAt < CACHE_TTL_MS3) return cachedDirectory.records;
+  const response = await fetcher(ANDROID_STUDENT_DIRECTORY_URL, { headers: { Accept: "application/json" } });
+  if (!response.ok) throw new Error("The Android student directory is unavailable.");
+  const payload = await response.json();
+  if (!Array.isArray(payload)) throw new Error("The Android student directory had an invalid format.");
+  const records = payload.map(normalizeRecord).filter((record) => Boolean(record));
+  if (!records.length) throw new Error("The Android student directory did not contain usable profiles.");
+  cachedDirectory = { records, fetchedAt: Date.now() };
+  return records;
+}
+async function recoverAndroidRegistrationNumber(input, fetcher = fetch) {
+  const records = await getAndroidStudentDirectory(fetcher);
+  const match = records.find(
+    (record) => normalize(record.crn) === normalize(input.crn) && normalize(record.branch) === normalize(input.branch) && normalize(record.subsection) === normalize(input.subsection) && normalize(record.candidateName) === normalize(input.studentName)
+  );
+  return { registrationNumber: match?.registrationNumber?.trim() || null };
+}
 
 // server/campusFeeds.ts
 import { eq as eq5 } from "drizzle-orm";
-var REQUEST_TIMEOUT_MS4 = 2e4;
-var REVALIDATE_AFTER_MS3 = 2 * 60 * 1e3;
-var USER_AGENT2 = "NextLecture/1.0 (GNDEC campus feeds)";
+
+// shared/holidays-2027.ts
+var OFFICIAL_HOLIDAYS_2027_SOURCE = "GNDEC circular RK-58/14677 dated 10.12.2026";
+var HOLIDAYS_2027_WINDOW = { from: "2026-12-01", to: "2027-12-31" };
+var ENTRIES = [
+  { id: "gndec-holiday-2027-01-15-parkash", name: "Parkash Gurpurab of Sri Guru Gobind Singh Ji", date: "2027-01-15", category: "Public holiday" },
+  { id: "gndec-holiday-2027-01-26-republic", name: "Republic Day", date: "2027-01-26", category: "Public holiday" },
+  { id: "gndec-holiday-2027-02-20-ravidas", name: "Birthday of Sri Guru Ravidas Ji", date: "2027-02-20", category: "Public holiday" },
+  { id: "gndec-holiday-2027-03-06-shivratri", name: "Maha Shivratri", date: "2027-03-06", category: "Public holiday" },
+  { id: "gndec-holiday-2027-03-10-idulfitr", name: "Eid-ul-Fitr", date: "2027-03-10", category: "Public holiday" },
+  { id: "gndec-holiday-2027-03-23-holi", name: "Holi", date: "2027-03-23", category: "Public holiday" },
+  { id: "gndec-holiday-2027-03-23-bhagat", name: "Martyrdom Day of Shaheed-e-Azam Bhagat Singh, Sukhdev and Rajguru", date: "2027-03-23", category: "Public holiday" },
+  { id: "gndec-holiday-2027-04-14-baisakhi", name: "Baisakhi", date: "2027-04-14", category: "Public holiday" },
+  { id: "gndec-holiday-2027-04-14-ambedkar", name: "Dr B.R. Ambedkar's Birth Anniversary", date: "2027-04-14", category: "Public holiday" },
+  { id: "gndec-holiday-2027-04-15-ramnavami", name: "Ram Navami", date: "2027-04-15", category: "Public holiday" },
+  { id: "gndec-holiday-2027-04-19-mahavir", name: "Mahavir Jayanti", date: "2027-04-19", category: "Public holiday" },
+  { id: "gndec-holiday-2027-05-01-mayday", name: "May Day", date: "2027-05-01", category: "Public holiday" },
+  { id: "gndec-holiday-2027-05-08-parshuram", name: "Bhagwan Parshuram Jayanti", date: "2027-05-08", category: "Public holiday" },
+  { id: "gndec-holiday-2027-05-17-iduzuha", name: "Eid-ul-Zuha (Bakrid)", date: "2027-05-17", category: "Public holiday" },
+  { id: "gndec-holiday-2027-06-08-arjan", name: "Martyrdom Day of Sri Guru Arjan Dev Ji", date: "2027-06-08", category: "Public holiday" },
+  { id: "gndec-holiday-2027-06-18-kabir", name: "Kabir Jayanti", date: "2027-06-18", category: "Public holiday" },
+  { id: "gndec-holiday-2027-07-31-udham", name: "Martyrdom Day of Shaheed Udham Singh Ji", date: "2027-07-31", category: "Public holiday" },
+  { id: "gndec-holiday-2027-08-15-independence", name: "Independence Day", date: "2027-08-15", category: "Public holiday" },
+  { id: "gndec-holiday-2027-08-25-janmashtami", name: "Janmashtami", date: "2027-08-25", category: "Public holiday" },
+  { id: "gndec-holiday-2027-10-02-gandhi", name: "Mahatma Gandhi Jayanti", date: "2027-10-02", category: "Public holiday" },
+  { id: "gndec-holiday-2027-10-09-dussehra", name: "Dussehra", date: "2027-10-09", category: "Public holiday" },
+  { id: "gndec-holiday-2027-10-15-valmiki", name: "Maharishi Valmiki Jayanti", date: "2027-10-15", category: "Public holiday" },
+  { id: "gndec-holiday-2027-10-29-diwali", name: "Diwali", date: "2027-10-29", category: "Public holiday" },
+  { id: "gndec-holiday-2027-10-30-vishwakarma", name: "Vishwakarma Day", date: "2027-10-30", category: "Public holiday" },
+  { id: "gndec-holiday-2027-11-14-nanak", name: "Gurpurab of Sri Guru Nanak Dev Ji", date: "2027-11-14", category: "Public holiday" },
+  { id: "gndec-holiday-2027-11-16-sarabha", name: "Martyrdom Day of Sardar Kartar Singh Sarabha", date: "2027-11-16", category: "Public holiday" },
+  { id: "gndec-holiday-2027-12-03-tegbahadur", name: "Martyrdom Day of Sri Guru Tegh Bahadur Ji", date: "2027-12-03", category: "Public holiday" },
+  { id: "gndec-holiday-2027-12-25-christmas", name: "Christmas Day", date: "2027-12-25", category: "Public holiday" },
+  { id: "gndec-holiday-2027-12-28-shaheedi", name: "Shaheedi Sabha, Sri Fatehgarh Sahib", date: "2027-12-28", category: "Public holiday" },
+  { id: "gndec-holiday-2027-03-08-womensday", name: "International Women's Day", date: "2027-03-08", category: "Restricted holiday" },
+  { id: "gndec-holiday-2027-11-01-newpunjab", name: "New Punjab Day", date: "2027-11-01", category: "Restricted holiday" },
+  { id: "gndec-holiday-2027-03-05-shivratri-half", name: "Maha Shivratri (Nagar Kirtan/Sobha Yatra)", date: "2027-03-05", category: "Half-day holiday" },
+  { id: "gndec-holiday-2027-06-07-arjan-half", name: "Shaheedi Diwas of Sri Guru Arjan Dev Ji (Nagar Kirtan/Sobha Yatra)", date: "2027-06-07", category: "Half-day holiday" },
+  { id: "gndec-holiday-2027-10-14-valmiki-half", name: "Birthday of Maharishi Valmiki Ji (Nagar Kirtan/Sobha Yatra)", date: "2027-10-14", category: "Half-day holiday" },
+  { id: "gndec-holiday-2027-11-13-nanak-half", name: "Birthday of Shri Guru Nanak Dev Ji (Nagar Kirtan/Sobha Yatra)", date: "2027-11-13", category: "Half-day holiday" }
+];
+function weekdayOf(date) {
+  return new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(
+    /* @__PURE__ */ new Date(`${date}T00:00:00Z`)
+  );
+}
+function displayDateOf(date) {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC"
+  }).format(/* @__PURE__ */ new Date(`${date}T00:00:00Z`));
+}
+var OFFICIAL_HOLIDAYS_2027 = ENTRIES.map((entry) => ({
+  id: entry.id,
+  name: entry.name,
+  date: entry.date,
+  displayDate: displayDateOf(entry.date),
+  weekday: weekdayOf(entry.date),
+  category: entry.category,
+  year: 2027,
+  source: OFFICIAL_HOLIDAYS_2027_SOURCE
+})).sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+function officialHolidays2027Feed(todayUtcIso, nowIso) {
+  if (todayUtcIso < HOLIDAYS_2027_WINDOW.from || todayUtcIso > HOLIDAYS_2027_WINDOW.to) return null;
+  return {
+    holidays: OFFICIAL_HOLIDAYS_2027,
+    fetchedAt: nowIso,
+    servedFromCache: false,
+    stale: false,
+    refreshError: null
+  };
+}
+
+// server/campusFeeds.ts
+var REQUEST_TIMEOUT_MS5 = 2e4;
+var REVALIDATE_AFTER_MS3 = 30 * 60 * 1e3;
+var USER_AGENT3 = "NextLecture/1.0 (GNDEC campus feeds)";
 var HOLIDAY_CACHE_KEY = "campus-holidays-v1";
 var NOTICE_CACHE_KEY = "campus-notices-v1";
 var holidayCache = null;
@@ -2074,14 +2309,19 @@ function normalizeNotice(raw) {
 }
 async function fetchJson(url) {
   const response = await fetch(url, {
-    headers: { Accept: "application/json", "User-Agent": USER_AGENT2 },
+    headers: { Accept: "application/json", "User-Agent": USER_AGENT3 },
     redirect: "follow",
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS4)
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS5)
   });
   if (!response.ok) throw new Error(`Upstream responded with ${response.status}`);
   return response.json();
 }
 async function loadHolidays(forceRefresh) {
+  const official2027 = officialHolidays2027Feed(
+    (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+    (/* @__PURE__ */ new Date()).toISOString()
+  );
+  if (official2027) return official2027;
   const known = await getKnownHolidayCache();
   if (!forceRefresh && known) {
     const age = Date.now() - known.fetchedAtMillis;
@@ -2182,6 +2422,407 @@ async function getNoticeFeed(forceRefresh = false) {
   return loadNotices(forceRefresh);
 }
 
+// server/deptNotices.ts
+import { load as load4 } from "cheerio";
+var DEPT_SITES = {
+  appsc: {
+    key: "appsc",
+    label: "Applied Sciences",
+    chipLabel: "Applied Sciences",
+    url: "https://appsc.gndec.ac.in/notice-board",
+    host: "appsc.gndec.ac.in"
+  },
+  cse: {
+    key: "cse",
+    label: "Computer Science & Engineering",
+    chipLabel: "CSE",
+    url: "https://cse.gndec.ac.in/",
+    host: "cse.gndec.ac.in"
+  },
+  it: {
+    key: "it",
+    label: "Information Technology",
+    chipLabel: "IT",
+    url: "https://it.gndec.ac.in/",
+    host: "it.gndec.ac.in"
+  },
+  ece: {
+    key: "ece",
+    label: "Electronics & Communication",
+    chipLabel: "ECE",
+    url: "https://ece.gndec.ac.in/",
+    host: "ece.gndec.ac.in"
+  },
+  ee: {
+    key: "ee",
+    label: "Electrical Engineering",
+    chipLabel: "EE",
+    url: "https://ee.gndec.ac.in/",
+    host: "ee.gndec.ac.in"
+  },
+  me: {
+    key: "me",
+    label: "Mechanical Engineering",
+    chipLabel: "ME",
+    url: "https://me.gndec.ac.in/",
+    host: "me.gndec.ac.in"
+  },
+  ce: {
+    key: "ce",
+    label: "Civil Engineering",
+    chipLabel: "CE",
+    url: "https://ce.gndec.ac.in/",
+    host: "ce.gndec.ac.in"
+  }
+};
+function deptSiteKeyForBranch(rawCode) {
+  const code = rawCode.trim().toUpperCase();
+  if (!code) return null;
+  switch (code) {
+    case "CS":
+    case "CSE":
+      return "cse";
+    case "IT":
+      return "it";
+    case "EC":
+    case "ECE":
+      return "ece";
+    case "EE":
+      return "ee";
+    case "ME":
+      return "me";
+    case "CE":
+      return "ce";
+    // R.A.I. groups publish inside Mechanical's documents; no separate site.
+    case "RAI":
+      return "me";
+  }
+  if (code.includes("COMPUTER") || code.includes("CSE")) return "cse";
+  if (code.includes("ELECTRONICS") || code.includes("ECE")) return "ece";
+  if (code.includes("INFORMATION")) return "it";
+  if (code.includes("ELECTRICAL")) return "ee";
+  if (code.includes("MECHANICAL")) return "me";
+  if (code.includes("ROBOTICS")) return "me";
+  if (code.includes("CIVIL")) return "ce";
+  return null;
+}
+function resolveDeptSite(input) {
+  const group = (input.group ?? "").trim();
+  const parsedGroup = group ? parseDeptGroup(group) : null;
+  const year = input.academicYear === 1 || input.academicYear === 2 || input.academicYear === 3 || input.academicYear === 4 ? input.academicYear : parsedGroup?.year ?? null;
+  if (year === 1) return DEPT_SITES.appsc;
+  const byBranch = deptSiteKeyForBranch(input.branch ?? "");
+  if (byBranch) return DEPT_SITES[byBranch];
+  if (parsedGroup && parsedGroup.year !== null && !parsedGroup.branch) return DEPT_SITES.me;
+  if (parsedGroup?.branch) {
+    const byGroup = deptSiteKeyForBranch(parsedGroup.branch);
+    if (byGroup) return DEPT_SITES[byGroup];
+  }
+  return null;
+}
+function absoluteDeptHref(rawHref, baseUrl) {
+  const raw = rawHref.trim();
+  if (raw.length < 3) return null;
+  const lower = raw.toLowerCase();
+  if (raw.startsWith("#") || lower.startsWith("mailto:") || lower.startsWith("javascript:")) return null;
+  if (raw.startsWith("&lt;")) return null;
+  const root = baseUrl.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split("/")[0].split("?")[0];
+  if (lower.startsWith("http://") || lower.startsWith("https://")) return raw;
+  if (raw.startsWith("//")) return `https:${raw}`;
+  if (raw.startsWith("/")) return `https://${root}${raw}`;
+  const basePath = baseUrl.split("?")[0];
+  return basePath.endsWith("/") ? `${basePath}${raw}` : `${basePath}/${raw}`;
+}
+function isMarkedNew($root, anchor) {
+  let sibling = anchor.prev();
+  for (let hop = 0; hop < 2; hop++) {
+    if (!sibling.length) return false;
+    const el = sibling[0];
+    if (el?.tagName?.toLowerCase() === "img") {
+      const src = String(el.attribs?.src ?? "");
+      if (src.toLowerCase().includes("newi")) return true;
+    }
+    if (sibling.find('img[src*="newi"], img[src*="NEWI"]').length > 0) return true;
+    sibling = sibling.prev();
+  }
+  return false;
+}
+function parseAppliedBoard($root, site) {
+  let rows = $root("div.notice-block div.views-row");
+  if (!rows.length) rows = $root("div.views-row");
+  const byUrl = /* @__PURE__ */ new Map();
+  rows.each((_, row) => {
+    const $row = $root(row);
+    if ($row.find(".more-link").length > 0) return;
+    const anchor = $row.find("a[href]").first();
+    const hrefAttr = anchor.attr("href");
+    if (!hrefAttr) return;
+    const href = absoluteDeptHref(hrefAttr, site.url);
+    if (!href || byUrl.has(href)) return;
+    const title = anchor.text().trim();
+    if (title.length < 3) return;
+    const datetime = $row.find("time[datetime]").first().attr("datetime") ?? "";
+    const date = datetime.length >= 10 ? datetime.slice(0, 10) : "";
+    byUrl.set(href, { id: href, title, url: href, dept: site.key, date, isNew: false });
+  });
+  return Array.from(byUrl.values()).sort((a, b) => b.date.localeCompare(a.date));
+}
+function findNewsBlock($root) {
+  const primary = $root("div#block-block-2").first();
+  if (primary.length) {
+    const heading = (primary.find("h2").first().text() || "").toLowerCase();
+    if (heading.includes("news") || heading.includes("notice")) {
+      const content = primary.find("div.content").first();
+      return content.length ? content : primary;
+    }
+  }
+  let found = null;
+  $root("div.block").each((_, block) => {
+    if (found) return;
+    const $block = $root(block);
+    const heading = ($block.find("h2").first().text() || "").toLowerCase();
+    if (heading.includes("news and event") || heading.includes("notice board")) {
+      const content = $block.find("div.content").first();
+      found = content.length ? content : $block;
+    }
+  });
+  return found;
+}
+function parseNewsBlock($root, site) {
+  const block = findNewsBlock($root);
+  if (!block) return [];
+  const byUrl = /* @__PURE__ */ new Map();
+  block.find("a[href]").each((_, el) => {
+    const anchor = $root(el);
+    if (anchor.parents(".more-link").length > 0) return;
+    const hrefAttr = anchor.attr("href");
+    if (!hrefAttr) return;
+    const href = absoluteDeptHref(hrefAttr, site.url);
+    if (!href || byUrl.has(href)) return;
+    const title = anchor.text().replace(/\u00A0/g, " ").trim();
+    if (title.length < 3) return;
+    byUrl.set(href, {
+      id: href,
+      title,
+      url: href,
+      dept: site.key,
+      date: "",
+      isNew: isMarkedNew($root, anchor)
+    });
+  });
+  return Array.from(byUrl.values());
+}
+function parseDeptNoticesHtml(html, site) {
+  if (!html.trim()) return [];
+  const $root = load4(html);
+  return site.key === "appsc" ? parseAppliedBoard($root, site) : parseNewsBlock($root, site);
+}
+var REQUEST_TIMEOUT_MS6 = 2e4;
+var FRESH_WINDOW_MS = 12 * 60 * 60 * 1e3;
+var USER_AGENT4 = "NextLecture/1.0 (GNDEC department notices)";
+var cache4 = /* @__PURE__ */ new Map();
+function toResponse(site, notices, fetchedAt, stale, error) {
+  return {
+    site: site ? { key: site.key, label: site.label, chipLabel: site.chipLabel, url: site.url } : null,
+    notices,
+    fetchedAt: fetchedAt !== null ? new Date(fetchedAt).toISOString() : null,
+    stale,
+    error
+  };
+}
+async function getDeptNoticesForStudent(input, options = {}) {
+  const site = resolveDeptSite(input);
+  if (!site) return toResponse(null, [], null, false, null);
+  const now = options.nowMillis ?? Date.now();
+  const cached2 = cache4.get(site.key) ?? null;
+  if (!options.force && cached2 && now - cached2.fetchedAt < FRESH_WINDOW_MS) {
+    return toResponse(site, cached2.notices, cached2.fetchedAt, false, null);
+  }
+  const fetcher = options.fetcher ?? fetch;
+  try {
+    const response = await fetcher(site.url, {
+      headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": USER_AGENT4 },
+      redirect: "follow",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS6)
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status} for ${site.host}`);
+    const html = await response.text();
+    if (!html.trim()) throw new Error(`Empty body for ${site.host}`);
+    const notices = parseDeptNoticesHtml(html, site);
+    cache4.set(site.key, { notices, fetchedAt: now });
+    return toResponse(site, notices, now, false, null);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Department notices fetch failed.";
+    if (cached2) return toResponse(site, cached2.notices, cached2.fetchedAt, true, message);
+    return toResponse(site, [], null, false, message);
+  }
+}
+
+// server/downloads.ts
+import * as cheerio from "cheerio";
+var DOWNLOADS_SOURCE_URL = "https://gndec.ac.in/?q=node/85";
+var BASE_URI = "https://gndec.ac.in/";
+var FILE_EXTENSIONS = [
+  ".pdf",
+  ".doc",
+  ".docx",
+  ".xls",
+  ".xlsx",
+  ".ppt",
+  ".pptx",
+  ".zip",
+  ".rar",
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".txt",
+  ".csv",
+  ".html"
+];
+var PRIORITY_RULES = [
+  ["bus pass", 100],
+  ["gate pass", 95],
+  ["vehicle", 95],
+  ["identity card", 90],
+  ["id card", 90],
+  ["bonafide", 85],
+  ["degree", 80],
+  ["no-dues", 80],
+  ["no dues", 80],
+  ["railway", 75],
+  ["migration", 70],
+  ["scholarship", 70],
+  ["re-admission", 65],
+  ["readmission", 65],
+  ["detainee", 65],
+  ["hostel", 60],
+  ["library", 55],
+  ["marks card", 50],
+  ["dmc", 50],
+  ["gazette", 45],
+  ["medical", 40],
+  ["result", 40],
+  ["undertaking", 35],
+  ["transport", 30],
+  ["auditorium", 25],
+  ["mentoring", 20],
+  ["proforma", 20],
+  ["ta/da", 20],
+  ["honorarium", 20],
+  ["covering letter", 20],
+  ["fire safety", 15]
+];
+function priority(title) {
+  const lower = title.toLowerCase();
+  let score = 10;
+  for (const [keyword, value] of PRIORITY_RULES) {
+    if (lower.includes(keyword)) {
+      score = value;
+      break;
+    }
+  }
+  if (/\b(staff|faculty|employee|employees)\b/i.test(title) && !/\bstudent/i.test(title)) {
+    score -= 40;
+  }
+  return score;
+}
+function isFileUrl(url) {
+  const path = url.split("?")[0].toLowerCase();
+  return FILE_EXTENSIONS.some((ext) => path.endsWith(ext));
+}
+function absoluteUrl(href) {
+  const raw = href.trim();
+  if (!raw || raw.startsWith("#") || raw.toLowerCase().startsWith("javascript:")) return null;
+  try {
+    return new URL(raw, BASE_URI).toString();
+  } catch {
+    return null;
+  }
+}
+function parseDownloadsHtml(html) {
+  const $ = cheerio.load(html);
+  const byUrl = /* @__PURE__ */ new Map();
+  const roots = ["#content-content", "#content", ".node .content", "body"];
+  let $root = $("body");
+  for (const sel of roots) {
+    const found = $(sel).first();
+    if (found.length) {
+      $root = found;
+      break;
+    }
+  }
+  $root.find("a[href]").each((_, el) => {
+    const $a = $(el);
+    const href = absoluteUrl($a.attr("href") ?? "");
+    if (!href) return;
+    if (href.includes("gndec.ac.in/?q=user") || href.includes("gndec.ac.in/?q=logout")) return;
+    const title = $a.text().replace(/\s+/g, " ").trim();
+    if (!title || title.length < 3) return;
+    const lower = title.toLowerCase();
+    if (["home", "contact", "about us", "login"].includes(lower)) return;
+    let sizeLabel = "";
+    const rowText = $a.closest("tr").text().replace(/\s+/g, " ").trim();
+    const sizeMatch = rowText.match(/(\d+(?:\.\d+)?\s?(?:KB|MB|GB|bytes))/i);
+    if (sizeMatch) sizeLabel = sizeMatch[1];
+    const existing = byUrl.get(href);
+    if (!existing) {
+      byUrl.set(href, {
+        title,
+        url: href,
+        sizeLabel,
+        isFile: isFileUrl(href)
+      });
+    } else if (!existing.sizeLabel && sizeLabel) {
+      byUrl.set(href, { ...existing, sizeLabel });
+    }
+  });
+  return [...byUrl.values()].sort((a, b) => priority(b.title) - priority(a.title) || a.title.localeCompare(b.title));
+}
+var cache5 = null;
+var inFlight3 = null;
+var FRESH_MS = 48 * 60 * 60 * 1e3;
+async function fetchDownloads() {
+  const response = await fetch(DOWNLOADS_SOURCE_URL, {
+    headers: {
+      "User-Agent": "NextLectureWeb/1.0 (+https://nextlecture.app)",
+      Accept: "text/html,application/xhtml+xml"
+    }
+  });
+  if (!response.ok) {
+    throw new Error(`Downloads page returned ${response.status}`);
+  }
+  const html = await response.text();
+  const links = parseDownloadsHtml(html);
+  if (links.length === 0) {
+    throw new Error("No download links were found on the official page.");
+  }
+  return { links, fetchedAt: Date.now() };
+}
+async function getCollegeDownloads(forceRefresh = false) {
+  if (!forceRefresh && cache5 && Date.now() - cache5.fetchedAt < FRESH_MS) {
+    return { ...cache5, sourceUrl: DOWNLOADS_SOURCE_URL, servedFromCache: true };
+  }
+  if (!forceRefresh && inFlight3) {
+    const result = await inFlight3;
+    return { ...result, sourceUrl: DOWNLOADS_SOURCE_URL, servedFromCache: false };
+  }
+  inFlight3 = fetchDownloads().then((result) => {
+    cache5 = result;
+    return result;
+  }).finally(() => {
+    inFlight3 = null;
+  });
+  try {
+    const result = await inFlight3;
+    return { ...result, sourceUrl: DOWNLOADS_SOURCE_URL, servedFromCache: false };
+  } catch (error) {
+    if (cache5) {
+      return { ...cache5, sourceUrl: DOWNLOADS_SOURCE_URL, servedFromCache: true };
+    }
+    throw error;
+  }
+}
+
 // shared/daily-quote.ts
 var ZENQUOTES_TODAY_URL = "https://zenquotes.io/api/today";
 var QUOTE_ZONE = "Asia/Kolkata";
@@ -2256,7 +2897,7 @@ import { nanoid } from "nanoid";
 var CACHE_PREFIX2 = "mark-attendance-session-v1";
 var SESSION_TTL_MS = 3 * 24 * 60 * 60 * 1e3;
 var inMemorySessions = /* @__PURE__ */ new Map();
-function cacheKey2(sessionId) {
+function cacheKey3(sessionId) {
   return `${CACHE_PREFIX2}:${sessionId}`;
 }
 function isBranch2(value) {
@@ -2276,7 +2917,7 @@ async function readPersistentSession(sessionId) {
   const db = await getDb();
   if (!db) return null;
   try {
-    const rows = await db.select({ payload: timetableCache.payload }).from(timetableCache).where(eq6(timetableCache.id, cacheKey2(sessionId))).limit(1);
+    const rows = await db.select({ payload: timetableCache.payload }).from(timetableCache).where(eq6(timetableCache.id, cacheKey3(sessionId))).limit(1);
     const parsed = rows[0] ? JSON.parse(rows[0].payload) : null;
     return isValidSession(parsed) ? parsed : null;
   } catch (error) {
@@ -2289,7 +2930,7 @@ async function persistSession(session) {
   if (!db) return;
   try {
     await db.insert(timetableCache).values({
-      id: cacheKey2(session.id),
+      id: cacheKey3(session.id),
       sourceUrl: `mark-attendance://${session.id}`,
       payload: JSON.stringify(session),
       fetchedAt: new Date(session.createdAt)
@@ -2384,7 +3025,53 @@ async function markAttendancePresent(sessionId, studentName, crn) {
 }
 
 // server/routers.ts
-async function loadGroup(group, forceRefresh = false) {
+var seniorYearSchema = z2.union([z2.literal(2), z2.literal(3), z2.literal(4)]);
+var deptBranchSchema = z2.enum(["CE", "CS", "EC", "EE", "IT", "ME", "RAI"]);
+var groupInputSchema = z2.object({
+  group: z2.string().trim().min(2).max(80),
+  year: seniorYearSchema.optional(),
+  branch: deptBranchSchema.optional()
+});
+function selectionFromInput(input) {
+  if (input.year === void 0 && input.branch === void 0) return void 0;
+  if (input.year === void 0 || input.branch === void 0) {
+    throw new TRPCError3({
+      code: "BAD_REQUEST",
+      message: "Year and branch are both required for senior-year timetables."
+    });
+  }
+  return { year: input.year, branch: input.branch };
+}
+async function loadDeptGroup(group, selection, forceRefresh = false) {
+  try {
+    const dept = await getDeptTimetable(selection.branch, selection.year, { force: forceRefresh });
+    const publishedCode = matchDeptGroup(dept.data.timetables.map((item) => item.group.code), group);
+    const timetable = publishedCode ? findGroupTimetable(dept.data, publishedCode) : null;
+    if (!timetable) {
+      throw new TRPCError3({
+        code: "NOT_FOUND",
+        message: `That group is not available in the official ${selection.branch} Year ${selection.year} timetable.`
+      });
+    }
+    return {
+      timetable,
+      fetchedAt: dept.fetchedAt,
+      sourceUrl: dept.sourceUrl,
+      sourceGeneratedAt: dept.data.sourceGeneratedAt,
+      freshness: dept.stale ? "stale" : "fresh",
+      updateError: dept.updateError
+    };
+  } catch (error) {
+    if (error instanceof TRPCError3) throw error;
+    throw new TRPCError3({
+      code: "BAD_GATEWAY",
+      message: error instanceof Error ? error.message : `We couldn't load the official ${selection.branch} timetable right now. Please try again shortly.`,
+      cause: error
+    });
+  }
+}
+async function loadGroup(group, forceRefresh = false, selection) {
+  if (selection) return loadDeptGroup(group, selection, forceRefresh);
   try {
     const result = await getOfficialTimetable(forceRefresh, group);
     const timetable = findGroupTimetable(result.cache.data, group);
@@ -2422,8 +3109,23 @@ var appRouter = router({
     })
   }),
   timetable: router({
-    groups: publicProcedure.query(async () => {
+    groups: publicProcedure.input(
+      z2.object({
+        year: seniorYearSchema.optional(),
+        branch: deptBranchSchema.optional()
+      }).optional()
+    ).query(async ({ input }) => {
+      const selection = input ? selectionFromInput(input) : void 0;
       try {
+        if (selection) {
+          const dept = await getDeptTimetable(selection.branch, selection.year);
+          return {
+            groups: cohortGroups(dept.data, selection.branch, selection.year),
+            fetchedAt: dept.fetchedAt,
+            freshness: dept.stale ? "stale" : "fresh",
+            updateError: dept.updateError
+          };
+        }
         const result = await getOfficialTimetable(false);
         return {
           groups: result.cache.data.groups,
@@ -2432,15 +3134,16 @@ var appRouter = router({
           updateError: result.updateError
         };
       } catch (error) {
+        if (error instanceof TRPCError3) throw error;
         throw new TRPCError3({
           code: "BAD_GATEWAY",
-          message: "We couldn't reach the official timetable. Please check your connection and try again.",
+          message: selection ? error instanceof Error ? error.message : `We couldn't load the official ${selection.branch} timetable. Please try again.` : "We couldn't reach the official timetable. Please check your connection and try again.",
           cause: error
         });
       }
     }),
-    dashboard: publicProcedure.input(z2.object({ group: z2.string().trim().min(2).max(80) })).query(({ input }) => loadGroup(input.group)),
-    refresh: publicProcedure.input(z2.object({ group: z2.string().trim().min(2).max(80) })).mutation(({ input }) => loadGroup(input.group, true))
+    dashboard: publicProcedure.input(groupInputSchema).query(({ input }) => loadGroup(input.group, false, selectionFromInput(input))),
+    refresh: publicProcedure.input(groupInputSchema).mutation(({ input }) => loadGroup(input.group, true, selectionFromInput(input)))
   }),
   temporarySections: router({
     prepare: publicProcedure.input(z2.object({ branch: z2.string().trim().toUpperCase().min(2).max(5) })).query(async ({ input }) => {
@@ -2538,6 +3241,19 @@ var appRouter = router({
       }
     })
   }),
+  downloads: router({
+    list: publicProcedure.query(async () => {
+      try {
+        return await getCollegeDownloads(false);
+      } catch (error) {
+        throw new TRPCError3({
+          code: "BAD_GATEWAY",
+          message: "We couldn't load the official Downloads page right now. Please try again shortly.",
+          cause: error
+        });
+      }
+    })
+  }),
   campus: router({
     holidays: publicProcedure.input(z2.object({ forceRefresh: z2.boolean().optional() }).optional()).query(async ({ input }) => {
       try {
@@ -2557,6 +3273,29 @@ var appRouter = router({
         throw new TRPCError3({
           code: "BAD_GATEWAY",
           message: error instanceof Error ? error.message : "Couldn't load official college notices.",
+          cause: error
+        });
+      }
+    }),
+    // Department notice board (Android DeptNoticesManager parity): the student's
+    // own department site, resolved server-side from branch/year/group.
+    deptNotices: publicProcedure.input(
+      z2.object({
+        branch: z2.string().max(120).optional(),
+        academicYear: z2.number().int().min(1).max(4).optional(),
+        group: z2.string().max(120).optional(),
+        forceRefresh: z2.boolean().optional()
+      })
+    ).query(async ({ input }) => {
+      try {
+        return await getDeptNoticesForStudent(
+          { branch: input.branch, academicYear: input.academicYear, group: input.group },
+          { force: Boolean(input.forceRefresh) }
+        );
+      } catch (error) {
+        throw new TRPCError3({
+          code: "BAD_GATEWAY",
+          message: error instanceof Error ? error.message : "Couldn't load department notices.",
           cause: error
         });
       }
@@ -3515,7 +4254,7 @@ async function runFacultyAttendanceSync() {
 function escapeHtml(value) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-function absoluteUrl(req, path) {
+function absoluteUrl2(req, path) {
   const host = req.get("x-forwarded-host") || req.get("host") || "nextlecture.vercel.app";
   const proto = (req.get("x-forwarded-proto") || "https").split(",")[0].trim();
   return `${proto}://${host}${path}`;
@@ -3554,8 +4293,8 @@ async function handleMarkAttendancePage(req, res) {
   const title = session ? `Mark present \u2014 ${subject}` : "Mark your attendance \xB7 NextLecture";
   const description = session ? count > 0 ? `${count} student${count === 1 ? "" : "s"} marked present so far. Search your official name and mark present${branch}.` : `Search your official name and mark present for ${subject}${branch}. Shared via NextLecture.` : "Create a shareable present list for your class. Students search their official name and mark present \u2014 no app install needed.";
   const pagePath = sessionId ? `/mark-attendance/${encodeURIComponent(sessionId)}` : "/mark-attendance";
-  const pageUrl = absoluteUrl(req, pagePath);
-  const imageUrl = absoluteUrl(req, "/og-mark-attendance.png");
+  const pageUrl = absoluteUrl2(req, pagePath);
+  const imageUrl = absoluteUrl2(req, "/og-mark-attendance.png");
   const host = req.get("x-forwarded-host") || req.get("host") || "nextlecture.vercel.app";
   const proto = (req.get("x-forwarded-proto") || "https").split(",")[0].trim();
   const indexResponse = await fetch(`${proto}://${host}/index.html`);
@@ -3626,7 +4365,7 @@ function handleMarkAttendanceOgImage(req, res) {
 function escapeHtml2(value) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-function absoluteUrl2(req, path) {
+function absoluteUrl3(req, path) {
   const host = req.get("x-forwarded-host") || req.get("host") || "nextlecture.vercel.app";
   const proto = (req.get("x-forwarded-proto") || "https").split(",")[0].trim();
   return `${proto}://${host}${path}`;
@@ -3634,9 +4373,9 @@ function absoluteUrl2(req, path) {
 var PAGE_TITLE = "Lovepreet Singh (LSGZ) \u2013 Creator & Developer of NextLecture";
 var PAGE_DESCRIPTION = "Meet Lovepreet Singh (LSGZ), independent student developer at GNDEC and the original creator and maintainer of NextLecture \u2014 a platform that simplifies timetables and campus academic tools for GNDEC students.";
 async function handleAboutDeveloperPage(req, res) {
-  const pageUrl = absoluteUrl2(req, "/about-developer");
-  const imageUrl = absoluteUrl2(req, "/og-preview.png");
-  const siteUrl = absoluteUrl2(req, "/");
+  const pageUrl = absoluteUrl3(req, "/about-developer");
+  const imageUrl = absoluteUrl3(req, "/og-preview.png");
+  const siteUrl = absoluteUrl3(req, "/");
   const host = req.get("x-forwarded-host") || req.get("host") || "nextlecture.vercel.app";
   const proto = (req.get("x-forwarded-proto") || "https").split(",")[0].trim();
   const indexResponse = await fetch(`${proto}://${host}/index.html`);
@@ -3741,7 +4480,7 @@ ${metaBlock}`);
 function escapeHtml3(value) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-function absoluteUrl3(req, path) {
+function absoluteUrl4(req, path) {
   const host = req.get("x-forwarded-host") || req.get("host") || "nextlecture.vercel.app";
   const proto = (req.get("x-forwarded-proto") || "https").split(",")[0].trim();
   return `${proto}://${host}${path}`;
@@ -3749,9 +4488,9 @@ function absoluteUrl3(req, path) {
 var PAGE_TITLE2 = "Privacy Policy \u2014 NextLecture";
 var PAGE_DESCRIPTION2 = "Privacy Policy for the NextLecture website, Progressive Web App, and Android application used by GNDEC students.";
 async function handlePrivacyPolicyPage(req, res) {
-  const pageUrl = absoluteUrl3(req, "/privacy");
-  const imageUrl = absoluteUrl3(req, "/og-preview.png");
-  const siteUrl = absoluteUrl3(req, "/");
+  const pageUrl = absoluteUrl4(req, "/privacy");
+  const imageUrl = absoluteUrl4(req, "/og-preview.png");
+  const siteUrl = absoluteUrl4(req, "/");
   const host = req.get("x-forwarded-host") || req.get("host") || "nextlecture.vercel.app";
   const proto = (req.get("x-forwarded-proto") || "https").split(",")[0].trim();
   const indexResponse = await fetch(`${proto}://${host}/index.html`);
@@ -3813,7 +4552,7 @@ ${metaBlock}`);
 function escapeHtml4(value) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-function absoluteUrl4(req, path) {
+function absoluteUrl5(req, path) {
   const host = req.get("x-forwarded-host") || req.get("host") || "nextlecture.vercel.app";
   const proto = (req.get("x-forwarded-proto") || "https").split(",")[0].trim();
   return `${proto}://${host}${path}`;
@@ -3821,9 +4560,9 @@ function absoluteUrl4(req, path) {
 var PAGE_TITLE3 = "Terms & Conditions \u2014 NextLecture";
 var PAGE_DESCRIPTION3 = "Terms & Conditions for the NextLecture website, Progressive Web App, and Android application used by GNDEC students.";
 async function handleTermsPage(req, res) {
-  const pageUrl = absoluteUrl4(req, "/terms");
-  const imageUrl = absoluteUrl4(req, "/og-preview.png");
-  const siteUrl = absoluteUrl4(req, "/");
+  const pageUrl = absoluteUrl5(req, "/terms");
+  const imageUrl = absoluteUrl5(req, "/og-preview.png");
+  const siteUrl = absoluteUrl5(req, "/");
   const host = req.get("x-forwarded-host") || req.get("host") || "nextlecture.vercel.app";
   const proto = (req.get("x-forwarded-proto") || "https").split(",")[0].trim();
   const indexResponse = await fetch(`${proto}://${host}/index.html`);
@@ -3881,26 +4620,98 @@ ${metaBlock}`);
   res.status(200).setHeader("Content-Type", "text/html; charset=utf-8").setHeader("Cache-Control", "public, max-age=300, s-maxage=3600").send(html);
 }
 
-// server/homePage.ts
+// server/eventTimelinePage.ts
 function escapeHtml5(value) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-function absoluteUrl5(req, path) {
+function absoluteUrl6(req, path) {
+  const host = req.get("x-forwarded-host") || req.get("host") || "nextlecture.vercel.app";
+  const proto = (req.get("x-forwarded-proto") || "https").split(",")[0].trim();
+  return `${proto}://${host}${path}`;
+}
+var PAGE_TITLE4 = "Academic Event Timeline \u2014 NextLecture";
+var PAGE_DESCRIPTION4 = "Even semester 2026\u201327 official GNDEC academic calendar: classes, exams, vacations, and institute events on one timeline.";
+async function handleEventTimelinePage(req, res) {
+  const pageUrl = absoluteUrl6(req, "/event-timeline");
+  const imageUrl = absoluteUrl6(req, "/og-event-timeline.png");
+  const siteUrl = absoluteUrl6(req, "/");
+  const host = req.get("x-forwarded-host") || req.get("host") || "nextlecture.vercel.app";
+  const proto = (req.get("x-forwarded-proto") || "https").split(",")[0].trim();
+  const indexResponse = await fetch(`${proto}://${host}/index.html`);
+  if (!indexResponse.ok) {
+    throw new Error(`Could not load SPA shell (${indexResponse.status})`);
+  }
+  let html = await indexResponse.text();
+  const title = escapeHtml5(PAGE_TITLE4);
+  const description = escapeHtml5(PAGE_DESCRIPTION4);
+  const safePageUrl = escapeHtml5(pageUrl);
+  const safeImageUrl = escapeHtml5(imageUrl);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: PAGE_TITLE4,
+    description: PAGE_DESCRIPTION4,
+    isPartOf: {
+      "@type": "WebSite",
+      "@id": `${siteUrl}#website`,
+      name: "NextLecture",
+      url: siteUrl
+    },
+    inLanguage: "en"
+  };
+  const metaBlock = `
+    <title>${title}</title>
+    <meta name="description" content="${description}" />
+    <link rel="canonical" href="${safePageUrl}" />
+    <meta property="og:site_name" content="NextLecture" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="${safePageUrl}" />
+    <meta property="og:title" content="${title}" />
+    <meta property="og:description" content="${description}" />
+    <meta property="og:image" content="${safeImageUrl}" />
+    <meta property="og:image:secure_url" content="${safeImageUrl}" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="2560" />
+    <meta property="og:image:height" content="1440" />
+    <meta property="og:image:alt" content="${title}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${title}" />
+    <meta name="twitter:description" content="${description}" />
+    <meta name="twitter:image" content="${safeImageUrl}" />
+    <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+  `;
+  html = html.replace(/<title>[^<]*<\/title>/i, "").replace(/<meta\s+name="description"[^>]*>/gi, "").replace(/<link\s+rel="canonical"[^>]*>/gi, "").replace(/<meta\s+property="og:[^"]+"[^>]*>/gi, "").replace(/<meta\s+name="twitter:[^"]+"[^>]*>/gi, "");
+  if (/<head[^>]*>/i.test(html)) {
+    html = html.replace(/<head[^>]*>/i, (match) => `${match}
+${metaBlock}`);
+  } else {
+    html = metaBlock + html;
+  }
+  res.status(200).setHeader("Content-Type", "text/html; charset=utf-8").setHeader("Cache-Control", "public, max-age=300, s-maxage=3600").send(html);
+}
+
+// server/homePage.ts
+function escapeHtml6(value) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function absoluteUrl7(req, path) {
   const host = req.get("x-forwarded-host") || req.get("host") || "localhost";
   const proto = (req.get("x-forwarded-proto") || (process.env.NODE_ENV === "production" ? "https" : "http")).split(",")[0].trim();
   return `${proto}://${host}${path}`;
 }
 async function handleHomepagePage(req, res) {
-  const indexUrl = absoluteUrl5(req, "/index.html");
-  const siteUrl = absoluteUrl5(req, "/");
-  const imageUrl = absoluteUrl5(req, "/og-preview.png");
+  const indexUrl = absoluteUrl7(req, "/index.html");
+  const siteUrl = absoluteUrl7(req, "/");
+  const imageUrl = absoluteUrl7(req, "/og-preview.png");
   const indexResponse = await fetch(indexUrl);
   if (!indexResponse.ok) {
     throw new Error(`Could not load SPA shell (${indexResponse.status})`);
   }
   let html = await indexResponse.text();
-  const safeSiteUrl = escapeHtml5(siteUrl);
-  const safeImageUrl = escapeHtml5(imageUrl);
+  const safeSiteUrl = escapeHtml6(siteUrl);
+  const safeImageUrl = escapeHtml6(imageUrl);
   const metaBlock = `
     <link rel="canonical" href="${safeSiteUrl}" />
     <meta property="og:url" content="${safeSiteUrl}" />
@@ -4177,6 +4988,14 @@ function createApp() {
       await handlePrivacyPolicyPage(req, res);
     } catch (error) {
       console.error("[Privacy policy] page shell failed:", error instanceof Error ? error.message : error);
+      next();
+    }
+  });
+  app2.get("/event-timeline", async (req, res, next) => {
+    try {
+      await handleEventTimelinePage(req, res);
+    } catch (error) {
+      console.error("[Event timeline] page shell failed:", error instanceof Error ? error.message : error);
       next();
     }
   });
