@@ -69,8 +69,8 @@ export async function handleEventTimelinePage(req: Request, res: Response): Prom
     <meta property="og:image" content="${safeImageUrl}" />
     <meta property="og:image:secure_url" content="${safeImageUrl}" />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1500" />
-    <meta property="og:image:height" content="844" />
+    <meta property="og:image:width" content="2560" />
+    <meta property="og:image:height" content="1440" />
     <meta property="og:image:alt" content="${title}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${title}" />
