@@ -16,6 +16,7 @@ import { handleMarkAttendanceOgImage, handleMarkAttendancePage } from "./markAtt
 import { handleAboutDeveloperPage } from "./aboutDeveloperPage";
 import { handlePrivacyPolicyPage } from "./privacyPolicyPage";
 import { handleTermsPage } from "./termsPage";
+import { handleEventTimelinePage } from "./eventTimelinePage";
 import { handleHomepagePage } from "./homePage";
 
 /**
@@ -316,6 +317,15 @@ export function createApp() {
       await handlePrivacyPolicyPage(req, res);
     } catch (error) {
       console.error("[Privacy policy] page shell failed:", error instanceof Error ? error.message : error);
+      next();
+    }
+  });
+  // Event timeline: inject unique title, description, canonical, and dedicated OG image.
+  app.get("/event-timeline", async (req, res, next) => {
+    try {
+      await handleEventTimelinePage(req, res);
+    } catch (error) {
+      console.error("[Event timeline] page shell failed:", error instanceof Error ? error.message : error);
       next();
     }
   });
