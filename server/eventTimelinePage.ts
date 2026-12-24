@@ -21,11 +21,11 @@ const PAGE_DESCRIPTION =
 
 /**
  * Serve the SPA shell for /event-timeline with page-specific title, description,
- * Open Graph / Twitter tags (dedicated og-event-timeline.png), and canonical URL.
+ * Open Graph / Twitter tags (dedicated og-event-timeline.jpg), and canonical URL.
  */
 export async function handleEventTimelinePage(req: Request, res: Response): Promise<void> {
   const pageUrl = absoluteUrl(req, "/event-timeline");
-  const imageUrl = absoluteUrl(req, "/og-event-timeline.png");
+  const imageUrl = absoluteUrl(req, "/og-event-timeline.jpg");
   const siteUrl = absoluteUrl(req, "/");
 
   const host = req.get("x-forwarded-host") || req.get("host") || "nextlecture.vercel.app";
@@ -68,9 +68,9 @@ export async function handleEventTimelinePage(req: Request, res: Response): Prom
     <meta property="og:description" content="${description}" />
     <meta property="og:image" content="${safeImageUrl}" />
     <meta property="og:image:secure_url" content="${safeImageUrl}" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="2560" />
-    <meta property="og:image:height" content="1440" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:height" content="900" />
     <meta property="og:image:alt" content="${title}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${title}" />
